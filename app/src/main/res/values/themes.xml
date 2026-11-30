@@ -1,9 +1,9 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.AniPrince" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
-    </style>
-
-    <style name="Theme.AniPrince" parent="Base.Theme.AniPrince" />
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="login_green">#36A639</color>
+    <color name="login_bg">#36A639</color>
+    <color name="login_card_bg">#FFFDF9</color>
+    <color name="login_text_dark">#333333</color>
 </resources>
