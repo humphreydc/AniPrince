@@ -1,4 +1,4 @@
-package com.tua.splashscreen;
+package com.example.aniprince;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -17,9 +17,9 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void run() {
                 // Intent is used to switch from one activity to another.
-                Intent i = new Intent(MainActivity.this, com.tua.splashscreen.LoginActivity.class);
-                startActivity(i); // invoke the SecondActivity.
-                finish(); // the current activity will get finished.
+                Intent i = new Intent(MainActivity.this, LoginActivity.class);
+                startActivity(i);
+                finish();
             }
         }, SPLASH_SCREEN_TIME_OUT);
     }

@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
-    <color name="login_green">#36A639</color>
-    <color name="login_bg">#36A639</color>
-    <color name="login_card_bg">#FFFDF9</color>
-    <color name="login_text_dark">#333333</color>
+    <style name="Theme.SplashScreen" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/login_green</item>
+    </style>
 </resources>

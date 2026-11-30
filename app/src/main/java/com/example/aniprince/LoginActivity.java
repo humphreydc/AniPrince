@@ -1,4 +1,4 @@
-package com.tua.splashscreen;
+package com.example.aniprince;
 
 import android.os.Bundle;
 
