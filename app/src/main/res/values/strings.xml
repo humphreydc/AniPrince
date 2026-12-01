@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">AniPrince</string>
+    <string name="brand_name">AniPrince</string>
+    <string name="username_hint">Username or Email</string>
+    <string name="password_hint">Password</string>
+    <string name="login_button">Login</string>
+    <string name="dont_have_account">Don\'t have an account? </string>
+    <string name="register">Register</string>
 </resources>
