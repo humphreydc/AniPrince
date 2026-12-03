@@ -121,8 +121,11 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read: if isSelf(uid);
-      // Created once at sign-up. The role can never change afterwards.
+      // Created once at sign-up, and sign-up in the app only makes customers. Farmer (and business
+      // buyer) profiles are created by co-op staff in the Console or with the Admin SDK, which skip
+      // these rules (see FIREBASE_SETUP.md). The role can never change afterwards.
       allow create: if isSelf(uid)
+        && request.resource.data.role == 'CUSTOMER'
         && validProfile(request.resource.data)
         && request.resource.data.createdAt == request.time;
       allow update: if isSelf(uid)

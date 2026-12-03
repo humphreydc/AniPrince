@@ -1,118 +1,214 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+  Login. Design choices:
+  - Calm cream page with one clear heading instead of a big green banner, so the form is the focus.
+  - Labels sit above each field (they stay visible while typing, unlike hints), and the field gets
+    a green outline when focused.
+  - "Show" on the password field so people on small phones can check what they typed.
+  - One login for everyone: a co-op farmer signs in here with the account the co-op created, and
+    the app opens the farm dashboard because the role is already on the account. The tip card says so.
+-->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/login_card_bg"
-    android:orientation="vertical"
+    android:background="@color/auth_cream"
+    android:fillViewport="true"
+    android:scrollbars="none"
     tools:context=".LoginActivity">
 
-    <!-- Top Green Header Section -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/login_green"
-        android:gravity="center"
         android:orientation="vertical"
         android:paddingHorizontal="24dp"
-        android:paddingVertical="36dp">
+        android:paddingTop="8dp"
+        android:paddingBottom="24dp">
 
-        <ImageView
-            android:id="@+id/ivLogo"
-            android:layout_width="120dp"
-            android:layout_height="120dp"
-            android:layout_marginBottom="12dp"
-            android:contentDescription="@string/brand_name"
-            android:src="@drawable/logo" />
+        <ImageButton
+            android:id="@+id/btnBack"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="-10dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/auth_back"
+            android:src="@drawable/ic_back"
+            app:tint="@color/auth_ink" />
+
+        <FrameLayout
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_auth_icon">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/brand_name"
+                android:padding="10dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/logo" />
+        </FrameLayout>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:letterSpacing="0.05"
-            android:text="@string/brand_name"
-            android:textColor="@color/white"
-            android:textSize="24sp"
+            android:layout_marginTop="20dp"
+            android:text="@string/login_title"
+            android:textColor="@color/auth_ink"
+            android:textSize="28sp"
             android:textStyle="bold" />
 
-    </LinearLayout>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/login_subtitle"
+            android:textColor="@color/auth_muted"
+            android:textSize="15sp" />
 
-    <!-- Bottom Form Section -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:gravity="center_vertical"
-        android:padding="24dp">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:labelFor="@+id/etUsername"
+            android:text="@string/username_hint"
+            android:textColor="@color/auth_ink"
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
         <EditText
             android:id="@+id/etUsername"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:layout_marginBottom="16dp"
-            android:autofillHints="username"
-            android:background="@drawable/bg_input"
-            android:fontFamily="sans-serif-medium"
-            android:hint="@string/username_hint"
+            android:layout_marginTop="6dp"
+            android:autofillHints="emailAddress"
+            android:background="@drawable/bg_auth_input"
+            android:hint="@string/auth_email_example"
+            android:imeOptions="actionNext"
             android:inputType="textEmailAddress"
             android:paddingHorizontal="16dp"
-            android:textColor="@color/login_text_dark"
-            android:textColorHint="#777777"
-            android:textSize="14sp" />
+            android:textColor="@color/auth_ink"
+            android:textColorHint="#9AA19A"
+            android:textSize="15sp" />
 
-        <EditText
-            android:id="@+id/etPassword"
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:labelFor="@+id/etPassword"
+            android:text="@string/password_hint"
+            android:textColor="@color/auth_ink"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:layout_marginBottom="24dp"
-            android:autofillHints="password"
-            android:background="@drawable/bg_input"
-            android:fontFamily="sans-serif-medium"
-            android:hint="@string/password_hint"
-            android:inputType="textPassword"
-            android:paddingHorizontal="16dp"
-            android:textColor="@color/login_text_dark"
-            android:textColorHint="#777777"
-            android:textSize="14sp" />
+            android:layout_marginTop="6dp">
+
+            <EditText
+                android:id="@+id/etPassword"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:autofillHints="password"
+                android:background="@drawable/bg_auth_input"
+                android:hint="@string/auth_password_placeholder"
+                android:imeOptions="actionDone"
+                android:inputType="textPassword"
+                android:paddingStart="16dp"
+                android:paddingEnd="72dp"
+                android:textColor="@color/auth_ink"
+                android:textColorHint="#9AA19A"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/tvTogglePassword"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_gravity="end"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center"
+                android:paddingHorizontal="16dp"
+                android:text="@string/auth_show"
+                android:textColor="@color/auth_leaf"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </FrameLayout>
 
         <Button
             android:id="@+id/btnLogin"
+            style="?android:attr/borderlessButtonStyle"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginBottom="24dp"
-            android:background="@drawable/bg_button"
+            android:layout_height="54dp"
+            android:layout_marginTop="28dp"
+            android:background="@drawable/bg_auth_button"
             android:fontFamily="sans-serif-medium"
             android:text="@string/login_button"
             android:textAllCaps="false"
             android:textColor="@color/white"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:textSize="16sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_auth_note"
+            android:orientation="horizontal"
+            android:padding="14dp">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_marginTop="1dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_store"
+                app:tint="@color/auth_gold" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:lineSpacingExtra="2dp"
+                android:text="@string/login_farmer_tip"
+                android:textColor="@color/auth_ink"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:minHeight="24dp" />
 
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="24dp"
             android:orientation="horizontal">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/dont_have_account"
-                android:textColor="#555555"
+                android:textColor="@color/auth_muted"
                 android:textSize="14sp" />
 
             <TextView
                 android:id="@+id/tvRegister"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minHeight="32dp"
+                android:gravity="center_vertical"
                 android:text="@string/register"
-                android:textColor="@color/login_green"
+                android:textColor="@color/auth_leaf"
                 android:textSize="14sp"
                 android:textStyle="bold" />
-
         </LinearLayout>
 
     </LinearLayout>
-
-</LinearLayout>
+</ScrollView>

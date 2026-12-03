@@ -58,7 +58,6 @@ public class ProfileActivity extends AppCompatActivity {
     private void render() {
         View root = findViewById(R.id.main);
         Ui.set(root, R.id.tvName, profile.getFullName());
-        Ui.set(root, R.id.tvRole, Ui.role(profile.getRole()));
         Ui.set(root, R.id.tvEmail, profile.getEmail() == null ? "" : profile.getEmail());
         Ui.set(root, R.id.tvPhone, profile.getPhone());
         String details = "";

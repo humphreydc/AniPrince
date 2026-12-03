@@ -29,7 +29,6 @@ import com.example.aniprince.data.model.Category;
 import com.example.aniprince.data.model.OrderStatus;
 import com.example.aniprince.data.model.PaymentMethod;
 import com.example.aniprince.data.model.PaymentStatus;
-import com.example.aniprince.data.model.Role;
 import com.example.aniprince.data.model.Unit;
 import com.google.firebase.Timestamp;
 
@@ -267,14 +266,6 @@ final class Ui {
             case PAID -> "Paid";
             case REFUND_PENDING -> "Refund due to the buyer";
             case REFUNDED -> "Refunded";
-        };
-    }
-
-    static String role(Role r) {
-        return switch (r) {
-            case FARMER -> "Farmer";
-            case CUSTOMER -> "Customer";
-            case BUSINESS_BUYER -> "Business buyer";
         };
     }
 

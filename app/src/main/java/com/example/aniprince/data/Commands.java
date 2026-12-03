@@ -4,7 +4,6 @@ import com.example.aniprince.data.model.BusinessType;
 import com.example.aniprince.data.model.Category;
 import com.example.aniprince.data.model.FulfillmentMethod;
 import com.example.aniprince.data.model.PaymentMethod;
-import com.example.aniprince.data.model.Role;
 import com.example.aniprince.data.model.Unit;
 
 import java.math.BigDecimal;
@@ -48,8 +47,11 @@ public final class Commands {
                                   String contactPerson) {
     }
 
-    public record Registration(Role role, String fullName, String phone, FarmDetails farm,
-                               BusinessDetails business) {
+    /**
+     * Sign-up from the app. It always makes a customer: farmer (and business buyer) accounts are
+     * created by the co-op with the role already set, never from the app.
+     */
+    public record Registration(String fullName, String phone) {
     }
 
     public record ProfileUpdate(String fullName, String phone, String photoUrl, FarmDetails farm,

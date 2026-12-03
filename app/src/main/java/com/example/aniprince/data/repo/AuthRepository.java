@@ -32,8 +32,9 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Sign-up, sign-in and account management. The role is stored in users/{uid} when the account is
- * created, and firestore.rules forbid changing it afterwards.
+ * Sign-up, sign-in and account management. The role is stored in users/{uid}. People who sign up
+ * in the app are always customers; the co-op creates farmer accounts with the role already set (see
+ * FIREBASE_SETUP.md). firestore.rules forbid choosing any other role or changing it afterwards.
  */
 public class AuthRepository {
 
@@ -210,7 +211,7 @@ public class AuthRepository {
                 p == null ? fu.getDisplayName() : p.getFullName());
     }
 
-    /** Creates users/{uid} once. Calling again with the same role is harmless; a different role is refused. */
+    /** Creates users/{uid} once. If the profile already exists it is returned unchanged. */
     private AuthUser saveProfile(UserProfile profile) {
         FirebaseUser fu = auth.getCurrentUser();
         if (fu == null) {
@@ -221,10 +222,7 @@ public class AuthRepository {
         UserProfile saved = Fs.await(db.runTransaction((Transaction.Function<UserProfile>) tx -> {
             UserProfile current = tx.get(ref).toObject(UserProfile.class);
             if (current != null) {
-                if (current.getRole() != profile.getRole()) {
-                    throw new AppException(ErrorCode.ALREADY_REGISTERED,
-                            "This account is already registered as " + current.getRole());
-                }
+                // Already set up (for example a farmer account the co-op created): keep it as it is.
                 return current;
             }
             tx.set(ref, profile);
@@ -233,21 +231,15 @@ public class AuthRepository {
         return new AuthUser(fu.getUid(), saved.getRole(), fu.getEmail(), saved.getFullName());
     }
 
+    /** Self sign-up only ever creates a customer; firestore.rules enforce the same. */
     private static UserProfile buildProfile(Commands.Registration cmd) {
-        if (cmd == null || cmd.role() == null) {
-            throw AppException.invalid("Choose farmer, customer or business buyer");
+        if (cmd == null) {
+            throw AppException.invalid("Enter your name and mobile number");
         }
         UserProfile profile = new UserProfile();
-        profile.setRole(cmd.role());
+        profile.setRole(Role.CUSTOMER);
         profile.setFullName(Fs.required(cmd.fullName(), 100, "Full name"));
         profile.setPhone(phone(cmd.phone()));
-        switch (cmd.role()) {
-            case FARMER -> profile.setFarmProfile(farm(cmd.farm()));
-            case BUSINESS_BUYER -> profile.setBusinessProfile(business(cmd.business()));
-            case CUSTOMER -> {
-                // Customers need nothing beyond name and phone.
-            }
-        }
         return profile;
     }
 

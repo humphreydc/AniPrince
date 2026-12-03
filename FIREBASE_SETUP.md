@@ -43,7 +43,7 @@ npm test
 
 They check that a correct checkout passes, and that a tampered price, a tampered total, an
 oversell, a missing transaction record and a cancel that keeps the stock are refused. They also
-check the farmer side: farmers cannot create or edit products, accept orders or read orders and
+check that nobody can sign themselves up as a farmer or business buyer, and the farmer side: farmers cannot create or edit products, accept orders or read orders and
 transaction records; they read only their own sales lines, payouts and harvest notices; and
 nobody can write sales, payouts, market prices or notifications from the app.
 
@@ -51,7 +51,7 @@ nobody can write sales, payouts, market prices or notifications from the app.
 
 | Who | Screen | What works |
 |---|---|---|
-| All | Splash, Welcome, Register, Login | Sign-up as customer, farmer or business buyer; sign-in; stays signed in |
+| All | Splash, Welcome, Register, Login | Sign-up makes **customer** accounts only; one login for everyone (farmers use the account the co-op created, see section 5); stays signed in |
 | Farmer | Dashboard | Today's earnings, pending payout, products listed, this week's earnings chart, low-stock alert, best sellers this week |
 | Farmer | My products | Products the co-op listed for them, with co-op price and stock; read-only |
 | Farmer | My sales | Today, this week, this month or this year: earnings, sales value, quantity sold, chart by day / week / month, sales per product and category; **Download PDF report**. Totals only, no buyers or orders |
@@ -100,7 +100,7 @@ new FarmerRepository().payouts(user).addOnCompleteListener(this, t -> {
 
 | Collection | What it holds | Who writes it |
 |---|---|---|
-| `users/{uid}` | role, name, phone, farm or business details | the person, once; role can't change |
+| `users/{uid}` | role, name, phone, farm or business details | customers create their own at sign-up (rules allow only `CUSTOMER`); staff create farmer and business buyer profiles; role can't change |
 | `users/{uid}/addresses` | delivery addresses | the person |
 | `products/{id}` | listing, price, `availableHundredths`, `reservedHundredths`, harvest date, `farmerId` | co-op staff; buyers only move stock with an order |
 | `carts/{uid}/items/{productId}` | product and quantity only (no price) | the buyer |
@@ -112,6 +112,69 @@ new FarmerRepository().payouts(user).addOnCompleteListener(this, t -> {
 | `marketPrices/{id}` | co-op price next to a DA / PSA reference price | staff |
 | `harvestNotices/{id}` | what a farmer can deliver, and when | the farmer; staff read |
 | `notifications/{id}` | "Your tomatoes sold out", "Payout released", order updates | staff |
+
+### Creating a farmer account
+
+People can only sign up as customers in the app. Co-op staff create each farmer's account, with
+the farmer role already set, and give the farmer the email and password. When the farmer logs in,
+the app reads the role and opens the farm dashboard straight away; there is no separate
+farmer sign-up.
+
+1. **Authentication → Users → Add user.** Enter the farmer's email and a starting password (at
+   least 8 characters). Copy the new user's **User UID**.
+2. **Firestore → `users` → Add document.** For **Document ID**, paste that exact User UID (not
+   Auto-ID). If the ID does not match, the app treats the person as a new customer.
+3. Add these fields (type in brackets):
+
+   | Field | Type | Example |
+   |---|---|---|
+   | `role` | string | `FARMER` (all capitals) |
+   | `fullName` | string | `Ador Cruz` |
+   | `email` | string | the same email as in Authentication |
+   | `phone` | string | `09171234567` (or `+639171234567`) |
+   | `photoUrl` | null | |
+   | `businessProfile` | null | |
+   | `farmProfile` | map | the fields below |
+   | `createdAt` | timestamp | now |
+   | `updatedAt` | timestamp | now |
+
+   Inside `farmProfile`:
+
+   | Field | Type | Example |
+   |---|---|---|
+   | `farmName` | string | `Mang Ador's Farm` |
+   | `barangay` | string | `San Jose` (or null) |
+   | `municipality` | string | `Antipolo` |
+   | `province` | string | `Rizal` |
+   | `rsbsaNumber` | string | RSBSA number, or null |
+   | `farmSizeHectares` | number | `1.5`, or null |
+   | `producedCategories` | array of strings | `VEGETABLES`, `FRUITS`, `GRAINS`, `ROOT_CROPS` (at least one) |
+   | `producerAttestation` | boolean | `true` |
+   | `attestedAt` | timestamp | now |
+
+4. Give the farmer the email and password. They tap **Log in** (not **Create an account**).
+   They can change their name, phone and farm details later in Profile; the role stays fixed.
+5. Use the same User UID as `farmerId` on their products, sales lines and payouts.
+
+The fields must be complete: the app's profile screen saves the whole document back, and the
+rules check that a farmer profile has a farm name, municipality, province, at least one category
+and `producerAttestation: true`.
+
+If a farmer logs in before step 2 is done, the app sees an account with no profile and asks them
+to finish setting up, which would make them a **customer**. The screen tells co-op farmers to stop
+and contact the co-op. If it happens anyway, open their `users/{uid}` document in the Console and
+change `role` to `FARMER` and add `farmProfile` (the Console can change it; the app cannot).
+
+**Why the app can't make farmers:** `firestore.rules` only let a person create their own
+`users/{uid}` with `role: 'CUSTOMER'`, and never let anyone change `role` afterwards. A modified
+app still can't sign itself up as a farmer. The Console and the Admin SDK skip the rules, which is
+how staff set the role.
+
+**Business buyers** work the same way: they can no longer sign up in the app. The role,
+bulk pricing and business profile are still in the code, so staff can create one like a farmer
+with `role: BUSINESS_BUYER`, `farmProfile: null` and a `businessProfile` map (`businessName`,
+`businessType`: `RESTAURANT`, `RETAILER`, `BULK_BUYER` or `OTHER`, `registrationNumber`,
+`contactPerson`). They use the buyer screens.
 
 ### Entering co-op data before the website exists
 

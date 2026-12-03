@@ -161,12 +161,24 @@ describe('accounts', () => {
     await assertFails(setDoc(doc(as(STRANGER), 'users', 'newbie'), profile));
   });
 
-  it('requires farmers to confirm they grow what they sell', async () => {
-    await assertFails(setDoc(doc(as('reseller'), 'users', 'reseller'), {
+  it('does not let anyone sign themselves up as a farmer or business buyer', async () => {
+    // Even a complete, valid farm profile is refused: the co-op creates farmer accounts.
+    await assertFails(setDoc(doc(as('selfmade'), 'users', 'selfmade'), {
       role: 'FARMER', fullName: 'R', phone: '09170000001', businessProfile: null,
-      farmProfile: { farmName: 'Shop', municipality: 'M', province: 'P', producedCategories: ['FRUITS'], producerAttestation: false },
+      farmProfile: { farmName: 'Farm', municipality: 'M', province: 'P', producedCategories: ['FRUITS'], producerAttestation: true },
       createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
     }));
+    await assertFails(setDoc(doc(as('selfbiz'), 'users', 'selfbiz'), {
+      role: 'BUSINESS_BUYER', fullName: 'B', phone: '09170000002', farmProfile: null,
+      businessProfile: { businessName: 'Resto', businessType: 'RESTAURANT' },
+      createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+    }));
+  });
+
+  it('lets a farmer the co-op created edit their own profile but not their role', async () => {
+    const db = as(FARMER);
+    await assertSucceeds(updateDoc(doc(db, 'users', FARMER), { fullName: 'Ador C. Cruz', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db, 'users', FARMER), { role: 'CUSTOMER', updatedAt: serverTimestamp() }));
   });
 });
 
