@@ -1,9 +1,117 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.SplashScreen" parent="Theme.AppCompat.Light.NoActionBar">
-        <item name="colorPrimary">@color/login_green</item>
-        <item name="colorPrimaryDark">@color/login_green</item>
-        <item name="colorAccent">@color/login_green</item>
-        <item name="android:windowBackground">@color/white</item>
+    <!--
+      App-wide theme. Every screen, dialog and control picks up the leaf / cream / gold palette from
+      here, so layouts only need to set what is special about them.
+    -->
+    <style name="Theme.AniPrince" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/leaf</item>
+        <item name="colorPrimaryDark">@color/leaf_dark</item>
+        <item name="colorAccent">@color/leaf</item>
+        <item name="colorControlNormal">@color/muted</item>
+        <item name="colorControlActivated">@color/leaf</item>
+        <item name="colorControlHighlight">#1F1F6B3A</item>
+        <item name="android:windowBackground">@color/cream</item>
+        <item name="android:statusBarColor">@color/leaf_dark</item>
+        <item name="android:textColorPrimary">@color/ink</item>
+        <item name="android:textColorSecondary">@color/muted</item>
+        <item name="android:textColorHint">@color/hint</item>
+        <item name="android:textColorLink">@color/leaf</item>
+        <item name="android:textColorHighlight">#401F6B3A</item>
+        <item name="buttonStyle">@style/Widget.AniPrince.Button</item>
+        <item name="editTextStyle">@style/Widget.AniPrince.EditText</item>
+        <item name="checkboxStyle">@style/Widget.AniPrince.CheckBox</item>
+        <item name="radioButtonStyle">@style/Widget.AniPrince.RadioButton</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.AniPrince.Dialog</item>
+        <item name="android:datePickerDialogTheme">@style/ThemeOverlay.AniPrince.DatePicker</item>
+    </style>
+
+    <!-- ===================================================================== controls -->
+
+    <!-- Primary button: leaf fill, rounded 14dp, sentence case. Layouts may swap the background for
+         bg_button_outline_green (secondary) or bg_button_outline_red (destructive). -->
+    <style name="Widget.AniPrince.Button" parent="Widget.AppCompat.Button.Borderless">
+        <item name="android:background">@drawable/bg_button</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="android:letterSpacing">0.01</item>
+    </style>
+
+    <style name="Widget.AniPrince.EditText" parent="Widget.AppCompat.EditText">
+        <item name="android:background">@drawable/bg_input</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textColorHint">@color/hint</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+    </style>
+
+    <style name="Widget.AniPrince.CheckBox" parent="Widget.AppCompat.CompoundButton.CheckBox">
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="Widget.AniPrince.RadioButton" parent="Widget.AppCompat.CompoundButton.RadioButton">
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <!-- ===================================================================== dialogs -->
+
+    <!-- Cream, rounded dialogs with leaf text buttons, matching the sign-in screens. -->
+    <style name="ThemeOverlay.AniPrince.Dialog" parent="ThemeOverlay.AppCompat.Dialog.Alert">
+        <item name="colorAccent">@color/leaf</item>
+        <item name="colorControlActivated">@color/leaf</item>
+        <item name="android:windowBackground">@drawable/bg_dialog</item>
+        <item name="android:textColorPrimary">@color/ink</item>
+        <item name="android:textColorSecondary">@color/muted</item>
+        <item name="android:textColorHint">@color/hint</item>
+        <item name="editTextStyle">@style/Widget.AniPrince.EditText</item>
+        <item name="buttonStyle">@style/Widget.AniPrince.Button</item>
+        <item name="buttonBarButtonStyle">@style/Widget.AniPrince.DialogButton</item>
+    </style>
+
+    <style name="Widget.AniPrince.DialogButton" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+        <item name="android:textColor">@color/leaf</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="ThemeOverlay.AniPrince.DatePicker" parent="ThemeOverlay.AppCompat.Dialog.Alert">
+        <item name="colorAccent">@color/leaf</item>
+        <item name="android:colorAccent">@color/leaf</item>
+        <item name="android:windowBackground">@drawable/bg_dialog</item>
+    </style>
+
+    <!-- ===================================================================== text -->
+
+    <!-- Screen heading inside a green header or top bar. -->
+    <style name="Text.AniPrince.HeaderTitle">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <!-- Section heading on the cream page ("Quick actions", "Categories", ...). -->
+    <style name="Text.AniPrince.Section">
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <!-- Small caps-style label above a value inside a card. -->
+    <style name="Text.AniPrince.Overline">
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0.04</item>
     </style>
 </resources>

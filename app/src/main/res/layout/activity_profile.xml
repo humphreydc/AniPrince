@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/screen_bg"
+    android:background="@color/cream"
     android:orientation="vertical"
     tools:context=".ProfileActivity">
 
@@ -14,12 +14,12 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:background="@color/login_green"
+        android:background="@drawable/bg_header"
         android:gravity="center_vertical"
         android:paddingStart="20dp"
         android:paddingEnd="20dp"
         android:paddingTop="16dp"
-        android:paddingBottom="20dp">
+        android:paddingBottom="24dp">
 
         <LinearLayout
             android:layout_width="0dp"
@@ -28,13 +28,11 @@
             android:layout_weight="1">
 
             <TextView
+                style="@style/Text.AniPrince.HeaderTitle"
                 android:id="@+id/tvTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/buyer_profile"
-                android:textColor="@color/white"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+                android:text="@string/buyer_profile" />
         </LinearLayout>
     </LinearLayout>
 
@@ -64,7 +62,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text=""
-                    android:textColor="@color/login_text_dark"
+                    android:textColor="@color/ink"
                     android:textSize="18sp"
                     android:textStyle="bold" />
 
@@ -73,7 +71,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text=""
-                    android:textColor="@color/text_muted"
+                    android:textColor="@color/muted"
                     android:textSize="13sp"
                     android:layout_marginTop="6dp" />
 
@@ -82,7 +80,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text=""
-                    android:textColor="@color/text_muted"
+                    android:textColor="@color/muted"
                     android:textSize="13sp" />
 
                 <TextView
@@ -90,7 +88,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text=""
-                    android:textColor="@color/login_text_dark"
+                    android:textColor="@color/ink"
                     android:textSize="13sp"
                     android:layout_marginTop="8dp" />
             </LinearLayout>

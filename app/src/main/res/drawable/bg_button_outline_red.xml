@@ -1,6 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#FFFFFF"/>
-    <stroke android:width="1.5dp" android:color="#C62828"/>
-    <corners android:radius="8dp"/>
-</shape>
+<!-- Destructive action (cancel, reject, remove): red outline, light red when pressed. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/surface" />
+            <stroke android:width="1.5dp" android:color="@color/line" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/danger_tint" />
+            <stroke android:width="1.5dp" android:color="@color/danger" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/surface" />
+            <stroke android:width="1.5dp" android:color="@color/danger" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+</selector>

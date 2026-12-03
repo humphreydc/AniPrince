@@ -4,7 +4,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/screen_bg"
+    android:background="@color/cream"
     android:orientation="vertical"
     tools:context=".PayoutsActivity">
 
@@ -44,7 +44,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="—"
-                        android:textColor="@color/login_text_dark"
+                        android:textColor="@color/ink"
                         android:textSize="18sp"
                         android:textStyle="bold"
                         android:layout_marginTop="4dp" />
@@ -53,7 +53,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/payouts_paid_to_you"
-                        android:textColor="@color/text_muted"
+                        android:textColor="@color/muted"
                         android:textSize="11sp" />
                 </LinearLayout>
 
@@ -71,7 +71,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="—"
-                        android:textColor="@color/login_text_dark"
+                        android:textColor="@color/ink"
                         android:textSize="18sp"
                         android:textStyle="bold"
                         android:layout_marginTop="4dp" />
@@ -80,7 +80,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/payouts_pending"
-                        android:textColor="@color/text_muted"
+                        android:textColor="@color/muted"
                         android:textSize="11sp" />
                 </LinearLayout>
             </LinearLayout>
@@ -90,18 +90,16 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/payouts_hint"
-                android:textColor="@color/text_muted"
+                android:textColor="@color/muted"
                 android:textSize="12sp"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="8dp" />
 
             <TextView
+                style="@style/Text.AniPrince.Section"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/payouts_history"
-                android:textColor="@color/login_text_dark"
-                android:textSize="16sp"
-                android:textStyle="bold"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="8dp" />
             <LinearLayout
@@ -115,7 +113,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/payouts_none"
-                android:textColor="@color/text_muted"
+                android:textColor="@color/muted"
                 android:textSize="14sp"
                 android:gravity="center"
                 android:padding="24dp"

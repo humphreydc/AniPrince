@@ -4,7 +4,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/screen_bg"
+    android:background="@color/cream"
     android:orientation="vertical"
     tools:context=".SalesReportActivity">
 
@@ -95,7 +95,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/sales_report_privacy"
-                android:textColor="@color/text_muted"
+                android:textColor="@color/muted"
                 android:textSize="12sp"
                 android:layout_marginBottom="8dp" />
 
@@ -124,7 +124,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="—"
-                        android:textColor="@color/login_text_dark"
+                        android:textColor="@color/ink"
                         android:textSize="18sp"
                         android:textStyle="bold"
                         android:layout_marginTop="4dp" />
@@ -133,7 +133,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/sales_report_your_earnings"
-                        android:textColor="@color/text_muted"
+                        android:textColor="@color/muted"
                         android:textSize="11sp" />
                 </LinearLayout>
 
@@ -157,7 +157,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="—"
-                        android:textColor="@color/login_text_dark"
+                        android:textColor="@color/ink"
                         android:textSize="18sp"
                         android:textStyle="bold"
                         android:layout_marginTop="4dp" />
@@ -166,7 +166,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/sales_report_sales_value"
-                        android:textColor="@color/text_muted"
+                        android:textColor="@color/muted"
                         android:textSize="11sp" />
                 </LinearLayout>
             </LinearLayout>
@@ -184,27 +184,23 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/sales_report_total_quantity_sold"
-                    android:textColor="@color/text_muted"
+                    android:textColor="@color/muted"
                     android:textSize="13sp" />
 
                 <TextView
+                    style="@style/Text.AniPrince.Section"
                     android:id="@+id/tvQtySold"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="—"
-                    android:textColor="@color/login_text_dark"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
+                    android:text="—" />
             </LinearLayout>
 
             <TextView
+                style="@style/Text.AniPrince.Section"
                 android:id="@+id/tvChartTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/sales_report_earnings_by_day"
-                android:textColor="@color/login_text_dark"
-                android:textSize="16sp"
-                android:textStyle="bold"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="8dp" />
 
@@ -231,12 +227,10 @@
             </LinearLayout>
 
             <TextView
+                style="@style/Text.AniPrince.Section"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/sales_report_per_product"
-                android:textColor="@color/login_text_dark"
-                android:textSize="16sp"
-                android:textStyle="bold"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="8dp" />
             <LinearLayout
@@ -246,12 +240,10 @@
                 android:orientation="vertical" />
 
             <TextView
+                style="@style/Text.AniPrince.Section"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/sales_report_sales_by_category"
-                android:textColor="@color/login_text_dark"
-                android:textSize="16sp"
-                android:textStyle="bold"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="8dp" />
             <LinearLayout
@@ -263,13 +255,12 @@
             <Button
                 android:id="@+id/btnExportPdf"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
+                android:layout_height="52dp"
                 android:background="@drawable/bg_button"
                 android:text="@string/sales_report_download_pdf_report"
                 android:textAllCaps="false"
                 android:textColor="@color/white"
                 android:textSize="15sp"
-                android:textStyle="bold"
                 android:layout_marginTop="16dp"
                 android:layout_marginBottom="0dp" />
         </LinearLayout>

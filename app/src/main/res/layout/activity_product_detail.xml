@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/screen_bg"
+    android:background="@color/cream"
     android:orientation="vertical"
     tools:context=".ProductDetailActivity">
 
@@ -36,7 +36,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:text="🥬"
-                    android:textColor="@color/login_text_dark"
+                    android:textColor="@color/ink"
                     android:textSize="64sp"
                     android:gravity="center" />
 
@@ -54,7 +54,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text=""
-                android:textColor="@color/login_text_dark"
+                android:textColor="@color/ink"
                 android:textSize="22sp"
                 android:textStyle="bold"
                 android:layout_marginTop="16dp" />
@@ -64,7 +64,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text=""
-                android:textColor="@color/text_muted"
+                android:textColor="@color/muted"
                 android:textSize="13sp" />
 
             <TextView
@@ -72,7 +72,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text=""
-                android:textColor="@color/login_green"
+                android:textColor="@color/leaf"
                 android:textSize="20sp"
                 android:textStyle="bold"
                 android:layout_marginTop="8dp" />
@@ -82,7 +82,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text=""
-                android:textColor="@color/gold_dark"
+                android:textColor="@color/gold_ink"
                 android:textSize="13sp"
                 android:visibility="gone" />
 
@@ -100,7 +100,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text=""
-                    android:textColor="@color/login_text_dark"
+                    android:textColor="@color/ink"
                     android:textSize="14sp" />
 
                 <TextView
@@ -108,7 +108,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text=""
-                    android:textColor="@color/text_muted"
+                    android:textColor="@color/muted"
                     android:textSize="13sp" />
 
                 <TextView
@@ -116,7 +116,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text=""
-                    android:textColor="@color/text_muted"
+                    android:textColor="@color/muted"
                     android:textSize="13sp" />
 
                 <TextView
@@ -124,7 +124,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text=""
-                    android:textColor="@color/text_muted"
+                    android:textColor="@color/muted"
                     android:textSize="13sp" />
             </LinearLayout>
 
@@ -133,7 +133,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text=""
-                android:textColor="@color/login_text_dark"
+                android:textColor="@color/ink"
                 android:textSize="14sp"
                 android:layout_marginBottom="12dp" />
 
@@ -147,7 +147,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/product_detail_quantity"
-                    android:textColor="@color/login_text_dark"
+                    android:textColor="@color/ink"
                     android:textSize="14sp"
                     android:textStyle="bold"
                     android:layout_marginBottom="4dp" />
@@ -169,8 +169,8 @@
                         android:inputType="numberDecimal"
                         android:paddingStart="16dp"
                         android:paddingEnd="16dp"
-                        android:textColor="@color/login_text_dark"
-                        android:textColorHint="#777777"
+                        android:textColor="@color/ink"
+                        android:textColorHint="@color/hint"
                         android:textSize="14sp"
                         android:layout_weight="1" />
 
@@ -179,7 +179,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text=""
-                        android:textColor="@color/login_text_dark"
+                        android:textColor="@color/ink"
                         android:textSize="14sp"
                         android:layout_marginStart="12dp" />
                 </LinearLayout>
@@ -189,20 +189,19 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text=""
-                    android:textColor="@color/text_muted"
+                    android:textColor="@color/muted"
                     android:textSize="13sp"
                     android:layout_marginTop="6dp" />
 
                 <Button
                     android:id="@+id/btnAddToCart"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
+                    android:layout_height="52dp"
                     android:background="@drawable/bg_button"
                     android:text="@string/add_to_cart"
                     android:textAllCaps="false"
                     android:textColor="@color/white"
                     android:textSize="15sp"
-                    android:textStyle="bold"
                     android:layout_marginTop="12dp" />
             </LinearLayout>
         </LinearLayout>

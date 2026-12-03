@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/screen_bg"
+    android:background="@color/cream"
     android:orientation="vertical"
     tools:context=".CheckoutActivity">
 
@@ -27,12 +27,10 @@
             android:padding="16dp">
 
             <TextView
+                style="@style/Text.AniPrince.Section"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/checkout_how_do_you_want_to_get_it"
-                android:textColor="@color/login_text_dark"
-                android:textSize="16sp"
-                android:textStyle="bold"
                 android:layout_marginTop="0dp"
                 android:layout_marginBottom="8dp" />
 
@@ -65,12 +63,10 @@
                 android:orientation="vertical">
 
                 <TextView
+                    style="@style/Text.AniPrince.Section"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/checkout_deliver_to"
-                    android:textColor="@color/login_text_dark"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
                     android:layout_marginTop="0dp"
                     android:layout_marginBottom="8dp" />
 
@@ -86,7 +82,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/checkout_add_a_delivery_address_first"
-                    android:textColor="@color/text_muted"
+                    android:textColor="@color/muted"
                     android:textSize="13sp"
                     android:visibility="gone" />
 
@@ -97,20 +93,17 @@
                     android:background="@drawable/bg_button_outline_green"
                     android:text="@string/checkout_add_address"
                     android:textAllCaps="false"
-                    android:textColor="@color/login_green"
+                    android:textColor="@color/leaf"
                     android:textSize="15sp"
-                    android:textStyle="bold"
                     android:layout_marginTop="8dp"
                     android:layout_marginBottom="12dp" />
             </LinearLayout>
 
             <TextView
+                style="@style/Text.AniPrince.Section"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/checkout_payment"
-                android:textColor="@color/login_text_dark"
-                android:textSize="16sp"
-                android:textStyle="bold"
                 android:layout_marginTop="0dp"
                 android:layout_marginBottom="8dp" />
 
@@ -159,8 +152,8 @@
                 android:inputType="textMultiLine|textCapSentences"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
-                android:textColor="@color/login_text_dark"
-                android:textColorHint="#777777"
+                android:textColor="@color/ink"
+                android:textColorHint="@color/hint"
                 android:textSize="14sp"
                 android:minLines="2"
                 android:gravity="top"
@@ -168,12 +161,10 @@
                 android:paddingBottom="12dp" />
 
             <TextView
+                style="@style/Text.AniPrince.Section"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/checkout_summary"
-                android:textColor="@color/login_text_dark"
-                android:textSize="16sp"
-                android:textStyle="bold"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="8dp" />
 
@@ -189,20 +180,19 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/checkout_each_farm_gets_its_own_order_prices_are_"
-                android:textColor="@color/text_muted"
+                android:textColor="@color/muted"
                 android:textSize="11sp"
                 android:layout_marginTop="6dp" />
 
             <Button
                 android:id="@+id/btnPlaceOrder"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
+                android:layout_height="52dp"
                 android:background="@drawable/bg_button"
                 android:text="@string/checkout_place_order"
                 android:textAllCaps="false"
                 android:textColor="@color/white"
                 android:textSize="15sp"
-                android:textStyle="bold"
                 android:layout_marginTop="12dp" />
         </LinearLayout>
     </ScrollView>

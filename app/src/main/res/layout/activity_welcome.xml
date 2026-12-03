@@ -14,7 +14,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/auth_leaf"
+    android:background="@color/leaf"
     android:orientation="vertical"
     tools:context=".WelcomeActivity">
 
@@ -60,7 +60,7 @@
             android:gravity="center"
             android:lineSpacingExtra="2dp"
             android:text="@string/welcome_tagline"
-            android:textColor="@color/auth_on_leaf_muted"
+            android:textColor="@color/on_leaf_muted"
             android:textSize="15sp" />
     </LinearLayout>
 
@@ -83,7 +83,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/welcome_title"
-                android:textColor="@color/auth_ink"
+                android:textColor="@color/ink"
                 android:textSize="22sp"
                 android:textStyle="bold" />
 
@@ -98,11 +98,11 @@
                 <ImageView
                     android:layout_width="44dp"
                     android:layout_height="44dp"
-                    android:background="@drawable/bg_auth_icon"
+                    android:background="@drawable/bg_circle_light"
                     android:importantForAccessibility="no"
                     android:padding="11dp"
                     android:src="@drawable/ic_store"
-                    app:tint="@color/auth_leaf" />
+                    app:tint="@color/leaf" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -115,7 +115,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/welcome_feature_source_title"
-                        android:textColor="@color/auth_ink"
+                        android:textColor="@color/ink"
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
@@ -123,7 +123,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/welcome_feature_source_body"
-                        android:textColor="@color/auth_muted"
+                        android:textColor="@color/muted"
                         android:textSize="13sp" />
                 </LinearLayout>
             </LinearLayout>
@@ -139,11 +139,11 @@
                 <ImageView
                     android:layout_width="44dp"
                     android:layout_height="44dp"
-                    android:background="@drawable/bg_auth_icon"
+                    android:background="@drawable/bg_circle_light"
                     android:importantForAccessibility="no"
                     android:padding="11dp"
                     android:src="@drawable/ic_star"
-                    app:tint="@color/auth_leaf" />
+                    app:tint="@color/leaf" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -156,7 +156,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/welcome_feature_price_title"
-                        android:textColor="@color/auth_ink"
+                        android:textColor="@color/ink"
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
@@ -164,7 +164,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/welcome_feature_price_body"
-                        android:textColor="@color/auth_muted"
+                        android:textColor="@color/muted"
                         android:textSize="13sp" />
                 </LinearLayout>
             </LinearLayout>
@@ -180,11 +180,11 @@
                 <ImageView
                     android:layout_width="44dp"
                     android:layout_height="44dp"
-                    android:background="@drawable/bg_auth_icon"
+                    android:background="@drawable/bg_circle_light"
                     android:importantForAccessibility="no"
                     android:padding="11dp"
                     android:src="@drawable/ic_cart"
-                    app:tint="@color/auth_leaf" />
+                    app:tint="@color/leaf" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -197,7 +197,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/welcome_feature_delivery_title"
-                        android:textColor="@color/auth_ink"
+                        android:textColor="@color/ink"
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
@@ -205,7 +205,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/welcome_feature_delivery_body"
-                        android:textColor="@color/auth_muted"
+                        android:textColor="@color/muted"
                         android:textSize="13sp" />
                 </LinearLayout>
             </LinearLayout>
@@ -216,7 +216,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="54dp"
                 android:layout_marginTop="28dp"
-                android:background="@drawable/bg_auth_button"
+                android:background="@drawable/bg_button"
                 android:fontFamily="sans-serif-medium"
                 android:text="@string/welcome_get_started"
                 android:textAllCaps="false"
@@ -229,11 +229,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="54dp"
                 android:layout_marginTop="12dp"
-                android:background="@drawable/bg_auth_button_outline"
+                android:background="@drawable/bg_button_outline_green"
                 android:fontFamily="sans-serif-medium"
                 android:text="@string/welcome_have_account"
                 android:textAllCaps="false"
-                android:textColor="@color/auth_leaf"
+                android:textColor="@color/leaf"
                 android:textSize="16sp" />
 
             <TextView
@@ -242,7 +242,7 @@
                 android:layout_marginTop="16dp"
                 android:gravity="center"
                 android:text="@string/auth_farmer_tip_short"
-                android:textColor="@color/auth_muted"
+                android:textColor="@color/muted"
                 android:textSize="12sp" />
         </LinearLayout>
     </ScrollView>

@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/screen_bg"
+    android:background="@color/cream"
     android:orientation="vertical"
     tools:context=".AddressesActivity">
 
@@ -37,7 +37,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/addresses_no_saved_addresses_yet"
-                android:textColor="@color/text_muted"
+                android:textColor="@color/muted"
                 android:textSize="14sp"
                 android:gravity="center"
                 android:padding="24dp"
@@ -50,9 +50,8 @@
                 android:background="@drawable/bg_button_outline_green"
                 android:text="@string/checkout_add_address"
                 android:textAllCaps="false"
-                android:textColor="@color/login_green"
+                android:textColor="@color/leaf"
                 android:textSize="15sp"
-                android:textStyle="bold"
                 android:layout_marginTop="8dp" />
         </LinearLayout>
     </ScrollView>

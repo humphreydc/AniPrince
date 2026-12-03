@@ -4,7 +4,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/screen_bg"
+    android:background="@color/cream"
     android:orientation="vertical"
     tools:context=".HarvestNoticesActivity">
 
@@ -30,30 +30,27 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/harvest_notice_hint"
-                android:textColor="@color/text_muted"
+                android:textColor="@color/muted"
                 android:textSize="12sp"
                 android:layout_marginBottom="8dp" />
 
             <Button
                 android:id="@+id/btnSendNotice"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
+                android:layout_height="52dp"
                 android:background="@drawable/bg_button"
                 android:text="@string/harvest_notice_send"
                 android:textAllCaps="false"
                 android:textColor="@color/white"
                 android:textSize="15sp"
-                android:textStyle="bold"
                 android:layout_marginTop="4dp"
                 android:layout_marginBottom="12dp" />
 
             <TextView
+                style="@style/Text.AniPrince.Section"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/harvest_notice_sent"
-                android:textColor="@color/login_text_dark"
-                android:textSize="16sp"
-                android:textStyle="bold"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="8dp" />
             <LinearLayout
@@ -67,7 +64,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/harvest_notice_none"
-                android:textColor="@color/text_muted"
+                android:textColor="@color/muted"
                 android:textSize="14sp"
                 android:gravity="center"
                 android:padding="24dp"

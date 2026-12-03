@@ -19,7 +19,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text=""
-            android:textColor="@color/login_text_dark"
+            android:textColor="@color/ink"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -28,7 +28,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text=""
-            android:textColor="@color/text_muted"
+            android:textColor="@color/muted"
             android:textSize="12sp" />
     </LinearLayout>
 
@@ -37,7 +37,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text=""
-        android:textColor="@color/text_muted"
+        android:textColor="@color/muted"
         android:textSize="12sp"
         android:gravity="end"
         android:layout_marginStart="8dp" />

@@ -1,6 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#FFFFFF"/>
-    <stroke android:width="1.5dp" android:color="#36A639"/>
-    <corners android:radius="8dp"/>
-</shape>
+<!-- Secondary action: leaf outline that fills lightly when pressed. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/surface" />
+            <stroke android:width="1.5dp" android:color="@color/leaf_disabled" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/leaf_tint" />
+            <stroke android:width="1.5dp" android:color="@color/leaf" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/transparent" />
+            <stroke android:width="1.5dp" android:color="@color/leaf" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+</selector>

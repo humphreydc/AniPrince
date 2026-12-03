@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/screen_bg"
+    android:background="@color/cream"
     android:orientation="vertical"
     tools:context=".FarmerHomeActivity">
 
@@ -14,12 +14,12 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:background="@color/login_green"
+        android:background="@drawable/bg_header"
         android:gravity="center_vertical"
         android:paddingStart="20dp"
         android:paddingEnd="20dp"
         android:paddingTop="16dp"
-        android:paddingBottom="20dp">
+        android:paddingBottom="24dp">
 
         <LinearLayout
             android:layout_width="0dp"
@@ -32,17 +32,15 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/greeting"
-                android:textColor="@color/green_light"
+                android:textColor="@color/on_leaf_muted"
                 android:textSize="13sp" />
 
             <TextView
+                style="@style/Text.AniPrince.HeaderTitle"
                 android:id="@+id/tvFarmName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/farmer_home_my_farm"
-                android:textColor="@color/white"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+                android:text="@string/farmer_home_my_farm" />
         </LinearLayout>
 
         <ImageView
@@ -89,7 +87,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="—"
-                        android:textColor="@color/login_text_dark"
+                        android:textColor="@color/ink"
                         android:textSize="18sp"
                         android:textStyle="bold" />
 
@@ -97,7 +95,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/farmer_today_s_earnings"
-                        android:textColor="@color/text_muted"
+                        android:textColor="@color/muted"
                         android:textSize="11sp"
                         android:layout_marginTop="4dp" />
                 </LinearLayout>
@@ -116,7 +114,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="—"
-                        android:textColor="@color/login_text_dark"
+                        android:textColor="@color/ink"
                         android:textSize="18sp"
                         android:textStyle="bold" />
 
@@ -124,7 +122,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/farmer_pending_payout"
-                        android:textColor="@color/text_muted"
+                        android:textColor="@color/muted"
                         android:textSize="11sp"
                         android:layout_marginTop="4dp" />
                 </LinearLayout>
@@ -143,7 +141,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="—"
-                        android:textColor="@color/login_text_dark"
+                        android:textColor="@color/ink"
                         android:textSize="18sp"
                         android:textStyle="bold" />
 
@@ -151,7 +149,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/farmer_products_listed"
-                        android:textColor="@color/text_muted"
+                        android:textColor="@color/muted"
                         android:textSize="11sp"
                         android:layout_marginTop="4dp" />
                 </LinearLayout>
@@ -173,7 +171,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/farmer_home_this_week_s_earnings"
-                    android:textColor="@color/text_muted"
+                    android:textColor="@color/muted"
                     android:textSize="13sp" />
 
                 <TextView
@@ -181,7 +179,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="—"
-                    android:textColor="@color/login_text_dark"
+                    android:textColor="@color/ink"
                     android:textSize="22sp"
                     android:textStyle="bold" />
 
@@ -195,12 +193,10 @@
             </LinearLayout>
 
             <TextView
+                style="@style/Text.AniPrince.Section"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/farmer_quick_actions"
-                android:textColor="@color/login_text_dark"
-                android:textSize="16sp"
-                android:textStyle="bold"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="8dp" />
 
@@ -235,7 +231,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/farmer_home_my_products"
-                        android:textColor="@color/login_text_dark"
+                        android:textColor="@color/ink"
                         android:textSize="12sp"
                         android:layout_marginTop="6dp"
                         android:gravity="center" />
@@ -265,7 +261,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/farmer_home_my_sales"
-                        android:textColor="@color/login_text_dark"
+                        android:textColor="@color/ink"
                         android:textSize="12sp"
                         android:layout_marginTop="6dp"
                         android:gravity="center" />
@@ -295,7 +291,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/farmer_home_payouts"
-                        android:textColor="@color/login_text_dark"
+                        android:textColor="@color/ink"
                         android:textSize="12sp"
                         android:layout_marginTop="6dp"
                         android:gravity="center" />
@@ -334,7 +330,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/farmer_home_market_prices"
-                        android:textColor="@color/login_text_dark"
+                        android:textColor="@color/ink"
                         android:textSize="12sp"
                         android:layout_marginTop="6dp"
                         android:gravity="center" />
@@ -364,7 +360,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/farmer_home_harvest_notice"
-                        android:textColor="@color/login_text_dark"
+                        android:textColor="@color/ink"
                         android:textSize="12sp"
                         android:layout_marginTop="6dp"
                         android:gravity="center" />
@@ -394,7 +390,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/farmer_home_notifications"
-                        android:textColor="@color/login_text_dark"
+                        android:textColor="@color/ink"
                         android:textSize="12sp"
                         android:layout_marginTop="6dp"
                         android:gravity="center" />
@@ -425,19 +421,17 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:text=""
-                    android:textColor="@color/login_text_dark"
+                    android:textColor="@color/ink"
                     android:textSize="13sp"
                     android:layout_weight="1"
                     android:layout_marginStart="8dp" />
             </LinearLayout>
 
             <TextView
+                style="@style/Text.AniPrince.Section"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/farmer_home_top_products"
-                android:textColor="@color/login_text_dark"
-                android:textSize="16sp"
-                android:textStyle="bold"
                 android:layout_marginTop="16dp"
                 android:layout_marginBottom="8dp" />
 
@@ -452,7 +446,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/farmer_home_no_sales_yet"
-                android:textColor="@color/text_muted"
+                android:textColor="@color/muted"
                 android:textSize="14sp"
                 android:gravity="center"
                 android:padding="24dp"

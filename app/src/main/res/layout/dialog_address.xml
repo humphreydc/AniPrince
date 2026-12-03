@@ -20,8 +20,8 @@
             android:inputType="textCapWords"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:textColor="@color/login_text_dark"
-            android:textColorHint="#777777"
+            android:textColor="@color/ink"
+            android:textColorHint="@color/hint"
             android:textSize="14sp" />
 
         <EditText
@@ -35,8 +35,8 @@
             android:inputType="textPersonName|textCapWords"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:textColor="@color/login_text_dark"
-            android:textColorHint="#777777"
+            android:textColor="@color/ink"
+            android:textColorHint="@color/hint"
             android:textSize="14sp" />
 
         <EditText
@@ -50,8 +50,8 @@
             android:inputType="phone"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:textColor="@color/login_text_dark"
-            android:textColorHint="#777777"
+            android:textColor="@color/ink"
+            android:textColorHint="@color/hint"
             android:textSize="14sp" />
 
         <EditText
@@ -65,8 +65,8 @@
             android:inputType="textPostalAddress|textCapWords"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:textColor="@color/login_text_dark"
-            android:textColorHint="#777777"
+            android:textColor="@color/ink"
+            android:textColorHint="@color/hint"
             android:textSize="14sp" />
 
         <EditText
@@ -80,8 +80,8 @@
             android:inputType="textCapWords"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:textColor="@color/login_text_dark"
-            android:textColorHint="#777777"
+            android:textColor="@color/ink"
+            android:textColorHint="@color/hint"
             android:textSize="14sp" />
 
         <EditText
@@ -95,8 +95,8 @@
             android:inputType="textCapWords"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:textColor="@color/login_text_dark"
-            android:textColorHint="#777777"
+            android:textColor="@color/ink"
+            android:textColorHint="@color/hint"
             android:textSize="14sp" />
 
         <EditText
@@ -110,8 +110,8 @@
             android:inputType="textCapWords"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:textColor="@color/login_text_dark"
-            android:textColorHint="#777777"
+            android:textColor="@color/ink"
+            android:textColorHint="@color/hint"
             android:textSize="14sp" />
 
         <EditText
@@ -125,8 +125,8 @@
             android:inputType="number"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:textColor="@color/login_text_dark"
-            android:textColorHint="#777777"
+            android:textColor="@color/ink"
+            android:textColorHint="@color/hint"
             android:textSize="14sp" />
 
         <EditText
@@ -140,8 +140,8 @@
             android:inputType="textCapSentences"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:textColor="@color/login_text_dark"
-            android:textColorHint="#777777"
+            android:textColor="@color/ink"
+            android:textColorHint="@color/hint"
             android:textSize="14sp" />
     </LinearLayout>
 </ScrollView>

@@ -27,9 +27,9 @@ final class ReportPdf {
     private static final int PAGE_W = 595;
     private static final int PAGE_H = 842;
     private static final int MARGIN = 40;
-    private static final int GREEN = Color.rgb(0x36, 0xA6, 0x39);
-    private static final int GOLD = Color.rgb(0xD9, 0xB0, 0x61);
-    private static final int MUTED = Color.rgb(0x6B, 0x6B, 0x6B);
+    private static final int GREEN = Color.rgb(0x1F, 0x6B, 0x3A);
+    private static final int GOLD = Color.rgb(0xE0, 0xA5, 0x26);
+    private static final int MUTED = Color.rgb(0x5E, 0x68, 0x5F);
 
     private final PdfDocument doc = new PdfDocument();
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -190,7 +190,7 @@ final class ReportPdf {
         for (int i = 0; i < values.size(); i++) {
             float x = MARGIN + slot * i + (slot - barW) / 2;
             float h = height * values.get(i) / max;
-            paint.setColor(values.get(i) > 0 ? GOLD : Color.rgb(0xEE, 0xE6, 0xD3));
+            paint.setColor(values.get(i) > 0 ? GOLD : Color.rgb(0xF3, 0xEB, 0xDC));
             canvas.drawRect(x, base - Math.max(h, 2), x + barW, base, paint);
             paint.setColor(MUTED);
             String label = labels.get(i);

@@ -23,7 +23,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/harvest_notice_category"
-            android:textColor="@color/text_muted"
+            android:textColor="@color/muted"
             android:textSize="12sp"
             android:layout_marginTop="8dp" />
 
@@ -60,7 +60,7 @@
             android:layout_height="48dp"
             android:gravity="center_vertical"
             android:text=""
-            android:textColor="@color/login_green"
+            android:textColor="@color/leaf"
             android:textSize="15sp"
             android:textStyle="bold"
             android:background="?attr/selectableItemBackground"

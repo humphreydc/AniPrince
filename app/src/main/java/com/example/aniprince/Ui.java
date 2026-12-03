@@ -344,7 +344,7 @@ final class Ui {
             label.setText(shortLabels && d.key().length() == 10 ? String.valueOf(Integer.parseInt(d.key().substring(8)))
                     : d.label());
             label.setTextSize(10);
-            label.setTextColor(ContextCompat.getColor(a, R.color.text_muted));
+            label.setTextColor(ContextCompat.getColor(a, R.color.muted));
             label.setGravity(android.view.Gravity.CENTER);
             col.addView(label);
             container.addView(col, colParams);

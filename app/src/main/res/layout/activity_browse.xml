@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/screen_bg"
+    android:background="@color/cream"
     android:orientation="vertical"
     tools:context=".BrowseActivity">
 
@@ -32,8 +32,8 @@
             android:inputType="text"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:textColor="@color/login_text_dark"
-            android:textColorHint="#777777"
+            android:textColor="@color/ink"
+            android:textColorHint="@color/hint"
             android:textSize="14sp"
             android:imeOptions="actionSearch" />
 
@@ -144,7 +144,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/browse_in_stock_only"
                 android:checked="true"
-                android:textColor="@color/login_text_dark" />
+                android:textColor="@color/ink" />
 
             <View
                 android:layout_width="0dp"
@@ -185,7 +185,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/browse_no_products_match"
-                android:textColor="@color/text_muted"
+                android:textColor="@color/muted"
                 android:textSize="14sp"
                 android:gravity="center"
                 android:padding="24dp"
@@ -198,9 +198,8 @@
                 android:background="@drawable/bg_button_outline_green"
                 android:text="@string/browse_load_more"
                 android:textAllCaps="false"
-                android:textColor="@color/login_green"
+                android:textColor="@color/leaf"
                 android:textSize="15sp"
-                android:textStyle="bold"
                 android:visibility="gone" />
         </LinearLayout>
     </ScrollView>

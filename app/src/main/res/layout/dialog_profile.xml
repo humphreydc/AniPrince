@@ -20,8 +20,8 @@
             android:inputType="textPersonName|textCapWords"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:textColor="@color/login_text_dark"
-            android:textColorHint="#777777"
+            android:textColor="@color/ink"
+            android:textColorHint="@color/hint"
             android:textSize="14sp" />
 
         <EditText
@@ -35,8 +35,8 @@
             android:inputType="phone"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:textColor="@color/login_text_dark"
-            android:textColorHint="#777777"
+            android:textColor="@color/ink"
+            android:textColorHint="@color/hint"
             android:textSize="14sp" />
 
         <LinearLayout
@@ -57,8 +57,8 @@
                 android:inputType="textCapWords"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
-                android:textColor="@color/login_text_dark"
-                android:textColorHint="#777777"
+                android:textColor="@color/ink"
+                android:textColorHint="@color/hint"
                 android:textSize="14sp" />
 
             <EditText
@@ -72,8 +72,8 @@
                 android:inputType="textCapWords"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
-                android:textColor="@color/login_text_dark"
-                android:textColorHint="#777777"
+                android:textColor="@color/ink"
+                android:textColorHint="@color/hint"
                 android:textSize="14sp" />
 
             <EditText
@@ -87,8 +87,8 @@
                 android:inputType="textCapWords"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
-                android:textColor="@color/login_text_dark"
-                android:textColorHint="#777777"
+                android:textColor="@color/ink"
+                android:textColorHint="@color/hint"
                 android:textSize="14sp" />
 
             <EditText
@@ -102,15 +102,15 @@
                 android:inputType="textCapWords"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
-                android:textColor="@color/login_text_dark"
-                android:textColorHint="#777777"
+                android:textColor="@color/ink"
+                android:textColorHint="@color/hint"
                 android:textSize="14sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/farm_categories_label"
-                android:textColor="@color/login_text_dark"
+                android:textColor="@color/ink"
                 android:textSize="14sp"
                 android:textStyle="bold"
                 android:layout_marginBottom="4dp" />
@@ -158,8 +158,8 @@
                 android:inputType="textCapWords"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
-                android:textColor="@color/login_text_dark"
-                android:textColorHint="#777777"
+                android:textColor="@color/ink"
+                android:textColorHint="@color/hint"
                 android:textSize="14sp" />
         </LinearLayout>
     </LinearLayout>

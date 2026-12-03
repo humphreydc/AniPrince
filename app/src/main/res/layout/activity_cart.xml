@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/screen_bg"
+    android:background="@color/cream"
     android:orientation="vertical"
     tools:context=".CartActivity">
 
@@ -14,12 +14,12 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:background="@color/login_green"
+        android:background="@drawable/bg_header"
         android:gravity="center_vertical"
         android:paddingStart="20dp"
         android:paddingEnd="20dp"
         android:paddingTop="16dp"
-        android:paddingBottom="20dp">
+        android:paddingBottom="24dp">
 
         <LinearLayout
             android:layout_width="0dp"
@@ -28,13 +28,11 @@
             android:layout_weight="1">
 
             <TextView
+                style="@style/Text.AniPrince.HeaderTitle"
                 android:id="@+id/tvTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/cart_my_cart"
-                android:textColor="@color/white"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+                android:text="@string/cart_my_cart" />
         </LinearLayout>
     </LinearLayout>
 
@@ -62,7 +60,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/cart_your_cart_is_empty_browse_products_to_ad"
-                android:textColor="@color/text_muted"
+                android:textColor="@color/muted"
                 android:textSize="14sp"
                 android:gravity="center"
                 android:padding="24dp"
@@ -75,9 +73,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:background="@color/white"
-        android:padding="16dp"
-        android:elevation="8dp">
+        android:background="@drawable/bg_nav"
+        android:padding="16dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -88,38 +85,35 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:text="@string/cart_items_total"
-                android:textColor="@color/login_text_dark"
+                android:textColor="@color/ink"
                 android:textSize="14sp"
                 android:layout_weight="1" />
 
             <TextView
+                style="@style/Text.AniPrince.Section"
                 android:id="@+id/tvSubtotal"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="₱0.00"
-                android:textColor="@color/login_text_dark"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+                android:text="₱0.00" />
         </LinearLayout>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/cart_delivery_fee_if_any_is_added_per_farm_at"
-            android:textColor="@color/text_muted"
+            android:textColor="@color/muted"
             android:textSize="11sp"
             android:layout_marginTop="2dp" />
 
         <Button
             android:id="@+id/btnCheckout"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+            android:layout_height="52dp"
             android:background="@drawable/bg_button"
             android:text="@string/cart_checkout"
             android:textAllCaps="false"
             android:textColor="@color/white"
             android:textSize="15sp"
-            android:textStyle="bold"
             android:layout_marginTop="10dp" />
     </LinearLayout>
 

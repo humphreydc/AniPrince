@@ -163,8 +163,8 @@ public class OrderDetailActivity extends AppCompatActivity {
         b.setAllCaps(false);
         b.setTextSize(15);
         b.setBackgroundResource(danger ? R.drawable.bg_button_outline_red : R.drawable.bg_button);
-        b.setTextColor(danger ? 0xFFC62828 : 0xFFFFFFFF);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 48));
+        b.setTextColor(getColor(danger ? R.color.danger : R.color.white));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 52));
         lp.bottomMargin = Ui.dp(this, 10);
         actions.addView(b, lp);
         return b;
@@ -185,6 +185,7 @@ public class OrderDetailActivity extends AppCompatActivity {
         TextView t = new TextView(this);
         t.setText(text);
         t.setTextSize(13);
+        t.setTextColor(getColor(R.color.muted));
         t.setPadding(0, 0, 0, Ui.dp(this, 10));
         actions.addView(t);
     }

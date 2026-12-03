@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/screen_bg"
+    android:background="@color/cream"
     android:orientation="vertical"
     tools:context=".MyProductsActivity">
 
@@ -14,12 +14,12 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:background="@color/login_green"
+        android:background="@drawable/bg_header"
         android:gravity="center_vertical"
         android:paddingStart="20dp"
         android:paddingEnd="20dp"
         android:paddingTop="16dp"
-        android:paddingBottom="20dp">
+        android:paddingBottom="24dp">
 
         <LinearLayout
             android:layout_width="0dp"
@@ -28,13 +28,11 @@
             android:layout_weight="1">
 
             <TextView
+                style="@style/Text.AniPrince.HeaderTitle"
                 android:id="@+id/tvTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/farmer_home_my_products"
-                android:textColor="@color/white"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+                android:text="@string/farmer_home_my_products" />
         </LinearLayout>
     </LinearLayout>
 
@@ -56,19 +54,18 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/my_products_hint"
-                android:textColor="@color/text_muted"
+                android:textColor="@color/muted"
                 android:textSize="12sp"
                 android:layout_marginBottom="4dp" />
 
             <Button
                 android:id="@+id/btnHarvestNotice"
                 android:layout_width="match_parent"
-                android:layout_height="44dp"
+                android:layout_height="48dp"
                 android:background="@drawable/bg_button_outline_green"
                 android:text="@string/farmer_home_harvest_notice"
                 android:textAllCaps="false"
-                android:textColor="@color/login_green"
-                android:textStyle="bold"
+                android:textColor="@color/leaf"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="8dp" />
 
@@ -77,7 +74,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/my_products_show_archived"
-                android:textColor="@color/login_text_dark"
+                android:textColor="@color/ink"
                 android:layout_marginBottom="8dp" />
 
             <LinearLayout
@@ -91,7 +88,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/my_products_none_listed"
-                android:textColor="@color/text_muted"
+                android:textColor="@color/muted"
                 android:textSize="14sp"
                 android:gravity="center"
                 android:padding="24dp"

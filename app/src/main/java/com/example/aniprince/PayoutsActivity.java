@@ -84,7 +84,7 @@ public class PayoutsActivity extends AppCompatActivity {
             }
             View row = Rows.row(list, getString(released ? R.string.payouts_status_released : R.string.payouts_status_pending),
                     sub.toString(), Ui.money(p.getAmountCentavos()));
-            ((TextView) row.findViewById(R.id.tvRowMeta)).setTextColor(getColor(released ? R.color.login_green : R.color.text_muted));
+            ((TextView) row.findViewById(R.id.tvRowMeta)).setTextColor(getColor(released ? R.color.leaf : R.color.muted));
         }
         Ui.empty(this, list, payouts.isEmpty());
     }

@@ -23,7 +23,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:text="🥬"
-                android:textColor="@color/login_text_dark"
+                android:textColor="@color/ink"
                 android:textSize="28sp"
                 android:gravity="center" />
 
@@ -48,7 +48,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text=""
-                android:textColor="@color/login_text_dark"
+                android:textColor="@color/ink"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -57,7 +57,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text=""
-                android:textColor="@color/text_muted"
+                android:textColor="@color/muted"
                 android:textSize="12sp" />
 
             <TextView
@@ -65,7 +65,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text=""
-                android:textColor="@color/login_green"
+                android:textColor="@color/leaf"
                 android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -76,7 +76,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text=""
-        android:textColor="#C62828"
+        android:textColor="@color/danger"
         android:textSize="12sp"
         android:layout_marginTop="6dp"
         android:visibility="gone" />
@@ -99,8 +99,8 @@
             android:inputType="numberDecimal"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:textColor="@color/login_text_dark"
-            android:textColorHint="#777777"
+            android:textColor="@color/ink"
+            android:textColorHint="@color/hint"
             android:textSize="14sp"
             android:layout_weight="1" />
 
@@ -109,7 +109,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text=""
-            android:textColor="@color/login_text_dark"
+            android:textColor="@color/ink"
             android:textSize="13sp"
             android:layout_marginStart="8dp"
             android:layout_marginEnd="8dp" />
@@ -117,13 +117,12 @@
         <Button
             android:id="@+id/btnUpdate"
             android:layout_width="wrap_content"
-            android:layout_height="44dp"
+            android:layout_height="48dp"
             android:background="@drawable/bg_button_outline_green"
             android:text="@string/cart_update"
             android:textAllCaps="false"
-            android:textColor="@color/login_green"
+            android:textColor="@color/leaf"
             android:textSize="13sp"
-            android:textStyle="bold"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:layout_marginEnd="6dp" />
@@ -131,13 +130,12 @@
         <Button
             android:id="@+id/btnRemove"
             android:layout_width="wrap_content"
-            android:layout_height="44dp"
+            android:layout_height="48dp"
             android:background="@drawable/bg_button_outline_red"
             android:text="@string/cart_remove"
             android:textAllCaps="false"
-            android:textColor="#C62828"
+            android:textColor="@color/danger"
             android:textSize="13sp"
-            android:textStyle="bold"
             android:paddingStart="12dp"
             android:paddingEnd="12dp" />
     </LinearLayout>

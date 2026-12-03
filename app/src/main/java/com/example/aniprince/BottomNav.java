@@ -44,7 +44,7 @@ final class BottomNav {
                         new Item(Tab.ORDERS, R.string.nav_orders, R.drawable.ic_list, OrdersActivity.class),
                         new Item(Tab.CART, R.string.nav_cart, R.drawable.ic_cart, CartActivity.class),
                         new Item(Tab.PROFILE, R.string.nav_profile, R.drawable.ic_person, ProfileActivity.class)};
-        int active = ContextCompat.getColor(activity, R.color.login_green);
+        int active = ContextCompat.getColor(activity, R.color.leaf);
         int inactive = ContextCompat.getColor(activity, R.color.nav_inactive);
         for (int i = 0; i < items.length; i++) {
             Item item = items[i];

@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/screen_bg"
+    android:background="@color/cream"
     android:orientation="vertical"
     tools:context=".BuyerHomeActivity">
 
@@ -14,11 +14,11 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:background="@color/login_green"
+        android:background="@drawable/bg_header"
         android:paddingStart="20dp"
         android:paddingEnd="20dp"
         android:paddingTop="16dp"
-        android:paddingBottom="20dp">
+        android:paddingBottom="24dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -37,17 +37,15 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/greeting"
-                    android:textColor="@color/green_light"
+                    android:textColor="@color/on_leaf_muted"
                     android:textSize="13sp" />
 
                 <TextView
+                    style="@style/Text.AniPrince.HeaderTitle"
                     android:id="@+id/tvBuyerName"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text=""
-                    android:textColor="@color/white"
-                    android:textSize="22sp"
-                    android:textStyle="bold" />
+                    android:text="" />
             </LinearLayout>
 
             <ImageView
@@ -89,8 +87,8 @@
                 android:inputType="text"
                 android:paddingStart="8dp"
                 android:paddingEnd="16dp"
-                android:textColor="@color/login_text_dark"
-                android:textColorHint="#777777"
+                android:textColor="@color/ink"
+                android:textColorHint="@color/hint"
                 android:textSize="14sp"
                 android:layout_weight="1"
                 android:imeOptions="actionSearch" />
@@ -147,12 +145,10 @@
             </LinearLayout>
 
             <TextView
+                style="@style/Text.AniPrince.Section"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/buyer_categories"
-                android:textColor="@color/login_text_dark"
-                android:textSize="16sp"
-                android:textStyle="bold"
                 android:layout_marginTop="0dp"
                 android:layout_marginBottom="8dp" />
 
@@ -179,7 +175,7 @@
                         android:layout_width="48dp"
                         android:layout_height="48dp"
                         android:text="🥬"
-                        android:textColor="@color/login_text_dark"
+                        android:textColor="@color/ink"
                         android:textSize="24sp"
                         android:background="@drawable/bg_circle_light"
                         android:gravity="center" />
@@ -188,7 +184,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/buyer_vegetables"
-                        android:textColor="@color/login_text_dark"
+                        android:textColor="@color/ink"
                         android:textSize="12sp"
                         android:layout_marginTop="6dp"
                         android:gravity="center" />
@@ -210,7 +206,7 @@
                         android:layout_width="48dp"
                         android:layout_height="48dp"
                         android:text="🍎"
-                        android:textColor="@color/login_text_dark"
+                        android:textColor="@color/ink"
                         android:textSize="24sp"
                         android:background="@drawable/bg_circle_light"
                         android:gravity="center" />
@@ -219,7 +215,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/buyer_fruits"
-                        android:textColor="@color/login_text_dark"
+                        android:textColor="@color/ink"
                         android:textSize="12sp"
                         android:layout_marginTop="6dp"
                         android:gravity="center" />
@@ -241,7 +237,7 @@
                         android:layout_width="48dp"
                         android:layout_height="48dp"
                         android:text="🌾"
-                        android:textColor="@color/login_text_dark"
+                        android:textColor="@color/ink"
                         android:textSize="24sp"
                         android:background="@drawable/bg_circle_light"
                         android:gravity="center" />
@@ -250,7 +246,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/buyer_grains"
-                        android:textColor="@color/login_text_dark"
+                        android:textColor="@color/ink"
                         android:textSize="12sp"
                         android:layout_marginTop="6dp"
                         android:gravity="center" />
@@ -272,7 +268,7 @@
                         android:layout_width="48dp"
                         android:layout_height="48dp"
                         android:text="🍠"
-                        android:textColor="@color/login_text_dark"
+                        android:textColor="@color/ink"
                         android:textSize="24sp"
                         android:background="@drawable/bg_circle_light"
                         android:gravity="center" />
@@ -281,7 +277,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/buyer_root_crops"
-                        android:textColor="@color/login_text_dark"
+                        android:textColor="@color/ink"
                         android:textSize="12sp"
                         android:layout_marginTop="6dp"
                         android:gravity="center" />
@@ -295,12 +291,10 @@
                 android:gravity="center_vertical">
 
                 <TextView
+                    style="@style/Text.AniPrince.Section"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/buyer_fresh_from_the_farm"
-                    android:textColor="@color/login_text_dark"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
                     android:layout_marginTop="16dp"
                     android:layout_marginBottom="8dp" />
 
@@ -314,7 +308,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/buyer_see_all"
-                    android:textColor="@color/login_green"
+                    android:textColor="@color/leaf"
                     android:textSize="14sp"
                     android:textStyle="bold"
                     android:layout_marginTop="8dp" />
@@ -331,7 +325,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/buyer_home_no_products_yet_check_back_after_farmers"
-                android:textColor="@color/text_muted"
+                android:textColor="@color/muted"
                 android:textSize="14sp"
                 android:gravity="center"
                 android:padding="24dp"

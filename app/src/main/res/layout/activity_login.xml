@@ -14,7 +14,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/auth_cream"
+    android:background="@color/cream"
     android:fillViewport="true"
     android:scrollbars="none"
     tools:context=".LoginActivity">
@@ -35,13 +35,13 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/auth_back"
             android:src="@drawable/ic_back"
-            app:tint="@color/auth_ink" />
+            app:tint="@color/ink" />
 
         <FrameLayout
             android:layout_width="72dp"
             android:layout_height="72dp"
             android:layout_marginTop="16dp"
-            android:background="@drawable/bg_auth_icon">
+            android:background="@drawable/bg_circle_light">
 
             <ImageView
                 android:layout_width="match_parent"
@@ -57,7 +57,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:text="@string/login_title"
-            android:textColor="@color/auth_ink"
+            android:textColor="@color/ink"
             android:textSize="28sp"
             android:textStyle="bold" />
 
@@ -66,7 +66,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:text="@string/login_subtitle"
-            android:textColor="@color/auth_muted"
+            android:textColor="@color/muted"
             android:textSize="15sp" />
 
         <TextView
@@ -75,7 +75,7 @@
             android:layout_marginTop="28dp"
             android:labelFor="@+id/etUsername"
             android:text="@string/username_hint"
-            android:textColor="@color/auth_ink"
+            android:textColor="@color/ink"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -85,13 +85,13 @@
             android:layout_height="52dp"
             android:layout_marginTop="6dp"
             android:autofillHints="emailAddress"
-            android:background="@drawable/bg_auth_input"
+            android:background="@drawable/bg_input"
             android:hint="@string/auth_email_example"
             android:imeOptions="actionNext"
             android:inputType="textEmailAddress"
             android:paddingHorizontal="16dp"
-            android:textColor="@color/auth_ink"
-            android:textColorHint="#9AA19A"
+            android:textColor="@color/ink"
+            android:textColorHint="@color/hint"
             android:textSize="15sp" />
 
         <TextView
@@ -100,7 +100,7 @@
             android:layout_marginTop="16dp"
             android:labelFor="@+id/etPassword"
             android:text="@string/password_hint"
-            android:textColor="@color/auth_ink"
+            android:textColor="@color/ink"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -114,14 +114,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:autofillHints="password"
-                android:background="@drawable/bg_auth_input"
+                android:background="@drawable/bg_input"
                 android:hint="@string/auth_password_placeholder"
                 android:imeOptions="actionDone"
                 android:inputType="textPassword"
                 android:paddingStart="16dp"
                 android:paddingEnd="72dp"
-                android:textColor="@color/auth_ink"
-                android:textColorHint="#9AA19A"
+                android:textColor="@color/ink"
+                android:textColorHint="@color/hint"
                 android:textSize="15sp" />
 
             <TextView
@@ -133,7 +133,7 @@
                 android:gravity="center"
                 android:paddingHorizontal="16dp"
                 android:text="@string/auth_show"
-                android:textColor="@color/auth_leaf"
+                android:textColor="@color/leaf"
                 android:textSize="14sp"
                 android:textStyle="bold" />
         </FrameLayout>
@@ -144,7 +144,7 @@
             android:layout_width="match_parent"
             android:layout_height="54dp"
             android:layout_marginTop="28dp"
-            android:background="@drawable/bg_auth_button"
+            android:background="@drawable/bg_button"
             android:fontFamily="sans-serif-medium"
             android:text="@string/login_button"
             android:textAllCaps="false"
@@ -155,7 +155,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:background="@drawable/bg_auth_note"
+            android:background="@drawable/bg_alert"
             android:orientation="horizontal"
             android:padding="14dp">
 
@@ -165,7 +165,7 @@
                 android:layout_marginTop="1dp"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_store"
-                app:tint="@color/auth_gold" />
+                app:tint="@color/gold" />
 
             <TextView
                 android:layout_width="0dp"
@@ -174,7 +174,7 @@
                 android:layout_weight="1"
                 android:lineSpacingExtra="2dp"
                 android:text="@string/login_farmer_tip"
-                android:textColor="@color/auth_ink"
+                android:textColor="@color/ink"
                 android:textSize="13sp" />
         </LinearLayout>
 
@@ -195,7 +195,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/dont_have_account"
-                android:textColor="@color/auth_muted"
+                android:textColor="@color/muted"
                 android:textSize="14sp" />
 
             <TextView
@@ -205,7 +205,7 @@
                 android:minHeight="32dp"
                 android:gravity="center_vertical"
                 android:text="@string/register"
-                android:textColor="@color/auth_leaf"
+                android:textColor="@color/leaf"
                 android:textSize="14sp"
                 android:textStyle="bold" />
         </LinearLayout>
