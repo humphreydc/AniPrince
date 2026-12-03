@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.SplashScreen" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/login_green</item>
+        <item name="colorPrimaryDark">@color/login_green</item>
+        <item name="colorAccent">@color/login_green</item>
+    </style>
+</resources>

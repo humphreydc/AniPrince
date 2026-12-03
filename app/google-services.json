@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "113191553425",
+    "project_id": "aniprince",
+    "storage_bucket": "aniprince.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:113191553425:android:ad426ff0138c9d5b87f230",
+        "android_client_info": {
+          "package_name": "com.example.aniprince"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBYUsfCKkq_ItwkxxNqhR7VkprKidn8J0I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,88 @@
+package com.example.aniprince;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.LinearLayout;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.example.aniprince.data.AuthUser;
+import com.example.aniprince.data.model.Order;
+import com.example.aniprince.data.model.OrderStatus;
+import com.example.aniprince.data.model.Role;
+import com.example.aniprince.data.repo.OrderRepository;
+
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+
+/** Orders for the signed-in farmer (received) or buyer (placed), filtered by status. */
+public class OrdersActivity extends AppCompatActivity {
+
+    private final OrderRepository orders = new OrderRepository();
+    private List<Order> all = new ArrayList<>();
+    private Set<OrderStatus> filter = EnumSet.allOf(OrderStatus.class);
+    private List<View> chips;
+    private AuthUser user;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_orders);
+        Ui.insets(this);
+        View all = findViewById(R.id.chipAllOrders);
+        View pending = findViewById(R.id.chipPending);
+        View active = findViewById(R.id.chipActive);
+        View done = findViewById(R.id.chipDone);
+        View closed = findViewById(R.id.chipClosed);
+        chips = List.of(all, pending, active, done, closed);
+        all.setOnClickListener(v -> filter(v, EnumSet.allOf(OrderStatus.class)));
+        pending.setOnClickListener(v -> filter(v, EnumSet.of(OrderStatus.PENDING)));
+        active.setOnClickListener(v -> filter(v, EnumSet.of(OrderStatus.ACCEPTED, OrderStatus.OUT_FOR_DELIVERY,
+                OrderStatus.READY_FOR_PICKUP)));
+        done.setOnClickListener(v -> filter(v, EnumSet.of(OrderStatus.COMPLETED)));
+        closed.setOnClickListener(v -> filter(v, EnumSet.of(OrderStatus.CANCELLED, OrderStatus.REJECTED)));
+        Ui.select(chips, all);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        Session.require(this, u -> {
+            user = u;
+            BottomNav.setup(this, u.role(), BottomNav.Tab.ORDERS);
+            Ui.set(findViewById(R.id.main), R.id.tvTitle, getString(u.role() == Role.FARMER
+                    ? R.string.orders_title_farmer : R.string.orders_title_buyer));
+            orders.cancelOverdueOrders(u).addOnCompleteListener(this, x -> load());
+        });
+    }
+
+    private void load() {
+        orders.list(user, null, 100).addOnCompleteListener(this, t -> {
+            if (!t.isSuccessful()) {
+                Ui.error(this, t.getException());
+                return;
+            }
+            all = t.getResult();
+            show();
+        });
+    }
+
+    private void filter(View chip, Set<OrderStatus> statuses) {
+        filter = statuses;
+        Ui.select(chips, chip);
+        show();
+    }
+
+    private void show() {
+        LinearLayout list = findViewById(R.id.llOrders);
+        list.removeAllViews();
+        for (Order o : all) {
+            if (filter.contains(o.getStatus())) {
+                Rows.order(this, list, o, user.role());
+            }
+        }
+        Ui.empty(this, list, list.getChildCount() == 0);
+    }
+}

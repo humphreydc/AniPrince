@@ -1,0 +1,561 @@
+rules_version = '2';
+
+// AniPrince Firestore rules. Roles: FARMER, CUSTOMER, BUSINESS_BUYER (no admin).
+//
+// There is no server: the Android app writes orders and stock itself, inside Firestore
+// transactions. These rules are what stop a modified app from cheating. Every order write is
+// checked against the product documents in the same commit:
+//   - prices and line totals must match the product's current price (or bulk price),
+//   - the product's stock must move by exactly the ordered quantity,
+//   - an order can only move along the allowed status path, by the right person,
+//   - every status change must create its transaction record in the same commit,
+//   - transaction records can never be changed or deleted.
+//
+// Quantities are integers in hundredths of a unit (250 = 2.50 kg). Money is integer centavos.
+// Numbers repeated from the app (AppRules.java): delivery fee 5000, at most 5 lines per order,
+// 24-hour response window. Change both together.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------ helpers
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function productDoc(productId) {
+      return /databases/$(database)/documents/products/$(productId);
+    }
+
+    function orderDoc(orderId) {
+      return /databases/$(database)/documents/orders/$(orderId);
+    }
+
+    function txnDoc(orderId, type) {
+      return /databases/$(database)/documents/transactions/$(orderId + '-' + type);
+    }
+
+    function myRole() {
+      return get(userDoc(request.auth.uid)).data.role;
+    }
+
+    function isFarmer() {
+      return signedIn() && myRole() == 'FARMER';
+    }
+
+    function isBuyer() {
+      return signedIn() && myRole() in ['CUSTOMER', 'BUSINESS_BUYER'];
+    }
+
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function shortText(v, max) {
+      return v == null || (v is string && v.size() <= max);
+    }
+
+    function requiredText(v, max) {
+      return v is string && v.size() > 0 && v.size() <= max;
+    }
+
+    function validPhone(v) {
+      return v is string && v.matches('^(09[0-9]{9}|[+]639[0-9]{9})$');
+    }
+
+    // Integer line total, rounded half up: (price × hundredths + 50) / 100, checked without division.
+    function roundedTotal(total, price, hundredths) {
+      return total is int
+        && total * 100 <= price * hundredths + 50
+        && total * 100 > price * hundredths - 50;
+    }
+
+    // ------------------------------------------------------------------ accounts
+
+    function validProfile(d) {
+      return d.role in ['FARMER', 'CUSTOMER', 'BUSINESS_BUYER']
+        && requiredText(d.fullName, 100)
+        && validPhone(d.phone)
+        && (d.role != 'FARMER' || (
+              d.farmProfile is map
+              && requiredText(d.farmProfile.farmName, 120)
+              && requiredText(d.farmProfile.municipality, 80)
+              && requiredText(d.farmProfile.province, 80)
+              && d.farmProfile.producerAttestation == true
+              && d.farmProfile.producedCategories is list
+              && d.farmProfile.producedCategories.size() > 0
+              && d.farmProfile.producedCategories.hasOnly(['VEGETABLES', 'FRUITS', 'GRAINS', 'ROOT_CROPS'])))
+        && (d.role != 'BUSINESS_BUYER' || (
+              d.businessProfile is map
+              && requiredText(d.businessProfile.businessName, 150)
+              && d.businessProfile.businessType in ['RESTAURANT', 'RETAILER', 'BULK_BUYER', 'OTHER']))
+        && d.updatedAt == request.time;
+    }
+
+    function validAddress(d) {
+      return d.keys().hasOnly(['label', 'recipientName', 'phone', 'street', 'barangay',
+                               'municipality', 'province', 'postalCode', 'notes', 'createdAt'])
+        && shortText(d.get('label', null), 40)
+        && requiredText(d.recipientName, 100)
+        && validPhone(d.phone)
+        && requiredText(d.street, 150)
+        && shortText(d.get('barangay', null), 80)
+        && requiredText(d.municipality, 80)
+        && requiredText(d.province, 80)
+        && shortText(d.get('postalCode', null), 10)
+        && shortText(d.get('notes', null), 200)
+        && d.createdAt is timestamp;
+    }
+
+    match /users/{uid} {
+      allow read: if isSelf(uid);
+      // Created once at sign-up. The role can never change afterwards.
+      allow create: if isSelf(uid)
+        && validProfile(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+      allow update: if isSelf(uid)
+        && validProfile(request.resource.data)
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if false;
+
+      match /addresses/{addressId} {
+        allow read, delete: if isSelf(uid);
+        allow create, update: if isSelf(uid) && validAddress(request.resource.data);
+      }
+    }
+
+    // ------------------------------------------------------------------ products
+
+    function validListing(d) {
+      return requiredText(d.name, 80)
+        && d.name.size() >= 2
+        && d.nameLower is string
+        && d.searchKeywords is list && d.searchKeywords.size() <= 80
+        && shortText(d.get('description', null), 1000)
+        && d.category in ['VEGETABLES', 'FRUITS', 'GRAINS', 'ROOT_CROPS']
+        && d.unit in ['KILOGRAM', 'SACK', 'BUNDLE', 'PIECE', 'TRAY', 'CRATE', 'DOZEN']
+        && d.priceCentavos is int && d.priceCentavos > 0
+        && d.minOrderHundredths is int && d.minOrderHundredths > 0
+        && (d.unit == 'KILOGRAM' || d.minOrderHundredths % 100 == 0)
+        && ((d.bulkPriceCentavos == null && d.bulkMinHundredths == null)
+            || (d.bulkPriceCentavos is int && d.bulkPriceCentavos > 0
+                && d.bulkPriceCentavos < d.priceCentavos
+                && d.bulkMinHundredths is int && d.bulkMinHundredths >= d.minOrderHundredths
+                && (d.unit == 'KILOGRAM' || d.bulkMinHundredths % 100 == 0)))
+        && d.photoUrls is list && d.photoUrls.size() <= 5
+        && d.harvestDate is string && d.harvestDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && d.availableHundredths is int && d.availableHundredths >= 0
+        && d.reservedHundredths is int && d.reservedHundredths >= 0
+        && d.inStock == (d.status == 'ACTIVE' && d.availableHundredths > 0)
+        && d.updatedAt == request.time;
+    }
+
+    // The owner farmer lists a product in a category they declared.
+    function farmerCreatesProduct() {
+      let d = request.resource.data;
+      let me = get(userDoc(request.auth.uid)).data;
+      return isFarmer()
+        && d.farmerId == request.auth.uid
+        && d.category in me.farmProfile.producedCategories
+        && d.status == 'ACTIVE'
+        && d.reservedHundredths == 0
+        && d.get('lastOrderId', null) == null
+        && validListing(d)
+        && d.createdAt == request.time;
+    }
+
+    // The owner edits the listing, posts harvests, corrects stock, or archives. Never reserved stock.
+    function farmerEditsProduct() {
+      let d = request.resource.data;
+      let r = resource.data;
+      return isFarmer()
+        && r.farmerId == request.auth.uid
+        && r.status == 'ACTIVE'
+        && d.diff(r).affectedKeys().hasOnly(['name', 'nameLower', 'searchKeywords', 'description',
+             'priceCentavos', 'bulkPriceCentavos', 'bulkMinHundredths', 'minOrderHundredths', 'photoUrls',
+             'availableHundredths', 'inStock', 'harvestDate', 'status', 'farmerName', 'farmName',
+             'farmMunicipality', 'farmProvince', 'updatedAt'])
+        && d.status in ['ACTIVE', 'ARCHIVED']
+        && (d.status == 'ACTIVE' || r.reservedHundredths == 0)
+        && validListing(d);
+    }
+
+    // A buyer's checkout reserves stock for an order created in the same commit.
+    function buyerReservesStock(productId) {
+      let d = request.resource.data;
+      let r = resource.data;
+      let o = getAfter(orderDoc(d.lastOrderId)).data;
+      let q = o.items[productId].quantityHundredths;
+      return isBuyer()
+        && d.diff(r).affectedKeys().hasOnly(['availableHundredths', 'reservedHundredths', 'inStock',
+                                             'lastOrderId', 'updatedAt'])
+        && !exists(orderDoc(d.lastOrderId))
+        && o.buyerId == request.auth.uid
+        && o.status == 'PENDING'
+        && d.availableHundredths == r.availableHundredths - q
+        && d.reservedHundredths == r.reservedHundredths + q
+        && d.availableHundredths >= 0
+        && d.inStock == (d.availableHundredths > 0)
+        && d.updatedAt == request.time;
+    }
+
+    // What a status change does to stock: PENDING→ACCEPTED sells it, PENDING→REJECTED/CANCELLED
+    // releases it, a cancel after acceptance returns it.
+    function stockEffect(from, to) {
+      return from == 'PENDING' && to == 'ACCEPTED' ? 'COMMIT'
+        : (from == 'PENDING' && to in ['REJECTED', 'CANCELLED'] ? 'RELEASE'
+        : (from in ['ACCEPTED', 'OUT_FOR_DELIVERY', 'READY_FOR_PICKUP'] && to == 'CANCELLED' ? 'RETURN'
+        : 'NONE'));
+    }
+
+    function movedBy(effect, prev, next, q) {
+      return (effect == 'COMMIT'
+              && next.availableHundredths == prev.availableHundredths
+              && next.reservedHundredths == prev.reservedHundredths - q)
+        || (effect == 'RELEASE'
+              && next.availableHundredths == prev.availableHundredths + q
+              && next.reservedHundredths == prev.reservedHundredths - q)
+        || (effect == 'RETURN'
+              && next.availableHundredths == prev.availableHundredths + q
+              && next.reservedHundredths == prev.reservedHundredths);
+    }
+
+    // A buyer or farmer moves stock because the order named in lastOrderId changes status in this commit.
+    function orderMovesStock(productId) {
+      let d = request.resource.data;
+      let r = resource.data;
+      let prev = get(orderDoc(d.lastOrderId)).data;
+      let next = getAfter(orderDoc(d.lastOrderId)).data;
+      return signedIn()
+        && request.auth.uid in [prev.buyerId, prev.farmerId]
+        && d.diff(r).affectedKeys().hasOnly(['availableHundredths', 'reservedHundredths', 'inStock',
+                                             'lastOrderId', 'updatedAt'])
+        && productId in prev.productIds
+        && movedBy(stockEffect(prev.status, next.status), r, d, prev.items[productId].quantityHundredths)
+        && d.reservedHundredths >= 0
+        && d.inStock == (r.status == 'ACTIVE' && d.availableHundredths > 0)
+        && d.updatedAt == request.time;
+    }
+
+    match /products/{productId} {
+      // Anyone can browse active products; farmers also see their archived ones. List queries must
+      // filter on status == 'ACTIVE' or farmerId == uid.
+      allow read: if resource.data.status == 'ACTIVE'
+        || (signedIn() && resource.data.farmerId == request.auth.uid);
+      allow create: if farmerCreatesProduct();
+      allow update: if farmerEditsProduct() || buyerReservesStock(productId) || orderMovesStock(productId);
+      allow delete: if false;   // archived instead, because orders point here
+
+      match /harvests/{harvestId} {
+        allow read: if signedIn() && get(productDoc(productId)).data.farmerId == request.auth.uid;
+        allow create: if isFarmer()
+          && getAfter(productDoc(productId)).data.farmerId == request.auth.uid
+          && request.resource.data.recordedBy == request.auth.uid
+          && request.resource.data.quantityHundredths is int
+          && request.resource.data.quantityHundredths > 0
+          && request.resource.data.recordedAt == request.time;
+        allow update, delete: if false;
+      }
+    }
+
+    // ------------------------------------------------------------------ cart
+
+    function validCartItem(productId) {
+      let d = request.resource.data;
+      let p = get(productDoc(productId)).data;
+      return d.keys().hasOnly(['productId', 'farmerId', 'quantityHundredths', 'addedAt', 'updatedAt'])
+        && d.productId == productId
+        && p.status == 'ACTIVE'
+        && d.farmerId == p.farmerId
+        && p.farmerId != request.auth.uid
+        && d.quantityHundredths is int
+        && d.quantityHundredths >= p.minOrderHundredths
+        && d.quantityHundredths <= p.availableHundredths
+        && (p.unit == 'KILOGRAM' || d.quantityHundredths % 100 == 0)
+        && d.addedAt is timestamp
+        && d.updatedAt == request.time;
+    }
+
+    match /carts/{uid}/items/{productId} {
+      allow read, delete: if isSelf(uid) && isBuyer();
+      allow create, update: if isSelf(uid) && isBuyer() && validCartItem(productId);
+    }
+
+    // ------------------------------------------------------------------ orders
+
+    // One line of a new order: price from the product, exact total, stock reserved in this commit.
+    function validNewLine(o, orderId, productId) {
+      let line = o.items[productId];
+      let p = get(productDoc(productId)).data;
+      let pa = getAfter(productDoc(productId)).data;
+      let q = line.quantityHundredths;
+      let bulk = o.buyerRole == 'BUSINESS_BUYER' && p.bulkPriceCentavos != null && q >= p.bulkMinHundredths;
+      let price = bulk ? p.bulkPriceCentavos : p.priceCentavos;
+      return p.status == 'ACTIVE'
+        && p.farmerId == o.farmerId
+        && q is int && q >= p.minOrderHundredths
+        && (p.unit == 'KILOGRAM' || q % 100 == 0)
+        && line.productId == productId
+        && line.productName == p.name
+        && line.category == p.category
+        && line.unit == p.unit
+        && line.unitPriceCentavos == price
+        && line.priceTier == (bulk ? 'BULK' : 'RETAIL')
+        && roundedTotal(line.lineTotalCentavos, price, q)
+        && pa.lastOrderId == orderId
+        && pa.availableHundredths == p.availableHundredths - q
+        && pa.reservedHundredths == p.reservedHundredths + q;
+    }
+
+    function newLineOk(o, orderId, i) {
+      return i >= o.productIds.size() || validNewLine(o, orderId, o.productIds[i]);
+    }
+
+    function lineTotalAt(o, i) {
+      return i >= o.productIds.size() ? 0 : o.items[o.productIds[i]].lineTotalCentavos;
+    }
+
+    function cashFits(method, fulfillment) {
+      return (method == 'CASH_ON_DELIVERY' && fulfillment == 'DELIVERY')
+        || (method == 'CASH_ON_PICKUP' && fulfillment == 'PICKUP')
+        || method in ['GCASH', 'MAYA', 'BANK_TRANSFER'];
+    }
+
+    function validNewOrder(orderId) {
+      let o = request.resource.data;
+      let me = get(userDoc(request.auth.uid)).data;
+      return isBuyer()
+        && o.buyerId == request.auth.uid
+        && o.buyerRole == me.role
+        && o.farmerId is string && o.farmerId != o.buyerId
+        && o.participants == [o.buyerId, o.farmerId]
+        && o.status == 'PENDING'
+        && o.paymentStatus == 'UNPAID'
+        && o.fulfillment in ['DELIVERY', 'PICKUP']
+        && cashFits(o.paymentMethod, o.fulfillment)
+        && (o.fulfillment == 'PICKUP' || o.deliveryAddress is map)
+        && o.productIds is list && o.productIds.size() >= 1 && o.productIds.size() <= 5
+        && o.items.keys().hasOnly(o.productIds) && o.items.size() == o.productIds.size()
+        && o.itemCount == o.productIds.size()
+        && newLineOk(o, orderId, 0) && newLineOk(o, orderId, 1) && newLineOk(o, orderId, 2)
+        && newLineOk(o, orderId, 3) && newLineOk(o, orderId, 4)
+        && o.subtotalCentavos == lineTotalAt(o, 0) + lineTotalAt(o, 1) + lineTotalAt(o, 2)
+                                 + lineTotalAt(o, 3) + lineTotalAt(o, 4)
+        && o.deliveryFeeCentavos == (o.fulfillment == 'DELIVERY' ? 5000 : 0)
+        && o.totalCentavos == o.subtotalCentavos + o.deliveryFeeCentavos
+        && shortText(o.get('buyerNote', null), 300)
+        && o.placedAt == request.time
+        && o.updatedAt == request.time
+        && existsAfter(txnDoc(orderId, 'ORDER_PLACED'));
+    }
+
+    function actorOf(o) {
+      return request.auth.uid == o.farmerId ? 'FARMER'
+        : (request.auth.uid == o.buyerId ? 'BUYER' : 'NONE');
+    }
+
+    function overdue(o) {
+      return request.time > o.placedAt + duration.value(24, 'h');
+    }
+
+    function allowedMove(o, to, actor) {
+      let from = o.status;
+      return (from == 'PENDING' && to in ['ACCEPTED', 'REJECTED'] && actor == 'FARMER')
+        || (from == 'PENDING' && to == 'CANCELLED' && (actor == 'BUYER' || overdue(o)))
+        || (from == 'ACCEPTED' && to == 'OUT_FOR_DELIVERY' && actor == 'FARMER' && o.fulfillment == 'DELIVERY')
+        || (from == 'ACCEPTED' && to == 'READY_FOR_PICKUP' && actor == 'FARMER' && o.fulfillment == 'PICKUP')
+        || (from in ['ACCEPTED', 'OUT_FOR_DELIVERY', 'READY_FOR_PICKUP'] && to == 'CANCELLED' && actor == 'FARMER')
+        || (from == 'OUT_FOR_DELIVERY' && to == 'COMPLETED' && actor in ['FARMER', 'BUYER'])
+        || (from == 'READY_FOR_PICKUP' && to == 'COMPLETED' && actor == 'FARMER');
+    }
+
+    function recordFor(status) {
+      return status == 'ACCEPTED' ? 'ORDER_ACCEPTED'
+        : (status == 'REJECTED' ? 'ORDER_REJECTED'
+        : (status == 'CANCELLED' ? 'ORDER_CANCELLED'
+        : (status == 'COMPLETED' ? 'ORDER_COMPLETED' : 'NONE')));
+    }
+
+    function lineStockOk(o, effect, i) {
+      return i >= o.productIds.size()
+        || movedBy(effect,
+                   get(productDoc(o.productIds[i])).data,
+                   getAfter(productDoc(o.productIds[i])).data,
+                   o.items[o.productIds[i]].quantityHundredths);
+    }
+
+    function stockFollows(o, to) {
+      let effect = stockEffect(o.status, to);
+      return effect == 'NONE'
+        || (lineStockOk(o, effect, 0) && lineStockOk(o, effect, 1) && lineStockOk(o, effect, 2)
+            && lineStockOk(o, effect, 3) && lineStockOk(o, effect, 4));
+    }
+
+    function isCash(o) {
+      return o.paymentMethod in ['CASH_ON_DELIVERY', 'CASH_ON_PICKUP'];
+    }
+
+    // What a status change does to the payment status.
+    function paymentFollows(orderId, o, n) {
+      let ps = o.paymentStatus;
+      let ns = n.paymentStatus;
+      return (n.status == 'COMPLETED' && isCash(o) && ps == 'UNPAID'
+                && ns == 'PAID' && existsAfter(txnDoc(orderId, 'PAYMENT_RECEIVED')))
+        || (n.status == 'COMPLETED' && ps == 'PAID' && ns == 'PAID')
+        || (n.status in ['REJECTED', 'CANCELLED'] && ps in ['PAID', 'FOR_VERIFICATION'] && ns == 'REFUND_PENDING')
+        || (n.status in ['REJECTED', 'CANCELLED'] && !(ps in ['PAID', 'FOR_VERIFICATION']) && ns == ps)
+        || (n.status in ['ACCEPTED', 'OUT_FOR_DELIVERY', 'READY_FOR_PICKUP'] && ns == ps);
+    }
+
+    function validStatusChange(orderId) {
+      let o = resource.data;
+      let n = request.resource.data;
+      let actor = actorOf(o);
+      return actor != 'NONE'
+        && n.status != o.status
+        && n.diff(o).affectedKeys().hasOnly(['status', 'statusHistory', 'updatedAt', 'acceptedAt',
+             'dispatchedAt', 'completedAt', 'closedAt', 'rejectReason', 'cancelReason', 'paymentStatus'])
+        && allowedMove(o, n.status, actor)
+        && (n.status != 'REJECTED' || requiredText(n.rejectReason, 300))
+        && (n.status != 'CANCELLED' || requiredText(n.cancelReason, 300))
+        && n.statusHistory.size() == o.statusHistory.size() + 1
+        && stockFollows(o, n.status)
+        && paymentFollows(orderId, o, n)
+        && (recordFor(n.status) == 'NONE' || existsAfter(txnDoc(orderId, recordFor(n.status))))
+        && n.updatedAt == request.time;
+    }
+
+    function validPaymentChange(orderId) {
+      let o = resource.data;
+      let n = request.resource.data;
+      let actor = actorOf(o);
+      let open = !(o.status in ['REJECTED', 'CANCELLED', 'COMPLETED']);
+      return n.status == o.status
+        && n.diff(o).affectedKeys().hasOnly(['paymentStatus', 'paymentReference', 'updatedAt'])
+        && n.updatedAt == request.time
+        && (
+          // buyer sends a GCash / Maya / bank reference
+          (actor == 'BUYER' && open && !isCash(o)
+             && o.paymentStatus in ['UNPAID', 'FOR_VERIFICATION']
+             && n.paymentStatus == 'FOR_VERIFICATION'
+             && requiredText(n.paymentReference, 60))
+          // farmer confirms the money arrived
+          || (actor == 'FARMER' && open && o.paymentStatus == 'FOR_VERIFICATION'
+             && n.paymentStatus == 'PAID' && n.paymentReference == o.paymentReference
+             && existsAfter(txnDoc(orderId, 'PAYMENT_RECEIVED')))
+          // farmer confirms a refund on a rejected or cancelled order
+          || (actor == 'FARMER' && o.status in ['REJECTED', 'CANCELLED']
+             && o.paymentStatus == 'REFUND_PENDING' && n.paymentStatus == 'REFUNDED'
+             && n.paymentReference == o.paymentReference
+             && existsAfter(txnDoc(orderId, 'REFUND'))));
+    }
+
+    match /orders/{orderId} {
+      allow read: if signedIn() && (resource.data.buyerId == request.auth.uid
+                                    || resource.data.farmerId == request.auth.uid);
+      allow create: if validNewOrder(orderId);
+      allow update: if validStatusChange(orderId) || validPaymentChange(orderId);
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------ transaction records
+
+    // A record is only valid in the same commit as the order change it describes.
+    function validTransactionRecord(txnId) {
+      let t = request.resource.data;
+      let oref = orderDoc(t.orderId);
+      let next = getAfter(oref).data;
+      let existed = exists(oref);
+      return signedIn()
+        && txnId == t.orderId + '-' + t.type
+        && request.auth.uid in [next.buyerId, next.farmerId]
+        && t.actorUid == request.auth.uid
+        && t.buyerId == next.buyerId
+        && t.farmerId == next.farmerId
+        && t.participants == [next.buyerId, next.farmerId]
+        && t.orderNo == next.orderNo
+        && t.amountCentavos == next.totalCentavos
+        && t.paymentMethod == next.paymentMethod
+        && t.orderStatusAfter == next.status
+        && t.paymentStatusAfter == next.paymentStatus
+        && t.createdAt == request.time
+        && (
+          (t.type == 'ORDER_PLACED' && !existed && next.status == 'PENDING')
+          || (existed && t.type == recordFor(next.status) && get(oref).data.status != next.status)
+          || (existed && t.type == 'PAYMENT_RECEIVED' && next.paymentStatus == 'PAID'
+              && get(oref).data.paymentStatus != 'PAID')
+          || (existed && t.type == 'REFUND' && next.paymentStatus == 'REFUNDED'
+              && get(oref).data.paymentStatus == 'REFUND_PENDING'));
+    }
+
+    match /transactions/{txnId} {
+      allow read: if signedIn() && (resource.data.buyerId == request.auth.uid
+                                    || resource.data.farmerId == request.auth.uid
+                                    || request.auth.uid in resource.data.participants);
+      allow create: if validTransactionRecord(txnId);
+      allow update, delete: if false;
+    }
+
+    // ------------------------------------------------------------------ inventory log
+
+    // Order-driven movements need their order written in the same commit; harvests and
+    // corrections need the farmer's own product written in the same commit.
+    function validMovement() {
+      let m = request.resource.data;
+      let p = getAfter(productDoc(m.productId)).data;
+      return signedIn()
+        && m.actorUid == request.auth.uid
+        && m.farmerId == p.farmerId
+        && m.quantityHundredths is int && m.quantityHundredths > 0
+        && m.createdAt == request.time
+        && p.updatedAt == request.time
+        && (
+          (m.type in ['HARVEST_IN', 'ADJUST_IN', 'ADJUST_OUT', 'SPOILAGE_OUT']
+             && p.farmerId == request.auth.uid && m.orderId == null)
+          || (m.type in ['RESERVE', 'RELEASE', 'SALE', 'RETURN_IN']
+             && getAfter(orderDoc(m.orderId)).data.updatedAt == request.time
+             && request.auth.uid in [getAfter(orderDoc(m.orderId)).data.buyerId,
+                                     getAfter(orderDoc(m.orderId)).data.farmerId]));
+    }
+
+    match /inventoryMovements/{movementId} {
+      allow read: if signedIn() && resource.data.farmerId == request.auth.uid;
+      allow create: if validMovement();
+      allow update, delete: if false;
+    }
+
+    // ------------------------------------------------------------------ notifications
+
+    // Sent by one side of an order to the other, in the same commit as the order change.
+    function validNotification() {
+      let n = request.resource.data;
+      let o = getAfter(orderDoc(n.orderId)).data;
+      return signedIn()
+        && n.keys().hasOnly(['userId', 'senderId', 'type', 'title', 'message', 'orderId', 'read', 'createdAt'])
+        && n.senderId == request.auth.uid
+        && request.auth.uid in [o.buyerId, o.farmerId]
+        && n.userId in [o.buyerId, o.farmerId]
+        && n.userId != request.auth.uid
+        && o.updatedAt == request.time
+        && requiredText(n.title, 120)
+        && requiredText(n.message, 500)
+        && n.read == false
+        && n.createdAt == request.time;
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create: if validNotification();
+      allow update: if signedIn() && resource.data.userId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+        && request.resource.data.read == true;
+      allow delete: if false;
+    }
+  }
+}
