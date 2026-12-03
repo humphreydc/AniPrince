@@ -9,7 +9,7 @@
     <color name="green_dark">#FF103B32</color>
     <color name="gold">#FFD9B061</color>
     <color name="gold_dark">#FF9A6B00</color>
-    <color name="screen_bg">#FFF6F3EC</color>
+    <color name="screen_bg">#FFFFFFFF</color>
     <color name="green_light">#FFE6F4E7</color>
     <color name="text_muted">#FF6B6B6B</color>
     <color name="nav_inactive">#FF8A8A8A</color>

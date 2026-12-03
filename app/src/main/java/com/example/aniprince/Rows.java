@@ -40,12 +40,6 @@ final class Rows {
         TextView status = row.findViewById(R.id.tvStatus);
         status.setText(Ui.status(o.getStatus()));
         status.setBackgroundResource(Ui.statusBackground(o.getStatus()));
-        if (!o.getProductIds().isEmpty()) {
-            OrderLine first = o.getItems().get(o.getProductIds().get(0));
-            if (first != null) {
-                Ui.set(row, R.id.tvEmoji, Ui.emoji(first.getCategory()));
-            }
-        }
         row.setOnClickListener(v -> OrderDetailActivity.open(a, o.getId()));
         return row;
     }

@@ -4,5 +4,6 @@
         <item name="colorPrimary">@color/login_green</item>
         <item name="colorPrimaryDark">@color/login_green</item>
         <item name="colorAccent">@color/login_green</item>
+        <item name="android:windowBackground">@color/white</item>
     </style>
 </resources>

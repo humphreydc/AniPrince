@@ -85,28 +85,21 @@
                     android:layout_margin="4dp">
 
                     <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="💰"
-                        android:textColor="@color/login_text_dark"
-                        android:textSize="20sp" />
-
-                    <TextView
                         android:id="@+id/tvTodaySales"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="—"
                         android:textColor="@color/login_text_dark"
                         android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:layout_marginTop="4dp" />
+                        android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/farmer_today_s_sales"
                         android:textColor="@color/text_muted"
-                        android:textSize="11sp" />
+                        android:textSize="11sp"
+                        android:layout_marginTop="4dp" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -117,13 +110,6 @@
                     android:background="@drawable/bg_card"
                     android:padding="12dp"
                     android:layout_margin="4dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="📦"
-                        android:textColor="@color/login_text_dark"
-                        android:textSize="20sp" />
 
                     <TextView
                         android:id="@+id/tvNewOrders"
@@ -132,15 +118,15 @@
                         android:text="—"
                         android:textColor="@color/login_text_dark"
                         android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:layout_marginTop="4dp" />
+                        android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/farmer_new_orders"
                         android:textColor="@color/text_muted"
-                        android:textSize="11sp" />
+                        android:textSize="11sp"
+                        android:layout_marginTop="4dp" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -153,28 +139,21 @@
                     android:layout_margin="4dp">
 
                     <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="🌱"
-                        android:textColor="@color/login_text_dark"
-                        android:textSize="20sp" />
-
-                    <TextView
                         android:id="@+id/tvProductCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="—"
                         android:textColor="@color/login_text_dark"
                         android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:layout_marginTop="4dp" />
+                        android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/farmer_products"
                         android:textColor="@color/text_muted"
-                        android:textSize="11sp" />
+                        android:textSize="11sp"
+                        android:layout_marginTop="4dp" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -241,14 +220,13 @@
                     android:background="?attr/selectableItemBackground"
                     android:padding="8dp">
 
-                    <TextView
+                    <ImageView
                         android:layout_width="48dp"
                         android:layout_height="48dp"
-                        android:text="➕"
-                        android:textColor="@color/login_text_dark"
-                        android:textSize="24sp"
+                        android:src="@drawable/ic_add"
                         android:background="@drawable/bg_circle_light"
-                        android:gravity="center" />
+                        android:padding="12dp"
+                        android:importantForAccessibility="no" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -272,14 +250,13 @@
                     android:background="?attr/selectableItemBackground"
                     android:padding="8dp">
 
-                    <TextView
+                    <ImageView
                         android:layout_width="48dp"
                         android:layout_height="48dp"
-                        android:text="🧺"
-                        android:textColor="@color/login_text_dark"
-                        android:textSize="24sp"
+                        android:src="@drawable/ic_store"
                         android:background="@drawable/bg_circle_light"
-                        android:gravity="center" />
+                        android:padding="12dp"
+                        android:importantForAccessibility="no" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -303,14 +280,13 @@
                     android:background="?attr/selectableItemBackground"
                     android:padding="8dp">
 
-                    <TextView
+                    <ImageView
                         android:layout_width="48dp"
                         android:layout_height="48dp"
-                        android:text="📋"
-                        android:textColor="@color/login_text_dark"
-                        android:textSize="24sp"
+                        android:src="@drawable/ic_list"
                         android:background="@drawable/bg_circle_light"
-                        android:gravity="center" />
+                        android:padding="12dp"
+                        android:importantForAccessibility="no" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -334,14 +310,13 @@
                     android:background="?attr/selectableItemBackground"
                     android:padding="8dp">
 
-                    <TextView
+                    <ImageView
                         android:layout_width="48dp"
                         android:layout_height="48dp"
-                        android:text="📊"
-                        android:textColor="@color/login_text_dark"
-                        android:textSize="24sp"
+                        android:src="@drawable/ic_dashboard"
                         android:background="@drawable/bg_circle_light"
-                        android:gravity="center" />
+                        android:padding="12dp"
+                        android:importantForAccessibility="no" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -367,12 +342,11 @@
                 android:clickable="true"
                 android:focusable="true">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="⚠️"
-                    android:textColor="@color/login_text_dark"
-                    android:textSize="18sp" />
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@drawable/ic_bell"
+                    android:importantForAccessibility="no" />
 
                 <TextView
                     android:id="@+id/tvLowStock"

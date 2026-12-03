@@ -62,13 +62,13 @@
                 android:gravity="center"
                 android:orientation="vertical">
 
-                <TextView
+                <ImageView
                     android:layout_width="56dp"
                     android:layout_height="56dp"
                     android:background="@drawable/bg_circle_translucent"
-                    android:gravity="center"
-                    android:text="🌱"
-                    android:textSize="24sp" />
+                    android:src="@drawable/ic_store"
+                    android:padding="16dp"
+                    android:importantForAccessibility="no" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -87,13 +87,13 @@
                 android:gravity="center"
                 android:orientation="vertical">
 
-                <TextView
+                <ImageView
                     android:layout_width="56dp"
                     android:layout_height="56dp"
                     android:background="@drawable/bg_circle_translucent"
-                    android:gravity="center"
-                    android:text="🚚"
-                    android:textSize="24sp" />
+                    android:src="@drawable/ic_cart"
+                    android:padding="16dp"
+                    android:importantForAccessibility="no" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -112,13 +112,13 @@
                 android:gravity="center"
                 android:orientation="vertical">
 
-                <TextView
+                <ImageView
                     android:layout_width="56dp"
                     android:layout_height="56dp"
                     android:background="@drawable/bg_circle_translucent"
-                    android:gravity="center"
-                    android:text="🤝"
-                    android:textSize="24sp" />
+                    android:src="@drawable/ic_star"
+                    android:padding="16dp"
+                    android:importantForAccessibility="no" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -139,9 +139,11 @@
         android:id="@+id/btnGetStarted"
         android:layout_width="match_parent"
         android:layout_height="52dp"
-        android:layout_marginTop="16dp"
+        android:layout_marginHorizontal="18dp"
+        android:layout_marginTop="24dp"
         android:background="@drawable/bg_button_cream"
         android:fontFamily="sans-serif-medium"
+        android:paddingHorizontal="24dp"
         android:text="@string/welcome_get_started"
         android:textAllCaps="false"
         android:textColor="@color/green_dark"
@@ -152,9 +154,12 @@
         android:id="@+id/btnHaveAccount"
         android:layout_width="match_parent"
         android:layout_height="52dp"
+        android:layout_marginHorizontal="18dp"
         android:layout_marginTop="12dp"
+        android:layout_marginBottom="32dp"
         android:background="@drawable/bg_button_outline"
         android:fontFamily="sans-serif-medium"
+        android:paddingHorizontal="24dp"
         android:text="@string/welcome_have_account"
         android:textAllCaps="false"
         android:textColor="@color/white"
