@@ -16,3 +16,5 @@ local.properties
 
 # Firebase rules tests
 firebase/rules-tests/node_modules
+firebase/rules-tests/*.log
+firebase/rules-tests/package-lock.json

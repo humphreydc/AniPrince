@@ -9,13 +9,10 @@ service firebase.storage {
         && request.resource.contentType.matches('image/(jpeg|png|webp)');
     }
 
+    // Product photos are uploaded by co-op staff (Console or the co-op website), not from the app.
     match /products/{farmerId}/{fileName} {
       allow read: if true;
-      allow create, update: if request.auth != null
-        && request.auth.uid == farmerId
-        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'FARMER'
-        && isImage(5 * 1024 * 1024);
-      allow delete: if request.auth != null && request.auth.uid == farmerId;
+      allow write: if false;
     }
 
     match /users/{uid}/{fileName} {

@@ -1,6 +1,13 @@
 rules_version = '2';
 
-// AniPrince Firestore rules. Roles: FARMER, CUSTOMER, BUSINESS_BUYER (no admin).
+// AniPrince Firestore rules. Roles: FARMER, CUSTOMER, BUSINESS_BUYER (no admin in the app).
+//
+// AniPrince is a co-op market. Co-op staff list products, set prices and stock, handle orders,
+// record sales and release payouts. Staff tools will live on a separate website that writes with
+// the Firebase Admin SDK (which skips these rules); until it exists, staff use the Firebase Console.
+// Farmers are read-only in the app: they see their own products, sales lines and payouts, market
+// prices and their notifications, and may send a harvest notice. They never see orders, so buyers'
+// names, addresses and phone numbers stay hidden from them.
 //
 // There is no server: the Android app writes orders and stock itself, inside Firestore
 // transactions. These rules are what stop a modified app from cheating. Every order write is
@@ -132,6 +139,8 @@ service cloud.firestore {
 
     // ------------------------------------------------------------------ products
 
+    // The shape co-op staff must give a product (see FIREBASE_SETUP.md). Products are created and
+    // edited by staff only, so the app never writes this; it is kept to document the fields.
     function validListing(d) {
       return requiredText(d.name, 80)
         && d.name.size() >= 2
@@ -154,36 +163,6 @@ service cloud.firestore {
         && d.reservedHundredths is int && d.reservedHundredths >= 0
         && d.inStock == (d.status == 'ACTIVE' && d.availableHundredths > 0)
         && d.updatedAt == request.time;
-    }
-
-    // The owner farmer lists a product in a category they declared.
-    function farmerCreatesProduct() {
-      let d = request.resource.data;
-      let me = get(userDoc(request.auth.uid)).data;
-      return isFarmer()
-        && d.farmerId == request.auth.uid
-        && d.category in me.farmProfile.producedCategories
-        && d.status == 'ACTIVE'
-        && d.reservedHundredths == 0
-        && d.get('lastOrderId', null) == null
-        && validListing(d)
-        && d.createdAt == request.time;
-    }
-
-    // The owner edits the listing, posts harvests, corrects stock, or archives. Never reserved stock.
-    function farmerEditsProduct() {
-      let d = request.resource.data;
-      let r = resource.data;
-      return isFarmer()
-        && r.farmerId == request.auth.uid
-        && r.status == 'ACTIVE'
-        && d.diff(r).affectedKeys().hasOnly(['name', 'nameLower', 'searchKeywords', 'description',
-             'priceCentavos', 'bulkPriceCentavos', 'bulkMinHundredths', 'minOrderHundredths', 'photoUrls',
-             'availableHundredths', 'inStock', 'harvestDate', 'status', 'farmerName', 'farmName',
-             'farmMunicipality', 'farmProvince', 'updatedAt'])
-        && d.status in ['ACTIVE', 'ARCHIVED']
-        && (d.status == 'ACTIVE' || r.reservedHundredths == 0)
-        && validListing(d);
     }
 
     // A buyer's checkout reserves stock for an order created in the same commit.
@@ -226,14 +205,14 @@ service cloud.firestore {
               && next.reservedHundredths == prev.reservedHundredths);
     }
 
-    // A buyer or farmer moves stock because the order named in lastOrderId changes status in this commit.
+    // A buyer moves stock because the order named in lastOrderId changes status in this commit.
     function orderMovesStock(productId) {
       let d = request.resource.data;
       let r = resource.data;
       let prev = get(orderDoc(d.lastOrderId)).data;
       let next = getAfter(orderDoc(d.lastOrderId)).data;
-      return signedIn()
-        && request.auth.uid in [prev.buyerId, prev.farmerId]
+      return isBuyer()
+        && request.auth.uid == prev.buyerId
         && d.diff(r).affectedKeys().hasOnly(['availableHundredths', 'reservedHundredths', 'inStock',
                                              'lastOrderId', 'updatedAt'])
         && productId in prev.productIds
@@ -244,23 +223,18 @@ service cloud.firestore {
     }
 
     match /products/{productId} {
-      // Anyone can browse active products; farmers also see their archived ones. List queries must
-      // filter on status == 'ACTIVE' or farmerId == uid.
+      // Anyone can browse active products; a farmer also sees their own archived ones. List queries
+      // must filter on status == 'ACTIVE' or farmerId == uid.
       allow read: if resource.data.status == 'ACTIVE'
         || (signedIn() && resource.data.farmerId == request.auth.uid);
-      allow create: if farmerCreatesProduct();
-      allow update: if farmerEditsProduct() || buyerReservesStock(productId) || orderMovesStock(productId);
+      // Only co-op staff create and edit products (website / Console). Buyers' checkouts and
+      // cancellations still move stock, checked against the order in the same commit.
+      allow create: if false;
+      allow update: if buyerReservesStock(productId) || orderMovesStock(productId);
       allow delete: if false;   // archived instead, because orders point here
 
       match /harvests/{harvestId} {
-        allow read: if signedIn() && get(productDoc(productId)).data.farmerId == request.auth.uid;
-        allow create: if isFarmer()
-          && getAfter(productDoc(productId)).data.farmerId == request.auth.uid
-          && request.resource.data.recordedBy == request.auth.uid
-          && request.resource.data.quantityHundredths is int
-          && request.resource.data.quantityHundredths > 0
-          && request.resource.data.recordedAt == request.time;
-        allow update, delete: if false;
+        allow read, write: if false;   // staff records harvests
       }
     }
 
@@ -355,24 +329,16 @@ service cloud.firestore {
         && existsAfter(txnDoc(orderId, 'ORDER_PLACED'));
     }
 
+    // Only the buyer acts on an order in the app. Farmers never do; co-op staff accept, dispatch,
+    // complete and confirm payments from the website.
     function actorOf(o) {
-      return request.auth.uid == o.farmerId ? 'FARMER'
-        : (request.auth.uid == o.buyerId ? 'BUYER' : 'NONE');
-    }
-
-    function overdue(o) {
-      return request.time > o.placedAt + duration.value(24, 'h');
+      return request.auth.uid == o.buyerId ? 'BUYER' : 'NONE';
     }
 
     function allowedMove(o, to, actor) {
       let from = o.status;
-      return (from == 'PENDING' && to in ['ACCEPTED', 'REJECTED'] && actor == 'FARMER')
-        || (from == 'PENDING' && to == 'CANCELLED' && (actor == 'BUYER' || overdue(o)))
-        || (from == 'ACCEPTED' && to == 'OUT_FOR_DELIVERY' && actor == 'FARMER' && o.fulfillment == 'DELIVERY')
-        || (from == 'ACCEPTED' && to == 'READY_FOR_PICKUP' && actor == 'FARMER' && o.fulfillment == 'PICKUP')
-        || (from in ['ACCEPTED', 'OUT_FOR_DELIVERY', 'READY_FOR_PICKUP'] && to == 'CANCELLED' && actor == 'FARMER')
-        || (from == 'OUT_FOR_DELIVERY' && to == 'COMPLETED' && actor in ['FARMER', 'BUYER'])
-        || (from == 'READY_FOR_PICKUP' && to == 'COMPLETED' && actor == 'FARMER');
+      return (from == 'PENDING' && to == 'CANCELLED' && actor == 'BUYER')
+        || (from == 'OUT_FOR_DELIVERY' && to == 'COMPLETED' && actor == 'BUYER');
     }
 
     function recordFor(status) {
@@ -439,26 +405,16 @@ service cloud.firestore {
       return n.status == o.status
         && n.diff(o).affectedKeys().hasOnly(['paymentStatus', 'paymentReference', 'updatedAt'])
         && n.updatedAt == request.time
-        && (
-          // buyer sends a GCash / Maya / bank reference
-          (actor == 'BUYER' && open && !isCash(o)
-             && o.paymentStatus in ['UNPAID', 'FOR_VERIFICATION']
-             && n.paymentStatus == 'FOR_VERIFICATION'
-             && requiredText(n.paymentReference, 60))
-          // farmer confirms the money arrived
-          || (actor == 'FARMER' && open && o.paymentStatus == 'FOR_VERIFICATION'
-             && n.paymentStatus == 'PAID' && n.paymentReference == o.paymentReference
-             && existsAfter(txnDoc(orderId, 'PAYMENT_RECEIVED')))
-          // farmer confirms a refund on a rejected or cancelled order
-          || (actor == 'FARMER' && o.status in ['REJECTED', 'CANCELLED']
-             && o.paymentStatus == 'REFUND_PENDING' && n.paymentStatus == 'REFUNDED'
-             && n.paymentReference == o.paymentReference
-             && existsAfter(txnDoc(orderId, 'REFUND'))));
+        // buyer sends a GCash / Maya / bank reference; staff confirm it from the website
+        && actor == 'BUYER' && open && !isCash(o)
+        && o.paymentStatus in ['UNPAID', 'FOR_VERIFICATION']
+        && n.paymentStatus == 'FOR_VERIFICATION'
+        && requiredText(n.paymentReference, 60);
     }
 
+    // Orders hold the buyer's name, address and phone, so only the buyer reads them.
     match /orders/{orderId} {
-      allow read: if signedIn() && (resource.data.buyerId == request.auth.uid
-                                    || resource.data.farmerId == request.auth.uid);
+      allow read: if signedIn() && resource.data.buyerId == request.auth.uid;
       allow create: if validNewOrder(orderId);
       allow update: if validStatusChange(orderId) || validPaymentChange(orderId);
       allow delete: if false;
@@ -474,7 +430,7 @@ service cloud.firestore {
       let existed = exists(oref);
       return signedIn()
         && txnId == t.orderId + '-' + t.type
-        && request.auth.uid in [next.buyerId, next.farmerId]
+        && request.auth.uid == next.buyerId
         && t.actorUid == request.auth.uid
         && t.buyerId == next.buyerId
         && t.farmerId == next.farmerId
@@ -495,67 +451,96 @@ service cloud.firestore {
     }
 
     match /transactions/{txnId} {
-      allow read: if signedIn() && (resource.data.buyerId == request.auth.uid
-                                    || resource.data.farmerId == request.auth.uid
-                                    || request.auth.uid in resource.data.participants);
+      allow read: if signedIn() && resource.data.buyerId == request.auth.uid;
       allow create: if validTransactionRecord(txnId);
       allow update, delete: if false;
     }
 
     // ------------------------------------------------------------------ inventory log
 
-    // Order-driven movements need their order written in the same commit; harvests and
-    // corrections need the farmer's own product written in the same commit.
+    // A buyer's checkout or cancellation logs its stock movement, with the order written in the
+    // same commit. Harvests and stock corrections are logged by staff.
     function validMovement() {
       let m = request.resource.data;
       let p = getAfter(productDoc(m.productId)).data;
-      return signedIn()
+      return isBuyer()
         && m.actorUid == request.auth.uid
         && m.farmerId == p.farmerId
         && m.quantityHundredths is int && m.quantityHundredths > 0
         && m.createdAt == request.time
         && p.updatedAt == request.time
-        && (
-          (m.type in ['HARVEST_IN', 'ADJUST_IN', 'ADJUST_OUT', 'SPOILAGE_OUT']
-             && p.farmerId == request.auth.uid && m.orderId == null)
-          || (m.type in ['RESERVE', 'RELEASE', 'SALE', 'RETURN_IN']
-             && getAfter(orderDoc(m.orderId)).data.updatedAt == request.time
-             && request.auth.uid in [getAfter(orderDoc(m.orderId)).data.buyerId,
-                                     getAfter(orderDoc(m.orderId)).data.farmerId]));
+        && m.type in ['RESERVE', 'RELEASE']
+        && getAfter(orderDoc(m.orderId)).data.updatedAt == request.time
+        && request.auth.uid == getAfter(orderDoc(m.orderId)).data.buyerId;
     }
 
     match /inventoryMovements/{movementId} {
-      allow read: if signedIn() && resource.data.farmerId == request.auth.uid;
+      allow read: if false;   // staff only
       allow create: if validMovement();
       allow update, delete: if false;
     }
 
     // ------------------------------------------------------------------ notifications
 
-    // Sent by one side of an order to the other, in the same commit as the order change.
-    function validNotification() {
-      let n = request.resource.data;
-      let o = getAfter(orderDoc(n.orderId)).data;
-      return signedIn()
-        && n.keys().hasOnly(['userId', 'senderId', 'type', 'title', 'message', 'orderId', 'read', 'createdAt'])
-        && n.senderId == request.auth.uid
-        && request.auth.uid in [o.buyerId, o.farmerId]
-        && n.userId in [o.buyerId, o.farmerId]
-        && n.userId != request.auth.uid
-        && o.updatedAt == request.time
-        && requiredText(n.title, 120)
-        && requiredText(n.message, 500)
-        && n.read == false
-        && n.createdAt == request.time;
-    }
-
+    // Notifications ("Your tomatoes sold out", "Payout released", "Your order is out for delivery")
+    // are written by co-op staff. People only read theirs and mark them read.
     match /notifications/{notificationId} {
       allow read: if signedIn() && resource.data.userId == request.auth.uid;
-      allow create: if validNotification();
+      allow create: if false;
       allow update: if signedIn() && resource.data.userId == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
         && request.resource.data.read == true;
       allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------ farmer views (read-only)
+
+    // One sold product line, written by staff when an order completes. Holds no buyer details,
+    // so a farmer sees totals per product and never who bought.
+    match /sales/{saleId} {
+      allow read: if isFarmer() && resource.data.farmerId == request.auth.uid;
+      allow write: if false;
+    }
+
+    // What the co-op paid a farmer, or will pay. Status PENDING or RELEASED.
+    match /payouts/{payoutId} {
+      allow read: if isFarmer() && resource.data.farmerId == request.auth.uid;
+      allow write: if false;
+    }
+
+    // Co-op prices next to DA / PSA reference prices, entered by staff.
+    match /marketPrices/{priceId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // ------------------------------------------------------------------ harvest notices
+
+    // "I can deliver 50 kg tomatoes on Friday." Staff read these and decide whether to add stock.
+    // The farmer can send and read their own, never change one afterwards.
+    function validHarvestNotice() {
+      let d = request.resource.data;
+      return isFarmer()
+        && d.keys().hasOnly(['farmerId', 'farmerName', 'farmName', 'productName', 'category', 'unit',
+                             'quantityHundredths', 'availableDate', 'note', 'status', 'createdAt'])
+        && d.farmerId == request.auth.uid
+        && requiredText(d.farmerName, 100)
+        && requiredText(d.farmName, 120)
+        && requiredText(d.productName, 80)
+        && d.category in ['VEGETABLES', 'FRUITS', 'GRAINS', 'ROOT_CROPS']
+        && d.unit in ['KILOGRAM', 'SACK', 'BUNDLE', 'PIECE', 'TRAY', 'CRATE', 'DOZEN']
+        && d.quantityHundredths is int && d.quantityHundredths > 0
+        && (d.unit == 'KILOGRAM' || d.quantityHundredths % 100 == 0)
+        && d.availableDate is string && d.availableDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && shortText(d.get('note', null), 300)
+        && d.status == 'NEW'
+        && d.createdAt == request.time;
+    }
+
+    match /harvestNotices/{noticeId} {
+      allow read: if isFarmer() && resource.data.farmerId == request.auth.uid;
+      allow create: if validHarvestNotice();
+      allow update, delete: if false;
     }
   }
 }

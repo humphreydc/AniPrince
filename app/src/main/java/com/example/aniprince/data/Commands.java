@@ -3,7 +3,6 @@ package com.example.aniprince.data;
 import com.example.aniprince.data.model.BusinessType;
 import com.example.aniprince.data.model.Category;
 import com.example.aniprince.data.model.FulfillmentMethod;
-import com.example.aniprince.data.model.MovementType;
 import com.example.aniprince.data.model.PaymentMethod;
 import com.example.aniprince.data.model.Role;
 import com.example.aniprince.data.model.Unit;
@@ -35,20 +34,9 @@ public final class Commands {
     public record CartQuantity(BigDecimal quantity) {
     }
 
-    public record NewProduct(String name, String description, Category category, Unit unit, BigDecimal price,
-                             BigDecimal bulkPrice, BigDecimal bulkMinQty, BigDecimal minOrderQty,
-                             Date harvestDate, BigDecimal initialQuantity, List<String> photoUrls) {
-    }
-
-    /** Category and unit are fixed once a product exists; archive it and create a new one instead. */
-    public record ProductUpdate(String name, String description, BigDecimal price, BigDecimal bulkPrice,
-                                BigDecimal bulkMinQty, BigDecimal minOrderQty, List<String> photoUrls) {
-    }
-
-    public record Harvest(Date harvestDate, BigDecimal quantity, String note) {
-    }
-
-    public record StockAdjustment(MovementType type, BigDecimal quantity, String reason) {
+    /** "I can deliver 50 kg tomatoes on Friday." */
+    public record HarvestNoticeDraft(String productName, Category category, Unit unit, BigDecimal quantity,
+                                     Date availableDate, String note) {
     }
 
     public record FarmDetails(String farmName, String barangay, String municipality, String province,

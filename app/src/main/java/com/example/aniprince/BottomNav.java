@@ -12,12 +12,12 @@ import androidx.core.content.ContextCompat;
 import com.example.aniprince.data.model.Role;
 
 /**
- * The bottom bar on every main screen. Farmers: Dashboard, Products, Orders, Profile.
+ * The bottom bar on every main screen. Farmers: Dashboard, Products, Sales, Profile.
  * Customers and business buyers: Home, Orders, Cart, Profile.
  */
 final class BottomNav {
 
-    enum Tab { HOME, PRODUCTS, ORDERS, CART, PROFILE }
+    enum Tab { HOME, PRODUCTS, SALES, ORDERS, CART, PROFILE }
 
     private record Item(Tab tab, int label, int icon, Class<? extends Activity> screen) {
     }
@@ -37,7 +37,7 @@ final class BottomNav {
                 ? new Item[]{
                         new Item(Tab.HOME, R.string.nav_dashboard, R.drawable.ic_dashboard, FarmerHomeActivity.class),
                         new Item(Tab.PRODUCTS, R.string.nav_products, R.drawable.ic_store, MyProductsActivity.class),
-                        new Item(Tab.ORDERS, R.string.nav_orders, R.drawable.ic_list, OrdersActivity.class),
+                        new Item(Tab.SALES, R.string.nav_sales, R.drawable.ic_list, SalesReportActivity.class),
                         new Item(Tab.PROFILE, R.string.nav_profile, R.drawable.ic_person, ProfileActivity.class)}
                 : new Item[]{
                         new Item(Tab.HOME, R.string.nav_home, R.drawable.ic_home, BuyerHomeActivity.class),

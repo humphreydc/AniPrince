@@ -9,7 +9,6 @@ import com.example.aniprince.data.domain.Qty;
 import com.example.aniprince.data.model.Order;
 import com.example.aniprince.data.model.OrderLine;
 import com.example.aniprince.data.model.Product;
-import com.example.aniprince.data.model.Role;
 
 /** Fills the list rows used on several screens. */
 final class Rows {
@@ -30,10 +29,10 @@ final class Rows {
         return row;
     }
 
-    static View order(Activity a, ViewGroup parent, Order o, Role viewer) {
+    static View order(Activity a, ViewGroup parent, Order o) {
         View row = Ui.inflate(parent, R.layout.item_order);
         Ui.set(row, R.id.tvOrderNo, o.getOrderNo());
-        Ui.set(row, R.id.tvParty, viewer == Role.FARMER ? o.getBuyerName() : o.getFarmName());
+        Ui.set(row, R.id.tvParty, o.getFarmName());
         Ui.set(row, R.id.tvItems, summary(o));
         Ui.set(row, R.id.tvDate, Ui.date(o.getPlacedAt()));
         Ui.set(row, R.id.tvTotal, Ui.money(o.getTotalCentavos()));

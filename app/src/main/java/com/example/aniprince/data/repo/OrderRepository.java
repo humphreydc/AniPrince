@@ -9,11 +9,9 @@ import com.example.aniprince.data.domain.CheckoutPlanner;
 import com.example.aniprince.data.domain.CheckoutPlanner.DraftLine;
 import com.example.aniprince.data.domain.CheckoutPlanner.OrderDraft;
 import com.example.aniprince.data.domain.DocumentNumbers;
-import com.example.aniprince.data.domain.Money;
 import com.example.aniprince.data.domain.OrderTransitions;
 import com.example.aniprince.data.domain.OrderTransitions.StockEffect;
 import com.example.aniprince.data.domain.ProductSnapshot;
-import com.example.aniprince.data.domain.Qty;
 import com.example.aniprince.data.domain.StockLevel;
 import com.example.aniprince.data.error.AppException;
 import com.example.aniprince.data.error.ErrorCode;
@@ -23,7 +21,6 @@ import com.example.aniprince.data.model.CartItem;
 import com.example.aniprince.data.model.DeliveryAddress;
 import com.example.aniprince.data.model.FulfillmentMethod;
 import com.example.aniprince.data.model.MovementType;
-import com.example.aniprince.data.model.NotificationType;
 import com.example.aniprince.data.model.Order;
 import com.example.aniprince.data.model.OrderLine;
 import com.example.aniprince.data.model.OrderStatus;
@@ -62,17 +59,21 @@ import java.util.function.LongSupplier;
 /**
  * Checkout, stock reservation and every order status change, run on the phone as Firestore
  * transactions. Each transaction reads the order and its products, applies the rules in the
- * domain package, then writes the order, the product stock, the inventory log, the transaction
- * record and the notification together, or writes nothing. firestore.rules re-checks every one
- * of those writes, so a modified app still cannot change a price, skip a stock update or move
- * an order it does not own.
+ * domain package, then writes the order, the product stock, the inventory log and the
+ * transaction record together, or writes nothing. firestore.rules re-checks every one of those
+ * writes, so a modified app still cannot change a price, skip a stock update or move an order it
+ * does not own.
+ *
+ * Only buyers use this in the app: they check out, cancel a pending order, confirm a delivery and
+ * send e-wallet references. Co-op staff accept, dispatch, complete and confirm payments from the
+ * co-op website, and send the notifications. Farmers never read orders.
  */
 public class OrderRepository {
 
     private static final int MAX_LIST = 100;
 
-    /** What a payment action changes, decided inside the transaction. */
-    private record PaymentOutcome(TransactionType txnType, Actor recipient, String title, String message) {
+    /** The transaction record a payment action writes, or null for none. */
+    private record PaymentOutcome(TransactionType txnType) {
     }
 
     private final FirebaseFirestore db;
@@ -235,10 +236,6 @@ public class OrderRepository {
             tx.set(orderRef, order);
             tx.set(transactionRef(order, TransactionType.ORDER_PLACED),
                     Records.transaction(order, TransactionType.ORDER_PLACED, buyer.uid(), Actor.BUYER, null));
-            tx.set(db.collection(Fs.NOTIFICATIONS).document(), Records.notification(draft.farmerId(), buyer.uid(),
-                    NotificationType.NEW_ORDER, "New order " + order.getOrderNo(),
-                    buyerName + " ordered " + summary(order) + " (" + Money.format(order.getTotalCentavos())
-                            + "). Accept or reject it within 24 hours.", order.getId()));
             return new Commands.PlacedOrder(order.getId(), order.getOrderNo(), order.getFarmName(),
                     order.getTotalCentavos());
         });
@@ -246,49 +243,28 @@ public class OrderRepository {
 
     // ------------------------------------------------------------------------- status changes
 
-    /** Farmer confirms the order: the reserved stock becomes a sale. */
-    public Task<Order> accept(AuthUser user, String orderId) {
-        return Fs.background(() -> Fs.await(transition(orderId, user.requireFarmer(), o -> OrderStatus.ACCEPTED, null, false)));
-    }
-
-    /** Farmer declines a pending order: the reserved stock goes back on sale. */
-    public Task<Order> reject(AuthUser user, String orderId, String reason) {
-        return Fs.background(() -> Fs.await(transition(orderId, user.requireFarmer(), o -> OrderStatus.REJECTED,
-                Fs.clean(reason, 300), false)));
-    }
-
-    /**
-     * Buyer cancels while PENDING (reservation released), or the farmer cancels after accepting
-     * (stock returned to available).
-     */
+    /** Buyer cancels while PENDING; the reserved stock goes back on sale. */
     public Task<Order> cancel(AuthUser user, String orderId, String reason) {
-        return Fs.background(() -> Fs.await(transition(orderId, user.requireRegistered(), o -> OrderStatus.CANCELLED,
+        return Fs.background(() -> Fs.await(transition(orderId, user.requireBuyer(), o -> OrderStatus.CANCELLED,
                 Fs.clean(reason, 300), false)));
     }
 
-    /** Farmer sends the order out, or marks it ready for pickup. */
-    public Task<Order> dispatch(AuthUser user, String orderId) {
-        return Fs.background(() -> Fs.await(transition(orderId, user.requireFarmer(),
-                o -> o.getFulfillment() == FulfillmentMethod.DELIVERY ? OrderStatus.OUT_FOR_DELIVERY : OrderStatus.READY_FOR_PICKUP,
-                null, false)));
-    }
-
-    /** Delivered or picked up. Cash payments are recorded as received now. */
+    /** Buyer confirms a delivery arrived. Cash payments are recorded as received now. */
     public Task<Order> complete(AuthUser user, String orderId) {
-        return Fs.background(() -> Fs.await(transition(orderId, user.requireRegistered(), o -> OrderStatus.COMPLETED, null, false)));
+        return Fs.background(() -> Fs.await(transition(orderId, user.requireBuyer(), o -> OrderStatus.COMPLETED, null, false)));
     }
 
     /**
-     * There is no server, so the app does the 24-hour auto-cancel: call this when a buyer or farmer
-     * opens their orders. It cancels their PENDING orders older than 24 hours, which releases the
-     * reserved stock. The rules allow either side to do this only after the 24 hours.
+     * There is no server, so the app does the 24-hour auto-cancel: call this when a buyer opens
+     * their orders. It cancels their PENDING orders older than 24 hours, which releases the
+     * reserved stock.
      */
     public Task<Integer> cancelOverdueOrders(AuthUser user) {
         return Fs.background(() -> {
-            AuthUser u = user.requireRegistered();
+            AuthUser u = user.requireBuyer();
             long cutoff = clock.getAsLong() - AppRules.PENDING_EXPIRY_MILLIS;
             List<DocumentSnapshot> pending = Fs.await(db.collection(Fs.ORDERS)
-                    .whereEqualTo(u.role() == Role.FARMER ? "farmerId" : "buyerId", u.uid())
+                    .whereEqualTo("buyerId", u.uid())
                     .whereEqualTo("status", OrderStatus.PENDING.name())
                     .get()).getDocuments();
             int cancelled = 0;
@@ -299,7 +275,7 @@ public class OrderRepository {
                 }
                 try {
                     Fs.await(transition(d.getId(), u, o -> OrderStatus.CANCELLED,
-                            "The farmer did not respond within 24 hours", true));
+                            "The co-op did not confirm it within 24 hours", true));
                     cancelled++;
                 } catch (AppException e) {
                     if (e.code() != ErrorCode.INVALID_TRANSITION) {
@@ -423,23 +399,13 @@ public class OrderRepository {
                 tx.set(transactionRef(order, TransactionType.PAYMENT_RECEIVED), Records.transaction(order,
                         TransactionType.PAYMENT_RECEIVED, user.uid(), actor, "Cash collected"));
             }
-
-            String title = "Order " + order.getOrderNo() + " " + statusWords(to);
-            String message = title + (reason == null ? "." : ": " + reason);
-            if (order.getPaymentStatus() == PaymentStatus.REFUND_PENDING) {
-                message += " A refund of " + Money.format(order.getTotalCentavos()) + " is due to the buyer.";
-            }
-            for (String recipient : recipients(order, actor, user.uid())) {
-                tx.set(db.collection(Fs.NOTIFICATIONS).document(), Records.notification(recipient, user.uid(),
-                        NotificationType.ORDER_STATUS, title, message, order.getId()));
-            }
             return order;
         });
     }
 
     // -------------------------------------------------------------------------------- payments
 
-    /** Buyer reports a GCash, Maya or bank payment; the farmer then checks it and confirms. */
+    /** Buyer reports a GCash, Maya or bank payment; co-op staff then check it and confirm. */
     public Task<Order> submitPaymentReference(AuthUser user, String orderId, String reference) {
         return Fs.background(() -> {
             String ref = Fs.required(reference, 60, "Payment reference");
@@ -456,39 +422,9 @@ public class OrderRepository {
                 }
                 order.setPaymentStatus(PaymentStatus.FOR_VERIFICATION);
                 order.setPaymentReference(ref);
-                return new PaymentOutcome(null, Actor.FARMER, "Payment sent for " + order.getOrderNo(),
-                        order.getBuyerName() + " sent " + Money.format(order.getTotalCentavos()) + " by "
-                                + order.getPaymentMethod() + ", reference " + ref + ". Check it and confirm.");
+                return new PaymentOutcome(null);
             }));
         });
-    }
-
-    /** Farmer confirms the money arrived. Writes the PAYMENT_RECEIVED transaction record. */
-    public Task<Order> confirmPayment(AuthUser user, String orderId) {
-        return Fs.background(() -> Fs.await(changePayment(orderId, user.requireFarmer(), Actor.FARMER, order -> {
-            if (order.getStatus().isFinal()) {
-                throw new AppException(ErrorCode.PAYMENT_STATE, "This order is already closed");
-            }
-            if (order.getPaymentStatus() != PaymentStatus.FOR_VERIFICATION) {
-                throw new AppException(ErrorCode.PAYMENT_STATE, "There is no payment waiting for confirmation");
-            }
-            order.setPaymentStatus(PaymentStatus.PAID);
-            return new PaymentOutcome(TransactionType.PAYMENT_RECEIVED, Actor.BUYER,
-                    "Payment confirmed for " + order.getOrderNo(),
-                    order.getFarmName() + " confirmed your payment of " + Money.format(order.getTotalCentavos()) + ".");
-        })));
-    }
-
-    /** Farmer confirms the money for a rejected or cancelled paid order was returned. */
-    public Task<Order> confirmRefund(AuthUser user, String orderId) {
-        return Fs.background(() -> Fs.await(changePayment(orderId, user.requireFarmer(), Actor.FARMER, order -> {
-            if (order.getPaymentStatus() != PaymentStatus.REFUND_PENDING) {
-                throw new AppException(ErrorCode.PAYMENT_STATE, "No refund is due on this order");
-            }
-            order.setPaymentStatus(PaymentStatus.REFUNDED);
-            return new PaymentOutcome(TransactionType.REFUND, Actor.BUYER, "Refund sent for " + order.getOrderNo(),
-                    order.getFarmName() + " refunded " + Money.format(order.getTotalCentavos()) + ".");
-        })));
     }
 
     private Task<Order> changePayment(String orderId, AuthUser user, Actor expected,
@@ -512,9 +448,6 @@ public class OrderRepository {
                 tx.set(transactionRef(order, outcome.txnType()), Records.transaction(order, outcome.txnType(),
                         user.uid(), expected, order.getPaymentReference()));
             }
-            String recipient = outcome.recipient() == Actor.FARMER ? order.getFarmerId() : order.getBuyerId();
-            tx.set(db.collection(Fs.NOTIFICATIONS).document(), Records.notification(recipient, user.uid(),
-                    NotificationType.PAYMENT, outcome.title(), outcome.message(), order.getId()));
             return order;
         });
     }
@@ -527,16 +460,16 @@ public class OrderRepository {
             if (order == null) {
                 throw AppException.notFound("Order");
             }
-            participantOf(order, user.requireRegistered());
+            participantOf(order, user.requireBuyer());
             return order;
         });
     }
 
-    /** A farmer sees orders placed with them; a buyer sees orders they placed. Newest first. */
+    /** The orders a buyer placed, newest first. Farmers never see orders. */
     public Task<List<Order>> list(AuthUser user, OrderStatus status, int limit) {
         return Fs.background(() -> {
-            AuthUser u = user.requireRegistered();
-            Query q = db.collection(Fs.ORDERS).whereEqualTo(u.role() == Role.FARMER ? "farmerId" : "buyerId", u.uid());
+            AuthUser u = user.requireBuyer();
+            Query q = db.collection(Fs.ORDERS).whereEqualTo("buyerId", u.uid());
             if (status != null) {
                 q = q.whereEqualTo("status", status.name());
             }
@@ -550,7 +483,7 @@ public class OrderRepository {
     public Task<List<TransactionRecord>> transactions(AuthUser user, int limit) {
         return Fs.background(() -> {
             List<TransactionRecord> list = Fs.await(db.collection(Fs.TRANSACTIONS)
-                    .whereArrayContains("participants", user.requireRegistered().uid())
+                    .whereEqualTo("buyerId", user.requireBuyer().uid())
                     .get()).toObjects(TransactionRecord.class);
             list.sort((a, b) -> Objects.compare(b.getCreatedAt(), a.getCreatedAt(), Comparator.nullsLast(Comparator.naturalOrder())));
             int max = clamp(limit);
@@ -572,21 +505,10 @@ public class OrderRepository {
     }
 
     private static Actor participantOf(Order order, AuthUser user) {
-        if (user.uid().equals(order.getFarmerId()) && user.role() == Role.FARMER) {
-            return Actor.FARMER;
-        }
         if (user.uid().equals(order.getBuyerId()) && user.role() != null && user.role().isBuyer()) {
             return Actor.BUYER;
         }
         throw AppException.forbidden("This order belongs to someone else");
-    }
-
-    private static List<String> recipients(Order order, Actor actor, String writerUid) {
-        return switch (actor) {
-            case FARMER -> List.of(order.getBuyerId());
-            case BUYER -> List.of(order.getFarmerId());
-            case SYSTEM -> List.of(writerUid.equals(order.getBuyerId()) ? order.getFarmerId() : order.getBuyerId());
-        };
     }
 
     private static StatusChange change(OrderStatus from, OrderStatus to, String actorUid, Actor actor, String note) {
@@ -611,26 +533,6 @@ public class OrderRepository {
         l.setLineTotalCentavos(line.lineTotalCentavos());
         l.setPriceTier(line.tier());
         return l;
-    }
-
-    private static String summary(Order order) {
-        OrderLine first = order.getItems().get(order.getProductIds().get(0));
-        String text = Qty.format(first.getQuantityHundredths()) + " " + first.getUnit().symbol() + " "
-                + first.getProductName();
-        int more = order.getProductIds().size() - 1;
-        return more > 0 ? text + " and " + more + " more" : text;
-    }
-
-    private static String statusWords(OrderStatus status) {
-        return switch (status) {
-            case ACCEPTED -> "was accepted";
-            case REJECTED -> "was rejected";
-            case CANCELLED -> "was cancelled";
-            case OUT_FOR_DELIVERY -> "is out for delivery";
-            case READY_FOR_PICKUP -> "is ready for pickup";
-            case COMPLETED -> "is complete";
-            case PENDING -> "is pending";
-        };
     }
 
     private static String displayName(UserProfile profile) {

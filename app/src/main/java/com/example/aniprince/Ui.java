@@ -6,11 +6,9 @@ import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -46,10 +44,6 @@ import java.util.function.Consumer;
 
 /** Small helpers shared by the screens: formatting, insets, dialogs, photos. */
 final class Ui {
-
-    /** What a quantity dialog collected. */
-    record QuantityInput(Date date, int typeIndex, BigDecimal quantity, String note) {
-    }
 
     private Ui() {
     }
@@ -147,42 +141,6 @@ final class Ui {
                 .show();
     }
 
-    /**
-     * Quantity dialog for harvests and stock corrections.
-     *
-     * @param types  choices for a type spinner, or null to hide it
-     * @param withDate show a harvest date picker (defaults to today)
-     */
-    static void quantityDialog(Activity a, String title, String hint, String[] types, boolean withDate,
-                               String noteHint, Consumer<QuantityInput> done) {
-        View view = LayoutInflater.from(a).inflate(R.layout.dialog_quantity, null, false);
-        set(view, R.id.tvDialogHint, hint);
-        Spinner type = view.findViewById(R.id.spType);
-        if (types != null) {
-            type.setVisibility(View.VISIBLE);
-            type.setAdapter(new ArrayAdapter<>(a, android.R.layout.simple_spinner_dropdown_item, types));
-        }
-        TextView dateView = view.findViewById(R.id.tvDate);
-        Date[] picked = {new Date()};
-        if (withDate) {
-            dateView.setVisibility(View.VISIBLE);
-            dateView.setText(a.getString(R.string.common_harvested_on, day(picked[0])));
-            dateView.setOnClickListener(v -> pickDate(a, picked[0], d -> {
-                picked[0] = d;
-                dateView.setText(a.getString(R.string.common_harvested_on, day(d)));
-            }));
-        }
-        ((EditText) view.findViewById(R.id.etReason)).setHint(noteHint);
-        new AlertDialog.Builder(a)
-                .setTitle(title)
-                .setView(view)
-                .setPositiveButton(R.string.common_save, (d, w) -> done.accept(new QuantityInput(picked[0],
-                        types == null ? 0 : type.getSelectedItemPosition(),
-                        number(view.findViewById(R.id.etQty)), text(view.findViewById(R.id.etReason)))))
-                .setNegativeButton(R.string.common_cancel, null)
-                .show();
-    }
-
     /** Collects a new delivery address. */
     static void addressDialog(Activity a, Consumer<Commands.NewAddress> done) {
         View v = LayoutInflater.from(a).inflate(R.layout.dialog_address, null, false);
@@ -199,8 +157,8 @@ final class Ui {
                 .show();
     }
 
-    /** Date picker that does not allow future dates. */
-    static void pickDate(Activity a, Date initial, Consumer<Date> done) {
+    /** Date picker from today up to about two months ahead, e.g. for a harvest notice's delivery day. */
+    static void pickUpcomingDate(Activity a, Date initial, Consumer<Date> done) {
         Calendar c = Calendar.getInstance(TimeZone.getTimeZone(AppRules.ZONE));
         c.setTime(initial);
         DatePickerDialog dialog = new DatePickerDialog(a, (view, y, m, d) -> {
@@ -208,7 +166,9 @@ final class Ui {
             picked.set(y, m, d, 12, 0, 0);
             done.accept(picked.getTime());
         }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH));
-        dialog.getDatePicker().setMaxDate(System.currentTimeMillis());
+        long now = System.currentTimeMillis();
+        dialog.getDatePicker().setMinDate(now - 1000);
+        dialog.getDatePicker().setMaxDate(now + 59L * 24 * 60 * 60 * 1000);
         dialog.show();
     }
 
@@ -238,7 +198,7 @@ final class Ui {
     }
 
     static String qty(long hundredths, Unit unit) {
-        return Qty.format(hundredths) + " " + unit.symbol();
+        return unit == null ? Qty.format(hundredths) : Qty.format(hundredths) + " " + unit.symbol();
     }
 
     static String price(long centavos, Unit unit) {
@@ -303,7 +263,7 @@ final class Ui {
     static String paymentStatus(PaymentStatus s) {
         return switch (s) {
             case UNPAID -> "Not paid yet";
-            case FOR_VERIFICATION -> "Payment sent, waiting for the farmer to confirm";
+            case FOR_VERIFICATION -> "Payment sent, waiting for the co-op to confirm";
             case PAID -> "Paid";
             case REFUND_PENDING -> "Refund due to the buyer";
             case REFUNDED -> "Refunded";
@@ -365,18 +325,19 @@ final class Ui {
         }
     }
 
-    /** Simple bar chart: one bar per day, height relative to the busiest day. */
-    static void bars(Activity a, LinearLayout container, List<SalesReport.DaySales> days, String labelPattern,
-                     int barWidthDp) {
+    /**
+     * Simple bar chart: one bar per day, week or month, height relative to the best one. With more
+     * than 14 daily bars only the day of the month is shown under each bar.
+     */
+    static void bars(Activity a, LinearLayout container, List<SalesReport.Bucket> buckets, int barWidthDp) {
         container.removeAllViews();
         long max = 1;
-        for (SalesReport.DaySales d : days) {
-            max = Math.max(max, d.revenueCentavos());
+        for (SalesReport.Bucket d : buckets) {
+            max = Math.max(max, d.earningCentavos());
         }
         int full = dp(a, 90);
-        SimpleDateFormat in = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
-        in.setTimeZone(TimeZone.getTimeZone(AppRules.ZONE));
-        for (SalesReport.DaySales d : days) {
+        boolean shortLabels = buckets.size() > 14;
+        for (SalesReport.Bucket d : buckets) {
             LinearLayout col = new LinearLayout(a);
             col.setOrientation(LinearLayout.VERTICAL);
             col.setGravity(android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL);
@@ -385,17 +346,12 @@ final class Ui {
                     : new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
             colParams.setMargins(dp(a, 3), 0, dp(a, 3), 0);
             View bar = new View(a);
-            bar.setBackgroundResource(d.revenueCentavos() > 0 ? R.drawable.bg_bar : R.drawable.bg_bar_dim);
-            int h = d.revenueCentavos() > 0 ? Math.max(dp(a, 6), (int) (full * d.revenueCentavos() / max)) : dp(a, 4);
+            bar.setBackgroundResource(d.earningCentavos() > 0 ? R.drawable.bg_bar : R.drawable.bg_bar_dim);
+            int h = d.earningCentavos() > 0 ? Math.max(dp(a, 6), (int) (full * d.earningCentavos() / max)) : dp(a, 4);
             col.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, h));
             TextView label = new TextView(a);
-            String text = d.day();
-            try {
-                text = format(labelPattern, in.parse(d.day()));
-            } catch (java.text.ParseException ignored) {
-                // keep the ISO day
-            }
-            label.setText(text);
+            label.setText(shortLabels && d.key().length() == 10 ? String.valueOf(Integer.parseInt(d.key().substring(8)))
+                    : d.label());
             label.setTextSize(10);
             label.setTextColor(ContextCompat.getColor(a, R.color.text_muted));
             label.setGravity(android.view.Gravity.CENTER);

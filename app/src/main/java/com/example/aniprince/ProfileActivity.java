@@ -85,11 +85,13 @@ public class ProfileActivity extends AppCompatActivity {
         item(menu, getString(R.string.profile_edit), () -> editProfile());
         if (user.role() == Role.FARMER) {
             item(menu, getString(R.string.profile_sales_report), () -> startActivity(new Intent(this, SalesReportActivity.class)));
-            item(menu, getString(R.string.profile_inventory_log), () -> ListActivity.openInventoryLog(this, null, null));
+            item(menu, getString(R.string.payouts_title), () -> startActivity(new Intent(this, PayoutsActivity.class)));
+            item(menu, getString(R.string.list_title_market_prices), () -> ListActivity.openMarketPrices(this));
+            item(menu, getString(R.string.harvest_notice_title), () -> startActivity(new Intent(this, HarvestNoticesActivity.class)));
         } else {
             item(menu, getString(R.string.profile_addresses), () -> startActivity(new Intent(this, AddressesActivity.class)));
+            item(menu, getString(R.string.profile_transactions), () -> ListActivity.openTransactions(this));
         }
-        item(menu, getString(R.string.profile_transactions), () -> ListActivity.openTransactions(this));
         item(menu, getString(R.string.profile_notifications), () -> ListActivity.openNotifications(this));
         item(menu, getString(R.string.profile_sign_out), () -> Ui.confirm(this, getString(R.string.profile_sign_out),
                 getString(R.string.profile_sign_out_question), getString(R.string.profile_sign_out),

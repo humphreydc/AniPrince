@@ -17,7 +17,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
-/** Orders for the signed-in farmer (received) or buyer (placed), filtered by status. */
+/** The buyer's orders, filtered by status. Farmers have no orders screen; the co-op handles orders. */
 public class OrdersActivity extends AppCompatActivity {
 
     private final OrderRepository orders = new OrderRepository();
@@ -50,10 +50,13 @@ public class OrdersActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         Session.require(this, u -> {
+            if (u.role() == Role.FARMER) {
+                Navigation.openHome(this, u);
+                return;
+            }
             user = u;
             BottomNav.setup(this, u.role(), BottomNav.Tab.ORDERS);
-            Ui.set(findViewById(R.id.main), R.id.tvTitle, getString(u.role() == Role.FARMER
-                    ? R.string.orders_title_farmer : R.string.orders_title_buyer));
+            Ui.set(findViewById(R.id.main), R.id.tvTitle, getString(R.string.orders_title_buyer));
             orders.cancelOverdueOrders(u).addOnCompleteListener(this, x -> load());
         });
     }
@@ -80,7 +83,7 @@ public class OrdersActivity extends AppCompatActivity {
         list.removeAllViews();
         for (Order o : all) {
             if (filter.contains(o.getStatus())) {
-                Rows.order(this, list, o, user.role());
+                Rows.order(this, list, o);
             }
         }
         Ui.empty(this, list, list.getChildCount() == 0);

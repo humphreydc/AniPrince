@@ -6,7 +6,7 @@ import com.google.firebase.firestore.IgnoreExtraProperties;
 import com.google.firebase.firestore.ServerTimestamp;
 
 /**
- * Document notifications/{id}. Written in the same commit as the order change it announces; the
+ * Document notifications/{id}. Written by co-op staff (Console or the co-op website); the
  * recipient may only flip "read".
  */
 @IgnoreExtraProperties

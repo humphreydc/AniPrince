@@ -5,8 +5,6 @@ import com.example.aniprince.data.domain.StockLevel;
 import com.example.aniprince.data.model.Actor;
 import com.example.aniprince.data.model.InventoryMovement;
 import com.example.aniprince.data.model.MovementType;
-import com.example.aniprince.data.model.Notification;
-import com.example.aniprince.data.model.NotificationType;
 import com.example.aniprince.data.model.Order;
 import com.example.aniprince.data.model.Product;
 import com.example.aniprince.data.model.StatusChange;
@@ -78,19 +76,6 @@ final class Records {
         t.setActor(actor);
         t.setNote(note);
         return t;
-    }
-
-    static Notification notification(String userId, String senderId, NotificationType type, String title,
-                                     String message, String orderId) {
-        Notification n = new Notification();
-        n.setUserId(userId);
-        n.setSenderId(senderId);
-        n.setType(type);
-        n.setTitle(title);
-        n.setMessage(message);
-        n.setOrderId(orderId);
-        n.setRead(false);
-        return n;
     }
 
     /** History entries live in an array, where server timestamps are not allowed, so "at" is device time. */

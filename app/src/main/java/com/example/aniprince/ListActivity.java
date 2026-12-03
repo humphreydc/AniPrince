@@ -11,27 +11,28 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.aniprince.data.AuthUser;
-import com.example.aniprince.data.model.InventoryMovement;
-import com.example.aniprince.data.model.MovementType;
+import com.example.aniprince.data.model.MarketPrice;
 import com.example.aniprince.data.model.Notification;
+import com.example.aniprince.data.model.Role;
 import com.example.aniprince.data.model.TransactionRecord;
+import com.example.aniprince.data.repo.FarmerRepository;
 import com.example.aniprince.data.repo.NotificationRepository;
 import com.example.aniprince.data.repo.OrderRepository;
-import com.example.aniprince.data.repo.ProductRepository;
 
-/** One screen for three simple lists: notifications, transaction records, and the farmer's inventory log. */
+/**
+ * One screen for three simple lists: notifications, a buyer's transaction records, and market
+ * prices (co-op prices next to DA / PSA reference prices).
+ */
 public class ListActivity extends AppCompatActivity {
 
     private static final String EXTRA_MODE = "mode";
-    private static final String EXTRA_PRODUCT_ID = "productId";
-    private static final String EXTRA_PRODUCT_NAME = "productName";
     private static final String NOTIFICATIONS = "notifications";
     private static final String TRANSACTIONS = "transactions";
-    private static final String MOVEMENTS = "movements";
+    private static final String MARKET_PRICES = "marketPrices";
 
     private final NotificationRepository notifications = new NotificationRepository();
     private final OrderRepository orders = new OrderRepository();
-    private final ProductRepository products = new ProductRepository();
+    private final FarmerRepository farmer = new FarmerRepository();
 
     static void openNotifications(Activity from) {
         from.startActivity(new Intent(from, ListActivity.class).putExtra(EXTRA_MODE, NOTIFICATIONS));
@@ -41,10 +42,8 @@ public class ListActivity extends AppCompatActivity {
         from.startActivity(new Intent(from, ListActivity.class).putExtra(EXTRA_MODE, TRANSACTIONS));
     }
 
-    /** The farmer's stock log, for one product or (productId null) all products. */
-    static void openInventoryLog(Activity from, String productId, String productName) {
-        from.startActivity(new Intent(from, ListActivity.class).putExtra(EXTRA_MODE, MOVEMENTS)
-                .putExtra(EXTRA_PRODUCT_ID, productId).putExtra(EXTRA_PRODUCT_NAME, productName));
+    static void openMarketPrices(Activity from) {
+        from.startActivity(new Intent(from, ListActivity.class).putExtra(EXTRA_MODE, MARKET_PRICES));
     }
 
     @Override
@@ -54,9 +53,7 @@ public class ListActivity extends AppCompatActivity {
         String mode = getIntent().getStringExtra(EXTRA_MODE);
         String title = switch (mode == null ? NOTIFICATIONS : mode) {
             case TRANSACTIONS -> getString(R.string.list_title_transactions);
-            case MOVEMENTS -> getIntent().getStringExtra(EXTRA_PRODUCT_NAME) == null
-                    ? getString(R.string.list_title_inventory)
-                    : getString(R.string.list_title_inventory_for, getIntent().getStringExtra(EXTRA_PRODUCT_NAME));
+            case MARKET_PRICES -> getString(R.string.list_title_market_prices);
             default -> getString(R.string.list_title_notifications);
         };
         Ui.topBar(this, title);
@@ -69,8 +66,8 @@ public class ListActivity extends AppCompatActivity {
         Session.require(this, user -> {
             if (TRANSACTIONS.equals(mode)) {
                 loadTransactions(user);
-            } else if (MOVEMENTS.equals(mode)) {
-                loadMovements(user, getIntent().getStringExtra(EXTRA_PRODUCT_ID));
+            } else if (MARKET_PRICES.equals(mode)) {
+                loadMarketPrices(user);
             } else {
                 loadNotifications(user);
             }
@@ -103,7 +100,7 @@ public class ListActivity extends AppCompatActivity {
                     if (!n.isRead()) {
                         notifications.markRead(user, n.getId());
                     }
-                    if (n.getOrderId() != null) {
+                    if (n.getOrderId() != null && user.role() != Role.FARMER) {
                         OrderDetailActivity.open(this, n.getOrderId());
                     }
                 });
@@ -129,24 +126,32 @@ public class ListActivity extends AppCompatActivity {
         });
     }
 
-    private void loadMovements(AuthUser user, String productId) {
-        hint(getString(R.string.list_hint_inventory));
-        products.movements(user, productId, 100).addOnCompleteListener(this, t -> {
+    private void loadMarketPrices(AuthUser user) {
+        hint(getString(R.string.list_hint_market_prices));
+        farmer.marketPrices(user).addOnCompleteListener(this, t -> {
             LinearLayout list = list();
             if (!t.isSuccessful()) {
                 Ui.error(this, t.getException());
                 return;
             }
-            for (InventoryMovement m : t.getResult()) {
-                boolean in = m.getType() == MovementType.HARVEST_IN || m.getType() == MovementType.ADJUST_IN
-                        || m.getType() == MovementType.RETURN_IN || m.getType() == MovementType.RELEASE;
-                boolean neutral = m.getType() == MovementType.SALE;
-                String sign = neutral ? "" : (in ? "+" : "−");
-                String sub = getString(R.string.list_movement_after, Ui.qty(m.getAvailableAfterHundredths(), m.getUnit()),
-                        Ui.qty(m.getReservedAfterHundredths(), m.getUnit())) + "\n" + Ui.date(m.getCreatedAt())
-                        + (m.getReason() == null ? "" : "\n" + m.getReason());
-                Rows.row(list, movement(m.getType()) + " · " + m.getProductName(), sub,
-                        sign + Ui.qty(m.getQuantityHundredths(), m.getUnit()));
+            for (MarketPrice m : t.getResult()) {
+                String unit = m.getUnit() == null ? "" : " / " + m.getUnit().symbol();
+                String sub;
+                if (m.getReferencePriceCentavos() == null) {
+                    sub = getString(R.string.market_no_reference);
+                } else {
+                    long diff = m.getCoopPriceCentavos() - m.getReferencePriceCentavos();
+                    String compare = diff == 0 ? getString(R.string.market_same)
+                            : getString(diff > 0 ? R.string.market_above : R.string.market_below, Ui.money(Math.abs(diff)));
+                    sub = getString(R.string.market_reference,
+                            m.getReferenceSource() == null ? getString(R.string.market_reference_default) : m.getReferenceSource(),
+                            Ui.money(m.getReferencePriceCentavos()) + unit, compare);
+                }
+                if (m.getAsOf() != null) {
+                    sub += "\n" + getString(R.string.market_as_of, Ui.isoDay(m.getAsOf()));
+                }
+                Rows.row(list, Ui.emoji(m.getCategory()) + "  " + m.getCommodity(), sub,
+                        getString(R.string.market_coop_price, Ui.money(m.getCoopPriceCentavos()) + unit));
             }
             Ui.empty(this, list, t.getResult().isEmpty());
         });
@@ -161,19 +166,6 @@ public class ListActivity extends AppCompatActivity {
             case ORDER_COMPLETED -> "Order completed";
             case PAYMENT_RECEIVED -> "Payment received";
             case REFUND -> "Refund";
-        };
-    }
-
-    private static String movement(MovementType t) {
-        return switch (t) {
-            case HARVEST_IN -> "Harvest added";
-            case RESERVE -> "Reserved for an order";
-            case RELEASE -> "Reservation released";
-            case SALE -> "Sold";
-            case RETURN_IN -> "Returned to stock";
-            case ADJUST_IN -> "Stock added";
-            case ADJUST_OUT -> "Stock removed";
-            case SPOILAGE_OUT -> "Spoiled";
         };
     }
 }

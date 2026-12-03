@@ -27,6 +27,10 @@ public final class Fs {
     public static final String TRANSACTIONS = "transactions";
     public static final String MOVEMENTS = "inventoryMovements";
     public static final String NOTIFICATIONS = "notifications";
+    public static final String SALES = "sales";
+    public static final String PAYOUTS = "payouts";
+    public static final String MARKET_PRICES = "marketPrices";
+    public static final String HARVEST_NOTICES = "harvestNotices";
 
     private static final ExecutorService IO = Executors.newCachedThreadPool();
 

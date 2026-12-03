@@ -3,11 +3,11 @@
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import {
-  doc, getDoc, setDoc, updateDoc, writeBatch, serverTimestamp, arrayUnion, Timestamp,
+  doc, getDoc, setDoc, updateDoc, addDoc, collection, writeBatch, serverTimestamp, arrayUnion, Timestamp,
 } from 'firebase/firestore';
 
 let env;
-const FARMER = 'ador', BUYER = 'maria', BIZ = 'lito', STRANGER = 'eve';
+const FARMER = 'ador', OTHER_FARMER = 'nena', BUYER = 'maria', BIZ = 'lito', STRANGER = 'eve';
 
 before(async () => {
   env = await initializeTestEnvironment({
@@ -28,6 +28,12 @@ beforeEach(async () => {
         producedCategories: ['VEGETABLES'], producerAttestation: true },
       businessProfile: null, createdAt: now, updatedAt: now,
     });
+    await setDoc(doc(db, 'users', OTHER_FARMER), {
+      role: 'FARMER', fullName: 'Nena Reyes', phone: '09171234568', email: null, photoUrl: null,
+      farmProfile: { farmName: 'Nena Farm', municipality: 'Tanay', province: 'Rizal',
+        producedCategories: ['FRUITS'], producerAttestation: true },
+      businessProfile: null, createdAt: now, updatedAt: now,
+    });
     await setDoc(doc(db, 'users', BUYER), {
       role: 'CUSTOMER', fullName: 'Maria Santos', phone: '09181112222', farmProfile: null,
       businessProfile: null, createdAt: now, updatedAt: now,
@@ -37,6 +43,19 @@ beforeEach(async () => {
       businessProfile: { businessName: 'Kusina ni Lito', businessType: 'RESTAURANT' }, createdAt: now, updatedAt: now,
     });
     await setDoc(doc(db, 'products', 'tomato'), product({ createdAt: now, updatedAt: now }));
+    await setDoc(doc(db, 'products', 'old-squash'), product({ name: 'Squash', status: 'ARCHIVED', inStock: false,
+      createdAt: now, updatedAt: now }));
+    await setDoc(doc(db, 'products', 'nena-mango'), product({ farmerId: OTHER_FARMER, name: 'Mango', status: 'ARCHIVED',
+      inStock: false, createdAt: now, updatedAt: now }));
+    await setDoc(doc(db, 'sales', 'order0-tomato'), sale(FARMER));
+    await setDoc(doc(db, 'sales', 'order9-mango'), sale(OTHER_FARMER));
+    await setDoc(doc(db, 'payouts', 'p1'), payout(FARMER));
+    await setDoc(doc(db, 'payouts', 'p2'), payout(OTHER_FARMER));
+    await setDoc(doc(db, 'marketPrices', 'tomato'), {
+      commodity: 'Tomato', category: 'VEGETABLES', unit: 'KILOGRAM', coopPriceCentavos: 8000,
+      referencePriceCentavos: 9000, referenceSource: 'DA Bantay Presyo', asOf: '2026-12-01', updatedAt: now,
+    });
+    await setDoc(doc(db, 'harvestNotices', 'h-nena'), { ...harvestNotice(OTHER_FARMER), createdAt: now });
   });
 });
 
@@ -47,6 +66,26 @@ function product(extra) {
     description: null, category: 'VEGETABLES', unit: 'KILOGRAM', priceCentavos: 8000, bulkPriceCentavos: 7000,
     bulkMinHundredths: 2000, minOrderHundredths: 50, availableHundredths: 5000, reservedHundredths: 0, inStock: true,
     harvestDate: '2026-12-02', photoUrls: [], status: 'ACTIVE', lastOrderId: null, ...extra,
+  };
+}
+
+function sale(farmerId) {
+  return {
+    farmerId, productId: 'tomato', productName: 'Diamante Tomatoes', category: 'VEGETABLES', unit: 'KILOGRAM',
+    quantityHundredths: 250, saleCentavos: 20000, earningCentavos: 18000, soldAt: Timestamp.now(),
+  };
+}
+
+function payout(farmerId) {
+  return { farmerId, amountCentavos: 18000, status: 'PENDING', periodFrom: '2026-11-24', periodTo: '2026-11-30',
+    method: 'GCash', reference: null, note: null, createdAt: Timestamp.now(), releasedAt: null };
+}
+
+function harvestNotice(farmerId, extra = {}) {
+  return {
+    farmerId, farmerName: 'Ador Cruz', farmName: "Mang Ador's Farm", productName: 'Tomatoes', category: 'VEGETABLES',
+    unit: 'KILOGRAM', quantityHundredths: 5000, availableDate: '2026-12-05', note: 'Ready Friday morning',
+    status: 'NEW', createdAt: serverTimestamp(), ...extra,
   };
 }
 
@@ -92,11 +131,6 @@ function movement(type, q, after, actorUid) {
   };
 }
 
-function note(to, from) {
-  return { userId: to, senderId: from, type: 'NEW_ORDER', title: 'New order', message: 'You have an order.',
-    orderId: 'order1', read: false, createdAt: serverTimestamp() };
-}
-
 // The same writes OrderRepository.placeOrder makes, as one atomic batch.
 function checkoutBatch(db, buyer, o, { reserve = o.items.tomato.quantityHundredths, withRecord = true } = {}) {
   const b = writeBatch(db);
@@ -107,7 +141,6 @@ function checkoutBatch(db, buyer, o, { reserve = o.items.tomato.quantityHundredt
   b.set(doc(db, 'inventoryMovements', 'm1'), movement('RESERVE', reserve, [5000 - reserve, reserve], buyer));
   b.set(doc(db, 'orders', 'order1'), o);
   if (withRecord) b.set(doc(db, 'transactions', 'order1-ORDER_PLACED'), txn(o, 'ORDER_PLACED', buyer, 'BUYER', 'PENDING', 'UNPAID'));
-  b.set(doc(db, 'notifications', 'n1'), note(FARMER, buyer));
   return b;
 }
 
@@ -138,11 +171,28 @@ describe('accounts', () => {
 });
 
 describe('products', () => {
-  it('lets a farmer list only in a declared category', async () => {
+  it('does not let a farmer list a product (co-op staff do)', async () => {
     const db = as(FARMER);
     const fresh = { createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
-    await assertSucceeds(setDoc(doc(db, 'products', 'pechay'), product({ ...fresh, name: 'Pechay' })));
-    await assertFails(setDoc(doc(db, 'products', 'rice'), product({ ...fresh, name: 'Rice', category: 'GRAINS' })));
+    await assertFails(setDoc(doc(db, 'products', 'pechay'), product({ ...fresh, name: 'Pechay' })));
+  });
+
+  it('does not let a farmer change price, stock or status of their own product', async () => {
+    const db = as(FARMER);
+    const ref = doc(db, 'products', 'tomato');
+    await assertFails(updateDoc(ref, { priceCentavos: 9000, updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(ref, { availableHundredths: 9000, updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(ref, { status: 'ARCHIVED', inStock: false, updatedAt: serverTimestamp() }));
+  });
+
+  it('does not let a farmer record a harvest on a product', async () => {
+    await assertFails(setDoc(doc(as(FARMER), 'products', 'tomato', 'harvests', 'h1'), {
+      recordedBy: FARMER, quantityHundredths: 1000, recordedAt: serverTimestamp() }));
+  });
+
+  it('shows a farmer their own archived products but not another farmer\'s', async () => {
+    await assertSucceeds(getDoc(doc(as(FARMER), 'products', 'old-squash')));
+    await assertFails(getDoc(doc(as(FARMER), 'products', 'nena-mango')));
   });
 
   it('does not let a buyer change stock or price directly', async () => {
@@ -193,30 +243,23 @@ describe('checkout', () => {
 });
 
 describe('order status changes', () => {
-  function acceptBatch(db, uid, { commitStock = true } = {}) {
+  function acceptBatch(db, uid) {
     const b = writeBatch(db);
     b.update(doc(db, 'orders', 'order1'), {
       status: 'ACCEPTED', acceptedAt: Timestamp.now(), updatedAt: serverTimestamp(),
       statusHistory: arrayUnion({ from: 'PENDING', to: 'ACCEPTED', at: Timestamp.now(), actorUid: uid, actor: 'FARMER', note: null }),
     });
-    if (commitStock) {
-      b.update(doc(db, 'products', 'tomato'), {
-        availableHundredths: 4750, reservedHundredths: 0, inStock: true, lastOrderId: 'order1', updatedAt: serverTimestamp(),
-      });
-    }
+    b.update(doc(db, 'products', 'tomato'), {
+      availableHundredths: 4750, reservedHundredths: 0, inStock: true, lastOrderId: 'order1', updatedAt: serverTimestamp(),
+    });
     const o = newOrder(BUYER, line(250));
     b.set(doc(db, 'transactions', 'order1-ORDER_ACCEPTED'), txn(o, 'ORDER_ACCEPTED', uid, 'FARMER', 'ACCEPTED', 'UNPAID'));
     return b;
   }
 
-  it('lets the farmer accept, turning the reservation into a sale', async () => {
+  it('does not let the farmer accept an order (co-op staff do)', async () => {
     await placeValidOrder();
-    await assertSucceeds(acceptBatch(as(FARMER), FARMER).commit());
-  });
-
-  it('does not let the farmer accept without moving the stock', async () => {
-    await placeValidOrder();
-    await assertFails(acceptBatch(as(FARMER), FARMER, { commitStock: false }).commit());
+    await assertFails(acceptBatch(as(FARMER), FARMER).commit());
   });
 
   it('does not let the buyer accept their own order', async () => {
@@ -252,9 +295,84 @@ describe('records and privacy', () => {
     await assertFails(updateDoc(doc(as(BUYER), 'transactions', 'order1-ORDER_PLACED'), { amountCentavos: 1 }));
   });
 
-  it('hides orders from people who are not part of them', async () => {
+  it('shows an order only to its buyer, never to the farmer', async () => {
     await placeValidOrder();
-    await assertSucceeds(getDoc(doc(as(FARMER), 'orders', 'order1')));
+    await assertSucceeds(getDoc(doc(as(BUYER), 'orders', 'order1')));
+    await assertFails(getDoc(doc(as(FARMER), 'orders', 'order1')));
     await assertFails(getDoc(doc(as(STRANGER), 'orders', 'order1')));
+  });
+
+  it('hides transaction records and the stock log from farmers', async () => {
+    await placeValidOrder();
+    await assertSucceeds(getDoc(doc(as(BUYER), 'transactions', 'order1-ORDER_PLACED')));
+    await assertFails(getDoc(doc(as(FARMER), 'transactions', 'order1-ORDER_PLACED')));
+    await assertFails(getDoc(doc(as(FARMER), 'inventoryMovements', 'm1')));
+  });
+
+  it('does not let anyone in the app send a notification', async () => {
+    await assertFails(setDoc(doc(as(BUYER), 'notifications', 'n1'), {
+      userId: FARMER, senderId: BUYER, type: 'NEW_ORDER', title: 'New order', message: 'Maria ordered tomatoes',
+      orderId: null, read: false, createdAt: serverTimestamp() }));
+  });
+
+  it('lets a person read their notifications and only mark them read', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'notifications', 'n2'), { userId: FARMER, senderId: 'staff', type: 'SOLD_OUT',
+        title: 'Your tomatoes sold out', message: 'All 50 kg sold.', orderId: null, read: false, createdAt: Timestamp.now() });
+    });
+    const ref = doc(as(FARMER), 'notifications', 'n2');
+    await assertSucceeds(getDoc(ref));
+    await assertFails(getDoc(doc(as(OTHER_FARMER), 'notifications', 'n2')));
+    await assertFails(updateDoc(ref, { title: 'Changed' }));
+    await assertSucceeds(updateDoc(ref, { read: true }));
+  });
+});
+
+describe('farmer views', () => {
+  it('shows a farmer their own sales lines and payouts only', async () => {
+    const db = as(FARMER);
+    await assertSucceeds(getDoc(doc(db, 'sales', 'order0-tomato')));
+    await assertFails(getDoc(doc(db, 'sales', 'order9-mango')));
+    await assertSucceeds(getDoc(doc(db, 'payouts', 'p1')));
+    await assertFails(getDoc(doc(db, 'payouts', 'p2')));
+  });
+
+  it('keeps sales and payouts away from buyers', async () => {
+    await assertFails(getDoc(doc(as(BUYER), 'sales', 'order0-tomato')));
+    await assertFails(getDoc(doc(as(BUYER), 'payouts', 'p1')));
+  });
+
+  it('does not let a farmer write sales, payouts or market prices', async () => {
+    const db = as(FARMER);
+    await assertFails(setDoc(doc(db, 'sales', 'fake'), sale(FARMER)));
+    await assertFails(updateDoc(doc(db, 'payouts', 'p1'), { status: 'RELEASED' }));
+    await assertFails(updateDoc(doc(db, 'marketPrices', 'tomato'), { coopPriceCentavos: 99999 }));
+  });
+
+  it('lets any signed-in person read market prices', async () => {
+    await assertSucceeds(getDoc(doc(as(FARMER), 'marketPrices', 'tomato')));
+    await assertSucceeds(getDoc(doc(as(BUYER), 'marketPrices', 'tomato')));
+    await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'marketPrices', 'tomato')));
+  });
+});
+
+describe('harvest notices', () => {
+  it('lets a farmer send a harvest notice for themselves', async () => {
+    await assertSucceeds(addDoc(collection(as(FARMER), 'harvestNotices'), harvestNotice(FARMER)));
+  });
+
+  it('rejects a notice for another farmer, from a buyer, or with a bad quantity', async () => {
+    await assertFails(addDoc(collection(as(FARMER), 'harvestNotices'), harvestNotice(OTHER_FARMER)));
+    await assertFails(addDoc(collection(as(BUYER), 'harvestNotices'), harvestNotice(BUYER)));
+    await assertFails(addDoc(collection(as(FARMER), 'harvestNotices'), harvestNotice(FARMER, { quantityHundredths: 0 })));
+    await assertFails(addDoc(collection(as(FARMER), 'harvestNotices'),
+      harvestNotice(FARMER, { unit: 'SACK', quantityHundredths: 250 })));
+    await assertFails(addDoc(collection(as(FARMER), 'harvestNotices'), harvestNotice(FARMER, { status: 'ACCEPTED' })));
+  });
+
+  it('shows a farmer only their own notices and never lets them change one', async () => {
+    await assertFails(getDoc(doc(as(FARMER), 'harvestNotices', 'h-nena')));
+    await assertSucceeds(getDoc(doc(as(OTHER_FARMER), 'harvestNotices', 'h-nena')));
+    await assertFails(updateDoc(doc(as(OTHER_FARMER), 'harvestNotices', 'h-nena'), { quantityHundredths: 100 }));
   });
 });

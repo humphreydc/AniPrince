@@ -26,9 +26,9 @@ import com.google.android.gms.tasks.Task;
 import java.util.function.Supplier;
 
 /**
- * One order with its tracking history and every action the viewer may take next:
- * farmers accept, reject, dispatch, complete, cancel, confirm payments and refunds;
- * buyers cancel while pending, confirm receipt, and send e-wallet payment references.
+ * One of the buyer's orders with its tracking history and what the buyer may do next: cancel while
+ * pending, confirm a delivery, and send an e-wallet payment reference. Co-op staff handle the rest
+ * from the co-op website. Farmers never see orders, which hold the buyer's name and address.
  */
 public class OrderDetailActivity extends AppCompatActivity {
 
@@ -47,6 +47,10 @@ public class OrderDetailActivity extends AppCompatActivity {
         setContentView(R.layout.activity_order_detail);
         Ui.topBar(this, getString(R.string.order_detail_title));
         Session.require(this, u -> {
+            if (u.role() == Role.FARMER) {
+                finish();
+                return;
+            }
             user = u;
             load();
         });
@@ -65,16 +69,12 @@ public class OrderDetailActivity extends AppCompatActivity {
 
     private void render(Order o) {
         View root = findViewById(R.id.main);
-        boolean farmer = user.role() == Role.FARMER;
         Ui.set(root, R.id.tvOrderNo, o.getOrderNo());
         TextView status = findViewById(R.id.tvStatus);
         status.setText(Ui.status(o.getStatus()));
         status.setBackgroundResource(Ui.statusBackground(o.getStatus()));
         Ui.set(root, R.id.tvPlaced, getString(R.string.order_detail_placed, Ui.date(o.getPlacedAt())));
-        Ui.set(root, R.id.tvParty, farmer
-                ? getString(R.string.order_detail_buyer, o.getBuyerName(), o.getBuyerRole() == Role.BUSINESS_BUYER
-                ? getString(R.string.order_detail_business) : "")
-                : getString(R.string.order_detail_farm, o.getFarmName()));
+        Ui.set(root, R.id.tvParty, getString(R.string.order_detail_farm, o.getFarmName()));
         Ui.set(root, R.id.tvFulfillment, o.getFulfillment() == FulfillmentMethod.DELIVERY
                 ? getString(R.string.order_detail_delivery) : getString(R.string.order_detail_pickup));
         DeliveryAddress a = o.getDeliveryAddress();
@@ -116,7 +116,7 @@ public class OrderDetailActivity extends AppCompatActivity {
         history.removeAllViews();
         for (StatusChange c : o.getStatusHistory()) {
             String who = switch (c.getActor()) {
-                case FARMER -> getString(R.string.order_detail_by_farmer);
+                case FARMER -> getString(R.string.order_detail_by_coop);
                 case BUYER -> getString(R.string.order_detail_by_buyer);
                 case SYSTEM -> getString(R.string.order_detail_by_system);
             };
@@ -126,51 +126,7 @@ public class OrderDetailActivity extends AppCompatActivity {
 
         LinearLayout actions = findViewById(R.id.llActions);
         actions.removeAllViews();
-        if (farmer) {
-            farmerActions(o, actions);
-        } else {
-            buyerActions(o, actions);
-        }
-    }
-
-    private void farmerActions(Order o, LinearLayout actions) {
-        String id = o.getId();
-        switch (o.getStatus()) {
-            case PENDING -> {
-                action(actions, getString(R.string.order_action_accept), false, () -> orders.accept(user, id));
-                reasonAction(actions, getString(R.string.order_action_reject), getString(R.string.order_reason_reject),
-                        reason -> orders.reject(user, id, reason));
-            }
-            case ACCEPTED -> {
-                action(actions, getString(o.getFulfillment() == FulfillmentMethod.DELIVERY
-                        ? R.string.order_action_out_for_delivery : R.string.order_action_ready), false,
-                        () -> orders.dispatch(user, id));
-                reasonAction(actions, getString(R.string.order_action_cancel), getString(R.string.order_reason_cancel_farmer),
-                        reason -> orders.cancel(user, id, reason));
-            }
-            case OUT_FOR_DELIVERY, READY_FOR_PICKUP -> {
-                boolean ePayUnconfirmed = !o.getPaymentMethod().isCash() && o.getPaymentStatus() != PaymentStatus.PAID;
-                if (ePayUnconfirmed) {
-                    hint(actions, getString(R.string.order_hint_confirm_payment_first));
-                } else {
-                    action(actions, getString(o.getStatus() == OrderStatus.OUT_FOR_DELIVERY
-                            ? R.string.order_action_delivered : R.string.order_action_picked_up), false,
-                            () -> orders.complete(user, id));
-                }
-                reasonAction(actions, getString(R.string.order_action_cancel), getString(R.string.order_reason_cancel_farmer),
-                        reason -> orders.cancel(user, id, reason));
-            }
-            default -> {
-                // Closed orders have no status actions.
-            }
-        }
-        if (o.getPaymentStatus() == PaymentStatus.FOR_VERIFICATION && !o.getStatus().isFinal()) {
-            action(actions, getString(R.string.order_action_confirm_payment, o.getPaymentReference()), false,
-                    () -> orders.confirmPayment(user, id));
-        }
-        if (o.getPaymentStatus() == PaymentStatus.REFUND_PENDING) {
-            action(actions, getString(R.string.order_action_confirm_refund), false, () -> orders.confirmRefund(user, id));
-        }
+        buyerActions(o, actions);
     }
 
     private void buyerActions(Order o, LinearLayout actions) {

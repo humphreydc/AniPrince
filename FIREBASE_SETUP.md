@@ -1,9 +1,18 @@
 # AniPrince + Firebase
 
-The Android app talks to Cloud Firestore directly, with no server, so it works on the free Spark plan.
-Checkout, accept, reject, cancel and complete run as Firestore transactions on the phone.
+AniPrince is a co-op market. Co-op staff list the products, set prices and stock, handle orders,
+record sales and release payouts. **Farmers are read-only in the app**: they see their products,
+sales, earnings, payouts, market prices and notifications, and can send a harvest notice. They
+never see orders, so buyers' names, addresses and phone numbers stay private.
+
+Staff tools will live on a separate co-op website (not built yet). Until then, staff enter
+products, sales lines, payouts, market prices and notifications in the Firebase Console; see
+section 5.
+
+The Android app talks to Cloud Firestore directly, with no server, so it works on the free Spark
+plan. A buyer's checkout and cancel run as Firestore transactions on the phone.
 `firebase/firestore.rules` checks every write, so a modified app still cannot change a price, skip
-a stock update or move someone else's order.
+a stock update, read someone else's records or touch a product.
 
 ## 1. Connect the project (one time)
 
@@ -33,29 +42,33 @@ npm test
 ```
 
 They check that a correct checkout passes, and that a tampered price, a tampered total, an
-oversell, a missing transaction record, a buyer accepting their own order, and a cancel that
-keeps the stock are all refused.
+oversell, a missing transaction record and a cancel that keeps the stock are refused. They also
+check the farmer side: farmers cannot create or edit products, accept orders or read orders and
+transaction records; they read only their own sales lines, payouts and harvest notices; and
+nobody can write sales, payouts, market prices or notifications from the app.
 
 ## 3. Screens
 
 | Who | Screen | What works |
 |---|---|---|
 | All | Splash, Welcome, Register, Login | Sign-up as customer, farmer or business buyer; sign-in; stays signed in |
-| Farmer | Dashboard | Today's sales, new orders, product count, this week's sales chart, low-stock alert, recent orders |
-| Farmer | Products | List with stock and reserved amounts; add harvest, adjust stock, edit, archive |
-| Farmer | Add / edit product | Photo upload, category (only those you grow), unit, price, bulk price, minimum order, harvest date |
-| Farmer | Sales report | 7 days, 30 days, month or year: revenue, orders, quantity sold, daily chart, categories, best and least sellers, demand, order status, inventory, stock movement; **Download PDF report** |
-| Farmer | Inventory log | Every stock change |
+| Farmer | Dashboard | Today's earnings, pending payout, products listed, this week's earnings chart, low-stock alert, best sellers this week |
+| Farmer | My products | Products the co-op listed for them, with co-op price and stock; read-only |
+| Farmer | My sales | Today, this week, this month or this year: earnings, sales value, quantity sold, chart by day / week / month, sales per product and category; **Download PDF report**. Totals only, no buyers or orders |
+| Farmer | Payouts | Paid so far, still pending, and each payout with its period and reference |
+| Farmer | Market prices | Co-op price next to the DA / PSA reference price |
+| Farmer | Harvest notice | "I can deliver 50 kg tomatoes on Friday" sent to staff, plus the notices sent so far |
+| Farmer | Notifications | "Your tomatoes sold out", "Payout released" (written by staff) |
 | Buyer | Home | Search, the four categories, products in stock |
 | Buyer | Browse | Search, category chips, in-stock filter, load more |
 | Buyer | Product | Photo, price, bulk price, stock, harvest date, price estimate, add to cart |
 | Buyer | Cart | Change quantity, remove, warnings for sold-out or archived items |
 | Buyer | Checkout | Delivery or pickup, address (add new), cash / GCash / Maya / bank, note, exact preview per farm |
-| Both | Orders | Filter by pending, in progress, completed, cancelled |
-| Both | Order details | Items, totals, payment, tracking history, and the next actions (accept, reject, dispatch, delivered, cancel, send or confirm payment, confirm refund) |
-| Both | Profile | Edit profile, addresses, transaction records, notifications, sales report and inventory log (farmers), sign out |
+| Buyer | Orders | Filter by pending, in progress, completed, cancelled |
+| Buyer | Order details | Items, totals, payment, tracking history; cancel while pending, confirm delivery, send a payment reference |
+| Both | Profile | Edit profile, notifications, sign out; addresses and transaction records (buyers); sales, payouts, market prices and harvest notices (farmers) |
 
-The bottom bar switches between Dashboard / Products / Orders / Profile for farmers and
+The bottom bar switches between Dashboard / Products / Sales / Profile for farmers and
 Home / Orders / Cart / Profile for buyers.
 
 ## 4. Where the code is
@@ -66,17 +79,17 @@ app/src/main/java/com/example/aniprince/
   Ui, Rows, BottomNav, Session, Navigation, ReportPdf   shared screen helpers
   data/model/      Firestore documents and enums
   data/domain/     Pure rules: quantities, money, stock, order transitions, pricing, checkout, sales report
-  data/repo/       Auth, Product, Cart, Order, Notification, Report and Storage repositories
-app/src/test/.../DomainRulesTest.java   ./gradlew test (no Firebase needed)
+  data/repo/       Auth, Product, Cart, Order, Notification, Report and Farmer repositories
+app/src/test/.../DomainRulesTest.java, SalesReportTest.java   ./gradlew test (no Firebase needed)
 firebase/          firestore.rules, storage.rules, firestore.indexes.json, rules-tests/
 ```
 
 Using a repository from a screen:
 
 ```java
-new OrderRepository().accept(user, orderId).addOnCompleteListener(this, t -> {
+new FarmerRepository().payouts(user).addOnCompleteListener(this, t -> {
     if (t.isSuccessful()) {
-        // refresh the order card
+        // show t.getResult()
     } else {
         Toast.makeText(this, Fs.message(t.getException()), Toast.LENGTH_LONG).show();
     }
@@ -89,13 +102,48 @@ new OrderRepository().accept(user, orderId).addOnCompleteListener(this, t -> {
 |---|---|---|
 | `users/{uid}` | role, name, phone, farm or business details | the person, once; role can't change |
 | `users/{uid}/addresses` | delivery addresses | the person |
-| `products/{id}` | listing, price, `availableHundredths`, `reservedHundredths`, harvest date | the farmer; buyers only move stock with an order |
-| `products/{id}/harvests` | each harvest posted | the farmer |
+| `products/{id}` | listing, price, `availableHundredths`, `reservedHundredths`, harvest date, `farmerId` | co-op staff; buyers only move stock with an order |
 | `carts/{uid}/items/{productId}` | product and quantity only (no price) | the buyer |
-| `orders/{id}` | one order per farmer; lines in `items` keyed by product id | buyer at checkout, then buyer/farmer status changes |
-| `transactions/{orderId}-{TYPE}` | immutable record per order event | written with the change it records |
-| `inventoryMovements/{id}` | every stock change | written with the change |
-| `notifications/{id}` | order updates for the other side | written with the change |
+| `orders/{id}` | one order per farm; lines in `items` keyed by product id; buyer's name and address | buyer at checkout and cancel; staff for the rest. Only the buyer can read it |
+| `transactions/{orderId}-{TYPE}` | immutable record per order event | written with the change it records; buyer and staff read |
+| `inventoryMovements/{id}` | every stock change | written with the change; staff read |
+| `sales/{orderId}-{productId}` | one sold product line for a farmer, no buyer details | staff, when an order completes |
+| `payouts/{id}` | money the co-op pays a farmer, `PENDING` or `RELEASED` | staff |
+| `marketPrices/{id}` | co-op price next to a DA / PSA reference price | staff |
+| `harvestNotices/{id}` | what a farmer can deliver, and when | the farmer; staff read |
+| `notifications/{id}` | "Your tomatoes sold out", "Payout released", order updates | staff |
+
+### Entering co-op data before the website exists
+
+In the Firebase Console, **Firestore → Start collection / Add document**. Use the field types
+shown; money is whole centavos (₱80.00 = `8000`) and quantities are whole hundredths of a unit
+(2.5 kg = `250`).
+
+- **Product** (`products`): `farmerId` (the farmer's uid from Authentication), `farmerName`,
+  `farmName`, `farmMunicipality`, `farmProvince`, `name`, `nameLower`, `searchKeywords` (array of
+  lowercase prefixes of each word, e.g. `t`, `to`, `tom`…), `description`, `category`
+  (`VEGETABLES`, `FRUITS`, `GRAINS`, `ROOT_CROPS`), `unit` (`KILOGRAM`, `SACK`, `BUNDLE`, `PIECE`,
+  `TRAY`, `CRATE`, `DOZEN`), `priceCentavos`, `bulkPriceCentavos` and `bulkMinHundredths` (both
+  null for none), `minOrderHundredths`, `availableHundredths`, `reservedHundredths` (`0`),
+  `inStock` (true when ACTIVE and available > 0), `harvestDate` (`2026-12-02`), `photoUrls`
+  (array), `status` (`ACTIVE` or `ARCHIVED`), `lastOrderId` (null), `createdAt`, `updatedAt`
+  (timestamps).
+- **Sale line** (`sales`, id `{orderId}-{productId}`): `farmerId`, `productId`, `productName`,
+  `category`, `unit`, `quantityHundredths`, `saleCentavos` (what the buyer paid for these
+  goods), `earningCentavos` (the farmer's share; equal to `saleCentavos` if the co-op takes no
+  fee), `soldAt` (timestamp).
+- **Payout** (`payouts`): `farmerId`, `amountCentavos`, `status` (`PENDING` or `RELEASED`),
+  `periodFrom`, `periodTo` (`2026-11-24`), `method` (e.g. `GCash`), `reference`, `note`,
+  `createdAt`, `releasedAt` (timestamps; `releasedAt` null while pending).
+- **Market price** (`marketPrices`): `commodity`, `category`, `unit`, `coopPriceCentavos`,
+  `referencePriceCentavos` (null if none), `referenceSource` (e.g. `DA Bantay Presyo`), `asOf`
+  (`2026-12-01`).
+- **Notification** (`notifications`): `userId` (the farmer's uid), `senderId` (`coop`), `type`
+  (`SOLD_OUT`, `PAYOUT`, `SALE`, `HARVEST_NOTICE`, `ANNOUNCEMENT`, `ORDER_STATUS` or `PAYMENT`),
+  `title`, `message`, `orderId` (null for farmers), `read` (false), `createdAt`.
+
+The farmer's **Pending payout** is everything in their sale lines minus the payouts marked
+`RELEASED`.
 
 Quantities are whole hundredths of a unit (`250` = 2.50 kg) and money is whole centavos, so the
 app and the rules do exact integer math. Only kilograms allow fractions.
@@ -105,22 +153,26 @@ Stock (the reservation policy):
 | Event | available | reserved |
 |---|---|---|
 | Buyer checks out | − q | + q |
-| Farmer accepts | | − q (sold) |
-| Farmer rejects, buyer cancels, or 24 h pass unanswered | + q | − q |
-| Farmer cancels after accepting (failed delivery, no-show) | + q | |
-| Farmer posts a harvest | + q | |
+| Staff accept | | − q (sold) |
+| Staff reject, buyer cancels, or 24 h pass unconfirmed | + q | − q |
+| Staff cancel after accepting (failed delivery, no-show) | + q | |
+| Staff add a harvest | + q | |
 
 ## 6. Limits of a serverless setup
 
-- **Auto-cancel after 24 hours** happens when the buyer or the farmer next opens the app (the
-  home screens call `cancelOverdueOrders`). The rules only allow it once 24 hours have passed.
-  A scheduled Cloud Function would make it exact, but needs the paid Blaze plan.
+- **Nobody accepts orders in the app.** Order handling moved to co-op staff, whose website is not
+  built yet. Until then, staff can move orders in the Firebase Console (keep stock, transaction
+  records and `sales` lines in step by hand), or orders stay pending and are cancelled after
+  24 hours.
+- **Auto-cancel after 24 hours** happens when the buyer next opens their orders (the screen
+  calls `cancelOverdueOrders`). A scheduled Cloud Function would make it exact, but needs the
+  paid Blaze plan.
 - **At most 5 different products per farmer per order.** Firestore rules can't loop, so each
   line is checked by position; a bigger cart from one farm is checked out in parts.
 - **Separate orders per farmer.** A checkout with three farms creates three orders, each atomic.
   If one farm's stock ran out a moment earlier, the others still go through and the result lists
   what failed.
-- **No admin**, so "farmers only, no resellers" rests on the farmer's declared categories and the
-  "I grow what I sell" confirmation. Products can only be listed in declared categories.
+- **No admin role in the app.** Staff work through the Console (and later the website, using the
+  Admin SDK), which skips these rules, so take care with what is entered there.
 - The delivery fee (₱50) and the 5-line limit are written in both `AppRules.java` and
   `firestore.rules`. Change both together.

@@ -96,7 +96,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/farmer_today_s_sales"
+                        android:text="@string/farmer_today_s_earnings"
                         android:textColor="@color/text_muted"
                         android:textSize="11sp"
                         android:layout_marginTop="4dp" />
@@ -112,7 +112,7 @@
                     android:layout_margin="4dp">
 
                     <TextView
-                        android:id="@+id/tvNewOrders"
+                        android:id="@+id/tvPendingPayout"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="—"
@@ -123,7 +123,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/farmer_new_orders"
+                        android:text="@string/farmer_pending_payout"
                         android:textColor="@color/text_muted"
                         android:textSize="11sp"
                         android:layout_marginTop="4dp" />
@@ -150,7 +150,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/farmer_products"
+                        android:text="@string/farmer_products_listed"
                         android:textColor="@color/text_muted"
                         android:textSize="11sp"
                         android:layout_marginTop="4dp" />
@@ -158,18 +158,21 @@
             </LinearLayout>
 
             <LinearLayout
+                android:id="@+id/llWeekCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:background="@drawable/bg_card"
                 android:padding="16dp"
                 android:layout_marginBottom="12dp"
-                android:layout_marginTop="12dp">
+                android:layout_marginTop="12dp"
+                android:clickable="true"
+                android:focusable="true">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/farmer_home_this_week_s_sales"
+                    android:text="@string/farmer_home_this_week_s_earnings"
                     android:textColor="@color/text_muted"
                     android:textSize="13sp" />
 
@@ -209,36 +212,6 @@
                 android:padding="8dp">
 
                 <LinearLayout
-                    android:id="@+id/actAddProduct"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:background="?attr/selectableItemBackground"
-                    android:padding="8dp">
-
-                    <ImageView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:src="@drawable/ic_add"
-                        android:background="@drawable/bg_circle_light"
-                        android:padding="12dp"
-                        android:importantForAccessibility="no" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/farmer_home_add_product"
-                        android:textColor="@color/login_text_dark"
-                        android:textSize="12sp"
-                        android:layout_marginTop="6dp"
-                        android:gravity="center" />
-                </LinearLayout>
-
-                <LinearLayout
                     android:id="@+id/actMyProducts"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -269,37 +242,7 @@
                 </LinearLayout>
 
                 <LinearLayout
-                    android:id="@+id/actOrders"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:background="?attr/selectableItemBackground"
-                    android:padding="8dp">
-
-                    <ImageView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:src="@drawable/ic_list"
-                        android:background="@drawable/bg_circle_light"
-                        android:padding="12dp"
-                        android:importantForAccessibility="no" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/buyer_orders"
-                        android:textColor="@color/login_text_dark"
-                        android:textSize="12sp"
-                        android:layout_marginTop="6dp"
-                        android:gravity="center" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/actReport"
+                    android:id="@+id/actSales"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
@@ -321,7 +264,136 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/farmer_home_sales_report"
+                        android:text="@string/farmer_home_my_sales"
+                        android:textColor="@color/login_text_dark"
+                        android:textSize="12sp"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/actPayouts"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="?attr/selectableItemBackground"
+                    android:padding="8dp">
+
+                    <ImageView
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:src="@drawable/ic_star"
+                        android:background="@drawable/bg_circle_light"
+                        android:padding="12dp"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/farmer_home_payouts"
+                        android:textColor="@color/login_text_dark"
+                        android:textSize="12sp"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_card"
+                android:padding="8dp">
+
+                <LinearLayout
+                    android:id="@+id/actPrices"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="?attr/selectableItemBackground"
+                    android:padding="8dp">
+
+                    <ImageView
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:src="@drawable/ic_search"
+                        android:background="@drawable/bg_circle_light"
+                        android:padding="12dp"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/farmer_home_market_prices"
+                        android:textColor="@color/login_text_dark"
+                        android:textSize="12sp"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/actHarvest"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="?attr/selectableItemBackground"
+                    android:padding="8dp">
+
+                    <ImageView
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:src="@drawable/ic_add"
+                        android:background="@drawable/bg_circle_light"
+                        android:padding="12dp"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/farmer_home_harvest_notice"
+                        android:textColor="@color/login_text_dark"
+                        android:textSize="12sp"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/actNotifications"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="?attr/selectableItemBackground"
+                    android:padding="8dp">
+
+                    <ImageView
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:src="@drawable/ic_bell"
+                        android:background="@drawable/bg_circle_light"
+                        android:padding="12dp"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/farmer_home_notifications"
                         android:textColor="@color/login_text_dark"
                         android:textSize="12sp"
                         android:layout_marginTop="6dp"
@@ -359,49 +431,27 @@
                     android:layout_marginStart="8dp" />
             </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="match_parent"
+            <TextView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/farmer_recent_orders"
-                    android:textColor="@color/login_text_dark"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:layout_marginTop="16dp"
-                    android:layout_marginBottom="8dp" />
-
-                <View
-                    android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_weight="1" />
-
-                <TextView
-                    android:id="@+id/tvSeeAllOrders"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/buyer_see_all"
-                    android:textColor="@color/login_green"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    android:layout_marginTop="8dp" />
-            </LinearLayout>
+                android:text="@string/farmer_home_top_products"
+                android:textColor="@color/login_text_dark"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="8dp" />
 
             <LinearLayout
-                android:id="@+id/llRecentOrders"
+                android:id="@+id/llTopProducts"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
 
             <TextView
-                android:id="@+id/tvNoOrders"
+                android:id="@+id/tvNoSales"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/farmer_home_no_orders_yet_they_will_show_up_here_whe"
+                android:text="@string/farmer_home_no_sales_yet"
                 android:textColor="@color/text_muted"
                 android:textSize="14sp"
                 android:gravity="center"

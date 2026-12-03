@@ -36,17 +36,6 @@
                 android:textSize="22sp"
                 android:textStyle="bold" />
         </LinearLayout>
-
-        <ImageView
-            android:id="@+id/btnAdd"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/bg_circle_translucent"
-            android:contentDescription="@string/farmer_home_add_product"
-            android:padding="10dp"
-            android:src="@drawable/ic_add"
-            app:tint="@color/white" />
     </LinearLayout>
 
     <ScrollView
@@ -61,6 +50,27 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:padding="16dp">
+
+            <TextView
+                android:id="@+id/tvProductsHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/my_products_hint"
+                android:textColor="@color/text_muted"
+                android:textSize="12sp"
+                android:layout_marginBottom="4dp" />
+
+            <Button
+                android:id="@+id/btnHarvestNotice"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_button_outline_green"
+                android:text="@string/farmer_home_harvest_notice"
+                android:textAllCaps="false"
+                android:textColor="@color/login_green"
+                android:textStyle="bold"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp" />
 
             <CheckBox
                 android:id="@+id/cbShowArchived"
@@ -80,7 +90,7 @@
                 android:id="@+id/tvEmpty"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/my_products_no_products_yet_tap_to_list_your_first_h"
+                android:text="@string/my_products_none_listed"
                 android:textColor="@color/text_muted"
                 android:textSize="14sp"
                 android:gravity="center"

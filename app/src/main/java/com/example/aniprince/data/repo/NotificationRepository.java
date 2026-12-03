@@ -13,7 +13,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
-/** Reads the notifications the order repository writes, and marks them read. */
+/** Reads the notifications co-op staff write, and marks them read. */
 public class NotificationRepository {
 
     private final FirebaseFirestore db;
