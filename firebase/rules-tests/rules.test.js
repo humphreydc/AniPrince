@@ -1,14 +1,19 @@
-// Emulator tests for ../firestore.rules. Each write below mirrors what the Android repositories do.
+// Emulator tests for ../firestore.rules.
+// Staff writes run the website's own code (web/src/api/api.js). Buyer writes mirror the Android
+// app's OrderRepository (checkout, cancel, GCash reference) in buyer.js.
 // Run: cd firebase/rules-tests && npm install && npm test   (needs Java for the emulator)
 import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import {
-  doc, getDoc, getDocs, setDoc, updateDoc, addDoc, writeBatch, serverTimestamp, arrayUnion, Timestamp,
-  collection, query, where, orderBy, limit,
-} from 'firebase/firestore';
+import * as F from 'firebase/firestore';
+import { makeApi } from '../../web/src/api/api.js';
+import { placeOrder, buyerCancel, submitGcash, collectAtPickup } from './buyer.js';
+
+const { doc, getDoc, getDocs, setDoc, updateDoc, writeBatch, serverTimestamp, Timestamp, collection, query, where, limit } = F;
 
 let env;
-const FARMER = 'ador', OTHER_FARMER = 'nena', BUYER = 'maria', BIZ = 'lito', STRANGER = 'eve';
+const ADMIN = 'ana', STAFF = 'sam', STAFF2 = 'tess', FARMER = 'ador', OTHER_FARMER = 'nena', BUYER = 'maria',
+  BUYER2 = 'jose', GONE = 'gone';
 
 before(async () => {
   env = await initializeTestEnvironment({
@@ -18,385 +23,529 @@ before(async () => {
 });
 after(async () => env.cleanup());
 
+const now = () => Timestamp.now();
+const farm = (name) => ({ farmName: name, barangay: 'San Jose', municipality: 'Malolos', province: 'Bulacan',
+  producedCategories: ['VEGETABLES'], producerAttestation: true });
+
 beforeEach(async () => {
   await env.clearFirestore();
   await env.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
-    const now = Timestamp.now();
-    await setDoc(doc(db, 'users', FARMER), {
-      role: 'FARMER', fullName: 'Ador Cruz', phone: '09171234567', email: null, photoUrl: null,
-      farmProfile: { farmName: "Mang Ador's Farm", municipality: 'Antipolo', province: 'Rizal',
-        producedCategories: ['VEGETABLES'], producerAttestation: true },
-      businessProfile: null, createdAt: now, updatedAt: now,
+    const t = now();
+    const base = { createdAt: t, updatedAt: t, active: true };
+    await setDoc(doc(db, 'users', ADMIN), { ...base, role: 'ADMIN', fullName: 'Ana Admin', email: 'ana@coop.ph', phone: null });
+    await setDoc(doc(db, 'users', STAFF), { ...base, role: 'STAFF', fullName: 'Sam Staff', email: 'sam@coop.ph', phone: null });
+    await setDoc(doc(db, 'users', STAFF2), { ...base, role: 'STAFF', fullName: 'Tess', email: 'tess@coop.ph', phone: null, active: false });
+    await setDoc(doc(db, 'users', FARMER), { ...base, role: 'FARMER', fullName: 'Ador Cruz', phone: '09171234567',
+      farmProfile: farm("Dela Cruz Farm"), payoutMethod: 'GCASH', gcashNumber: '09171234567', gcashName: 'Ador Cruz' });
+    await setDoc(doc(db, 'users', OTHER_FARMER), { ...base, role: 'FARMER', fullName: 'Nena Reyes', phone: '09171234568',
+      farmProfile: farm('Nena Farm'), payoutMethod: 'CASH' });
+    await setDoc(doc(db, 'users', BUYER), { ...base, role: 'CUSTOMER', fullName: 'Maria Santos', phone: '09181112222' });
+    await setDoc(doc(db, 'users', BUYER2), { ...base, role: 'CUSTOMER', fullName: 'Jose', phone: '09181113333' });
+    await setDoc(doc(db, 'users', GONE), { ...base, role: 'CUSTOMER', fullName: 'Gone', phone: '09181114444', active: false });
+    await setDoc(doc(db, 'settings', 'main'), {
+      shareRateBps: 800, deliveryEnabled: true, deliveryFeeCentavos: 5000, deliveryArea: 'Within Malolos only',
+      pickupAddress: 'Co-op hall', pickupHours: '7 AM to 5 PM', gcashAccountName: 'Coop', gcashNumber: '09170000000',
+      pendingLimitHours: 24, nearSellByDays: 2, lowStockUnits: 5, lastAuditId: 'seed', updatedBy: ADMIN, updatedAt: t,
     });
-    await setDoc(doc(db, 'users', OTHER_FARMER), {
-      role: 'FARMER', fullName: 'Nena Reyes', phone: '09171234568', email: null, photoUrl: null,
-      farmProfile: { farmName: 'Nena Farm', municipality: 'Tanay', province: 'Rizal',
-        producedCategories: ['FRUITS'], producerAttestation: true },
-      businessProfile: null, createdAt: now, updatedAt: now,
-    });
-    await setDoc(doc(db, 'users', BUYER), {
-      role: 'CUSTOMER', fullName: 'Maria Santos', phone: '09181112222', farmProfile: null,
-      businessProfile: null, createdAt: now, updatedAt: now,
-    });
-    await setDoc(doc(db, 'users', BIZ), {
-      role: 'BUSINESS_BUYER', fullName: 'Lito', phone: '09191112222', farmProfile: null,
-      businessProfile: { businessName: 'Kusina ni Lito', businessType: 'RESTAURANT' }, createdAt: now, updatedAt: now,
-    });
-    await setDoc(doc(db, 'products', 'tomato'), product({ createdAt: now, updatedAt: now }));
-    await setDoc(doc(db, 'products', 'old-squash'), product({ name: 'Squash', status: 'ARCHIVED', inStock: false,
-      createdAt: now, updatedAt: now }));
-    await setDoc(doc(db, 'products', 'nena-mango'), product({ farmerId: OTHER_FARMER, name: 'Mango', status: 'ARCHIVED',
-      inStock: false, createdAt: now, updatedAt: now }));
-    await setDoc(doc(db, 'sales', 'order0-tomato'), sale(FARMER));
-    await setDoc(doc(db, 'sales', 'order9-mango'), sale(OTHER_FARMER));
-    await setDoc(doc(db, 'payouts', 'p1'), payout(FARMER));
-    await setDoc(doc(db, 'payouts', 'p2'), payout(OTHER_FARMER));
-    await setDoc(doc(db, 'marketPrices', 'tomato'), {
-      commodity: 'Tomato', category: 'VEGETABLES', unit: 'KILOGRAM', coopPriceCentavos: 8000,
-      referencePriceCentavos: 9000, referenceSource: 'DA Bantay Presyo', asOf: '2026-12-01', updatedAt: now,
-    });
-    await setDoc(doc(db, 'harvestNotices', 'h-nena'), { ...harvestNotice(OTHER_FARMER), createdAt: now });
   });
 });
-
-function product(extra) {
-  return {
-    farmerId: FARMER, farmerName: 'Ador Cruz', farmName: "Mang Ador's Farm", farmMunicipality: 'Antipolo',
-    farmProvince: 'Rizal', name: 'Diamante Tomatoes', nameLower: 'diamante tomatoes', searchKeywords: ['d', 'di'],
-    description: null, category: 'VEGETABLES', unit: 'KILOGRAM', priceCentavos: 8000, bulkPriceCentavos: 7000,
-    bulkMinHundredths: 2000, minOrderHundredths: 50, availableHundredths: 5000, reservedHundredths: 0, inStock: true,
-    harvestDate: '2026-12-02', photoUrls: [], status: 'ACTIVE', lastOrderId: null, ...extra,
-  };
-}
-
-function sale(farmerId) {
-  return {
-    farmerId, productId: 'tomato', productName: 'Diamante Tomatoes', category: 'VEGETABLES', unit: 'KILOGRAM',
-    quantityHundredths: 250, saleCentavos: 20000, earningCentavos: 18000, soldAt: Timestamp.now(),
-  };
-}
-
-function payout(farmerId) {
-  return { farmerId, amountCentavos: 18000, status: 'PENDING', periodFrom: '2026-11-24', periodTo: '2026-11-30',
-    method: 'GCash', reference: null, note: null, createdAt: Timestamp.now(), releasedAt: null };
-}
-
-function harvestNotice(farmerId, extra = {}) {
-  return {
-    farmerId, farmerName: 'Ador Cruz', farmName: "Mang Ador's Farm", productName: 'Tomatoes', category: 'VEGETABLES',
-    unit: 'KILOGRAM', quantityHundredths: 5000, availableDate: '2026-12-05', note: 'Ready Friday morning',
-    status: 'NEW', createdAt: serverTimestamp(), ...extra,
-  };
-}
 
 const as = (uid) => env.authenticatedContext(uid).firestore();
+const profile = async (uid) => {
+  let out;
+  await env.withSecurityRulesDisabled(async (c) => { out = { id: uid, ...(await getDoc(doc(c.firestore(), 'users', uid))).data() }; });
+  return out;
+};
+const peek = async (path) => {
+  let out;
+  await env.withSecurityRulesDisabled(async (c) => { out = (await getDoc(doc(c.firestore(), ...path.split('/')))).data(); });
+  return out;
+};
 
-function line(q, price = 8000, tier = 'RETAIL') {
-  return {
-    productId: 'tomato', productName: 'Diamante Tomatoes', category: 'VEGETABLES', unit: 'KILOGRAM',
-    quantityHundredths: q, unitPriceCentavos: price, lineTotalCentavos: Math.floor((price * q + 50) / 100), priceTier: tier,
-  };
+function api(uid, name = uid, role = 'STAFF') {
+  return makeApi(F, as(uid), () => ({ uid, name, role }));
 }
 
-function newOrder(buyer, l, over = {}) {
-  const fee = 5000;
-  return {
-    orderNo: 'ORD-20261203-ORDER1', checkoutId: 'chk1', buyerId: buyer, buyerName: 'Buyer',
-    buyerRole: buyer === BIZ ? 'BUSINESS_BUYER' : 'CUSTOMER', farmerId: FARMER, farmerName: 'Ador Cruz',
-    farmName: "Mang Ador's Farm", participants: [buyer, FARMER], status: 'PENDING', fulfillment: 'DELIVERY',
-    deliveryAddress: { street: '12 Rizal St' }, items: { tomato: l }, productIds: ['tomato'], itemCount: 1,
-    subtotalCentavos: l.lineTotalCentavos, deliveryFeeCentavos: fee, totalCentavos: l.lineTotalCentavos + fee,
-    paymentMethod: 'CASH_ON_DELIVERY', paymentStatus: 'UNPAID', paymentReference: null, buyerNote: null,
-    rejectReason: null, cancelReason: null,
-    statusHistory: [{ from: null, to: 'PENDING', at: Timestamp.now(), actorUid: buyer, actor: 'BUYER', note: null }],
-    placedAt: serverTimestamp(), acceptedAt: null, dispatchedAt: null, completedAt: null, closedAt: null,
-    updatedAt: serverTimestamp(), ...over,
-  };
-}
-
-function txn(o, type, actorUid, actor, statusAfter, paymentAfter) {
-  return {
-    txnNo: 'TXN-x', type, orderId: 'order1', orderNo: o.orderNo, checkoutId: 'chk1', buyerId: o.buyerId,
-    farmerId: FARMER, participants: [o.buyerId, FARMER], amountCentavos: o.totalCentavos,
-    paymentMethod: o.paymentMethod, paymentStatusAfter: paymentAfter, orderStatusAfter: statusAfter,
-    actorUid, actor, note: null, createdAt: serverTimestamp(),
-  };
-}
-
-function movement(type, q, after, actorUid) {
-  return {
-    productId: 'tomato', productName: 'Diamante Tomatoes', farmerId: FARMER, category: 'VEGETABLES', unit: 'KILOGRAM',
-    type, quantityHundredths: q, availableAfterHundredths: after[0], reservedAfterHundredths: after[1],
-    orderId: 'order1', harvestId: null, actorUid, reason: null, createdAt: serverTimestamp(),
-  };
-}
-
-// The same writes OrderRepository.placeOrder makes, as one atomic batch.
-function checkoutBatch(db, buyer, o, { reserve = o.items.tomato.quantityHundredths, withRecord = true } = {}) {
-  const b = writeBatch(db);
-  b.update(doc(db, 'products', 'tomato'), {
-    availableHundredths: 5000 - reserve, reservedHundredths: reserve, inStock: 5000 - reserve > 0,
-    lastOrderId: 'order1', updatedAt: serverTimestamp(),
+// A listing with stock, made through the website's intake.
+async function listTomatoes(units = 50, extra = {}) {
+  const farmer = await profile(FARMER);
+  return api(STAFF, 'Sam Staff').recordIntake({
+    farmer, quantityHundredths: units * 100, receivedDate: '2026-12-04', sellByDate: '2026-12-08',
+    agreedPriceCentavos: 8000, bulkPriceCentavos: 7200, bulkMinHundredths: 1000, farmerAgreedName: 'Ador Cruz',
+    listing: { name: 'Diamante Tomatoes', category: 'VEGETABLES', unit: 'PACK', packContents: '1 kg', packWeightGrams: 1000,
+      marketPricePerKgCentavos: 9500 },
+    ...extra,
   });
-  b.set(doc(db, 'inventoryMovements', 'm1'), movement('RESERVE', reserve, [5000 - reserve, reserve], buyer));
-  b.set(doc(db, 'orders', 'order1'), o);
-  if (withRecord) b.set(doc(db, 'transactions', 'order1-ORDER_PLACED'), txn(o, 'ORDER_PLACED', buyer, 'BUYER', 'PENDING', 'UNPAID'));
-  return b;
 }
 
-async function placeValidOrder(q = 250) {
-  const db = as(BUYER);
-  await assertSucceeds(checkoutBatch(db, BUYER, newOrder(BUYER, line(q))).commit());
+async function listMangoes(units = 20) {
+  const farmer = await profile(OTHER_FARMER);
+  return api(STAFF, 'Sam Staff').recordIntake({
+    farmer, quantityHundredths: units * 100, receivedDate: '2026-12-04', sellByDate: '2026-12-10',
+    agreedPriceCentavos: 15000, farmerAgreedName: 'Nena Reyes',
+    listing: { name: 'Carabao Mango', category: 'FRUITS', unit: 'PACK', packContents: '1 kg' },
+  });
 }
 
-// ------------------------------------------------------------------------------------------
+async function product(id) {
+  return peek(`products/${id}`);
+}
 
-describe('accounts', () => {
-  it('lets a person create their own profile once and never change the role', async () => {
+// ------------------------------------------------------------------------------------------------
+
+describe('accounts and roles', () => {
+  it('lets a person sign up only as an active customer', async () => {
     const db = as('newbie');
-    const profile = { role: 'CUSTOMER', fullName: 'Newbie', phone: '09170000000', farmProfile: null,
-      businessProfile: null, createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
-    await assertSucceeds(setDoc(doc(db, 'users', 'newbie'), profile));
-    await assertFails(updateDoc(doc(db, 'users', 'newbie'), { role: 'FARMER', updatedAt: serverTimestamp() }));
-    await assertFails(setDoc(doc(as(STRANGER), 'users', 'newbie'), profile));
+    const p = { fullName: 'New', phone: '09170000001', createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
+    await assertFails(setDoc(doc(db, 'users', 'newbie'), { ...p, role: 'FARMER', farmProfile: farm('x'), payoutMethod: 'CASH' }));
+    await assertFails(setDoc(doc(db, 'users', 'newbie'), { ...p, role: 'STAFF' }));
+    await assertFails(setDoc(doc(db, 'users', 'newbie'), { ...p, role: 'ADMIN' }));
+    await assertSucceeds(setDoc(doc(db, 'users', 'newbie'), { ...p, role: 'CUSTOMER', active: true }));
   });
 
-  it('does not let anyone sign themselves up as a farmer or business buyer', async () => {
-    // Even a complete, valid farm profile is refused: the co-op creates farmer accounts.
-    await assertFails(setDoc(doc(as('selfmade'), 'users', 'selfmade'), {
-      role: 'FARMER', fullName: 'R', phone: '09170000001', businessProfile: null,
-      farmProfile: { farmName: 'Farm', municipality: 'M', province: 'P', producedCategories: ['FRUITS'], producerAttestation: true },
-      createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
-    }));
-    await assertFails(setDoc(doc(as('selfbiz'), 'users', 'selfbiz'), {
-      role: 'BUSINESS_BUYER', fullName: 'B', phone: '09170000002', farmProfile: null,
-      businessProfile: { businessName: 'Resto', businessType: 'RESTAURANT' },
-      createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
-    }));
+  it('never lets a person change their own role or active flag', async () => {
+    const db = as(BUYER);
+    await assertFails(updateDoc(doc(db, 'users', BUYER), { role: 'ADMIN', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db, 'users', STAFF), { role: 'ADMIN', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(as(STAFF), 'users', STAFF), { role: 'ADMIN', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(as(GONE), 'users', GONE), { active: true, updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(db, 'users', BUYER), { isBusiness: true, businessName: 'Kusina ni Maria', updatedAt: serverTimestamp() }));
   });
 
-  it('lets a farmer the co-op created edit their own profile but not their role', async () => {
-    const db = as(FARMER);
-    await assertSucceeds(updateDoc(doc(db, 'users', FARMER), { fullName: 'Ador C. Cruz', updatedAt: serverTimestamp() }));
-    await assertFails(updateDoc(doc(db, 'users', FARMER), { role: 'CUSTOMER', updatedAt: serverTimestamp() }));
+  it('lets staff create farmers but only an admin create staff', async () => {
+    const farmerProfile = { role: 'FARMER', fullName: 'Lito', phone: '09175550000', email: 'lito@x.ph',
+      farmProfile: farm('Lito Farm'), payoutMethod: 'GCASH', gcashNumber: '09175550000', gcashName: 'Lito' };
+    await assertSucceeds(api(STAFF).createProfile('lito', farmerProfile));
+    await assertFails(api(STAFF).createProfile('kim', { role: 'STAFF', fullName: 'Kim', email: 'kim@x.ph' }));
+    await assertSucceeds(api(ADMIN, 'Ana', 'ADMIN').createProfile('kim', { role: 'STAFF', fullName: 'Kim', email: 'kim@x.ph' }));
+    await assertFails(api(STAFF).createProfile('bad', { ...farmerProfile, payoutMethod: 'GCASH', gcashNumber: null }));
+  });
+
+  it('lets an admin deactivate staff, never themselves or the last admin', async () => {
+    const admin = api(ADMIN, 'Ana', 'ADMIN');
+    await assertSucceeds(admin.setActive(STAFF, false, await profile(STAFF)));
+    await assert.rejects(admin.setActive(ADMIN, false, await profile(ADMIN)), /your own/);
+    await assertFails(api(STAFF).updateProfile(ADMIN, { active: false }));
+    await assert.rejects(admin.setStaffRole(ADMIN, 'STAFF'), /own role/);
+  });
+
+  it('refuses everything to a deactivated account', async () => {
+    await assertFails(getDoc(doc(as(STAFF2), 'users', FARMER)));
+    await assertFails(api(STAFF2).saveSettings({}));
+    await listTomatoes();
+    const { orderId } = await placeOrder(as(BUYER), BUYER, [{ productId: (await firstProductId()), units: 1 }]);
+    await assertFails(api(STAFF2).changeStatus(orderId, 'ACCEPTED'));
+    await assertFails(placeOrder(as(GONE), GONE, [{ productId: await firstProductId(), units: 1 }]));
+  });
+
+  it('will not deactivate a farmer who still has stock at the association', async () => {
+    await listTomatoes();
+    await assert.rejects(api(STAFF).setActive(FARMER, false, await profile(FARMER)), /still has stock/);
+    await assertSucceeds(api(STAFF).setActive(OTHER_FARMER, false, await profile(OTHER_FARMER)));
   });
 });
 
-describe('products', () => {
-  it('does not let a farmer list a product (co-op staff do)', async () => {
-    const db = as(FARMER);
-    const fresh = { createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
-    await assertFails(setDoc(doc(db, 'products', 'pechay'), product({ ...fresh, name: 'Pechay' })));
+async function firstProductId(name = 'Diamante Tomatoes') {
+  let id;
+  await env.withSecurityRulesDisabled(async (c) => {
+    const s = await getDocs(query(collection(c.firestore(), 'products'), where('name', '==', name)));
+    id = s.docs[0]?.id;
+  });
+  return id;
+}
+
+describe('settings', () => {
+  it('lets only an admin change settings, always with an audit entry', async () => {
+    const values = { shareRateBps: 1000, deliveryEnabled: false, deliveryFeeCentavos: 6000, pendingLimitHours: 12 };
+    await assertFails(api(STAFF).saveSettings(values));
+    await assertSucceeds(api(ADMIN, 'Ana', 'ADMIN').saveSettings(values));
+    const s = await peek('settings/main');
+    assert.equal(s.shareRateBps, 1000);
+    const log = await peek(`auditLogs/${s.lastAuditId}`);
+    assert.equal(log.action, 'SETTINGS_CHANGED');
+    assert.equal(log.before.shareRateBps, 800);
+    // a settings write without its audit entry is refused
+    await assertFails(setDoc(doc(as(ADMIN), 'settings', 'main'), { ...s, shareRateBps: 0, lastAuditId: 'nope',
+      updatedBy: ADMIN, updatedAt: serverTimestamp() }));
   });
 
-  it('does not let a farmer change price, stock or status of their own product', async () => {
-    const db = as(FARMER);
-    const ref = doc(db, 'products', 'tomato');
-    await assertFails(updateDoc(ref, { priceCentavos: 9000, updatedAt: serverTimestamp() }));
-    await assertFails(updateDoc(ref, { availableHundredths: 9000, updatedAt: serverTimestamp() }));
-    await assertFails(updateDoc(ref, { status: 'ARCHIVED', inStock: false, updatedAt: serverTimestamp() }));
-  });
-
-  it('does not let a farmer record a harvest on a product', async () => {
-    await assertFails(setDoc(doc(as(FARMER), 'products', 'tomato', 'harvests', 'h1'), {
-      recordedBy: FARMER, quantityHundredths: 1000, recordedAt: serverTimestamp() }));
-  });
-
-  it('shows a farmer their own archived products but not another farmer\'s', async () => {
-    await assertSucceeds(getDoc(doc(as(FARMER), 'products', 'old-squash')));
-    await assertFails(getDoc(doc(as(FARMER), 'products', 'nena-mango')));
-  });
-
-  it('does not let a buyer change stock or price directly', async () => {
-    const db = as(BUYER);
-    await assertFails(updateDoc(doc(db, 'products', 'tomato'), { availableHundredths: 999999, updatedAt: serverTimestamp() }));
-    await assertFails(updateDoc(doc(db, 'products', 'tomato'), { priceCentavos: 1, updatedAt: serverTimestamp() }));
-  });
-
-  // Mirrors ProductRepository.browse(): only status == ACTIVE goes to Firestore (no composite
-  // index needed); filtering, sorting and paging happen on the phone.
-  it('lets anyone run the browse query', async () => {
-    const db = env.unauthenticatedContext().firestore();
-    const page = await assertSucceeds(getDocs(query(collection(db, 'products'),
-      where('status', '==', 'ACTIVE'), limit(500))));
-    if (page.docs.some((d) => d.data().status !== 'ACTIVE')) throw new Error('browse returned a non-active product');
-    // A browse that doesn't pin status to ACTIVE is refused.
-    await assertFails(getDocs(query(collection(db, 'products'), orderBy('priceCentavos'), limit(3))));
+  it('lets everyone signed in read settings', async () => {
+    await assertSucceeds(getDoc(doc(as(BUYER), 'settings', 'main')));
+    await assertSucceeds(getDoc(doc(as(FARMER), 'settings', 'main')));
   });
 });
 
-describe('checkout', () => {
-  it('accepts an order priced from the product with stock reserved in the same commit', async () => {
-    await placeValidOrder();
+describe('intake, listings, prices and stock', () => {
+  it('creates a listing from an intake with its stock movement and price record', async () => {
+    const id = await listTomatoes(50);
+    const p = await product(id);
+    assert.equal(p.availableHundredths, 5000);
+    assert.equal(p.farmName, 'Dela Cruz Farm');
+    const mv = await peek(`stockMovements/${p.lastMovementId}`);
+    assert.equal(mv.type, 'INTAKE');
+    assert.equal(mv.by, STAFF);
   });
 
-  it('rejects a tampered price', async () => {
-    const db = as(BUYER);
-    await assertFails(checkoutBatch(db, BUYER, newOrder(BUYER, line(250, 100))).commit());
+  it('adds a later intake to the same listing', async () => {
+    const id = await listTomatoes(50);
+    const farmer = await profile(FARMER);
+    await assertSucceeds(api(STAFF).recordIntake({ farmer, productId: id, quantityHundredths: 1000, receivedDate: '2026-12-05',
+      sellByDate: '2026-12-09', agreedPriceCentavos: 8000, bulkPriceCentavos: 7200, bulkMinHundredths: 1000, farmerAgreedName: 'Ador' }));
+    assert.equal((await product(id)).availableHundredths, 6000);
   });
 
-  it('rejects a tampered total', async () => {
-    const db = as(BUYER);
-    const o = newOrder(BUYER, line(250));
-    await assertFails(checkoutBatch(db, BUYER, { ...o, totalCentavos: 100 }).commit());
+  it('refuses a farmer or buyer writing products, and stock or price changes without their record', async () => {
+    const id = await listTomatoes();
+    await assertFails(updateDoc(doc(as(FARMER), 'products', id), { priceCentavos: 1, updatedAt: serverTimestamp(), updatedBy: FARMER }));
+    await assertFails(updateDoc(doc(as(BUYER), 'products', id), { availableHundredths: 99900, updatedAt: serverTimestamp(), updatedBy: BUYER }));
+    await assertFails(updateDoc(doc(as(STAFF), 'products', id), { availableHundredths: 99900, inStock: true, updatedAt: serverTimestamp(), updatedBy: STAFF }));
+    await assertFails(updateDoc(doc(as(STAFF), 'products', id), { priceCentavos: 100, updatedAt: serverTimestamp(), updatedBy: STAFF }));
   });
 
-  it('rejects an order that does not reserve its stock', async () => {
-    const db = as(BUYER);
-    await assertFails(checkoutBatch(db, BUYER, newOrder(BUYER, line(250)), { reserve: 0 }).commit());
+  it('changes a price only with the farmer\'s agreement recorded', async () => {
+    const id = await listTomatoes();
+    await assert.rejects(api(STAFF).changePrice(id, { priceCentavos: 7000, reason: 'MARKDOWN', farmerAgreedName: '' }), /Farmer agreed/);
+    await assertSucceeds(api(STAFF).changePrice(id, { priceCentavos: 7000, reason: 'MARKDOWN', farmerAgreedName: 'Ador Cruz' }));
+    const p = await product(id);
+    assert.equal(p.priceCentavos, 7000);
+    const pc = await peek(`priceChanges/${p.lastPriceChangeId}`);
+    assert.deepEqual([pc.oldPrice, pc.newPrice, pc.reason, pc.farmerAgreed], [8000, 7000, 'MARKDOWN', true]);
   });
 
-  it('rejects ordering more than is available', async () => {
-    const db = as(BUYER);
-    await assertFails(checkoutBatch(db, BUYER, newOrder(BUYER, line(6000))).commit());
+  it('marks unsold stock returned or spoiled, never stock held by orders', async () => {
+    const id = await listTomatoes(5);
+    await placeOrder(as(BUYER), BUYER, [{ productId: id, units: 3 }], { fulfillment: 'PICKUP' });
+    await assert.rejects(api(STAFF).changeStock(id, { type: 'SPOILED', deltaHundredths: -400, reason: 'rotten' }), /held by open orders/);
+    await assertSucceeds(api(STAFF).changeStock(id, { type: 'RETURNED', deltaHundredths: -200, reason: 'Farmer took it back' }));
+    const p = await product(id);
+    assert.deepEqual([p.availableHundredths, p.reservedHundredths, p.inStock], [0, 300, false]);
   });
 
-  it('rejects an order without its ORDER_PLACED transaction record', async () => {
-    const db = as(BUYER);
-    await assertFails(checkoutBatch(db, BUYER, newOrder(BUYER, line(250)), { withRecord: false }).commit());
+  it('shows buyers active listings, farmers their own, staff everything', async () => {
+    const id = await listTomatoes();
+    await api(STAFF).editListing(id, { ...(await product(id)), status: 'ARCHIVED' });
+    await assertFails(getDoc(doc(as(BUYER), 'products', id)));
+    await assertSucceeds(getDoc(doc(as(FARMER), 'products', id)));
+    await assertFails(getDoc(doc(as(OTHER_FARMER), 'products', id)));
+    await assertSucceeds(getDoc(doc(as(STAFF), 'products', id)));
+    await assertSucceeds(getDocs(query(collection(as(BUYER), 'products'), where('status', '==', 'ACTIVE'), limit(500))));
   });
 
-  it('gives the bulk price only to business buyers at the bulk minimum', async () => {
-    await assertSucceeds(checkoutBatch(as(BIZ), BIZ, newOrder(BIZ, line(3000, 7000, 'BULK'))).commit());
-  });
-
-  it('refuses the bulk price to a customer', async () => {
-    await assertFails(checkoutBatch(as(BUYER), BUYER, newOrder(BUYER, line(3000, 7000, 'BULK'))).commit());
+  it('keeps intakes, price changes and stock movements away from buyers and other farmers', async () => {
+    await listTomatoes();
+    await assertFails(getDocs(collection(as(BUYER), 'stockMovements')));
+    await assertSucceeds(getDocs(query(collection(as(FARMER), 'stockMovements'), where('farmerId', '==', FARMER))));
+    await assertFails(getDocs(query(collection(as(OTHER_FARMER), 'intakes'), where('farmerId', '==', FARMER))));
+    await assertSucceeds(getDocs(query(collection(as(FARMER), 'intakes'), where('farmerId', '==', FARMER))));
   });
 });
 
-describe('order status changes', () => {
-  function acceptBatch(db, uid) {
-    const b = writeBatch(db);
-    b.update(doc(db, 'orders', 'order1'), {
-      status: 'ACCEPTED', acceptedAt: Timestamp.now(), updatedAt: serverTimestamp(),
-      statusHistory: arrayUnion({ from: 'PENDING', to: 'ACCEPTED', at: Timestamp.now(), actorUid: uid, actor: 'FARMER', note: null }),
-    });
-    b.update(doc(db, 'products', 'tomato'), {
-      availableHundredths: 4750, reservedHundredths: 0, inStock: true, lastOrderId: 'order1', updatedAt: serverTimestamp(),
-    });
-    const o = newOrder(BUYER, line(250));
-    b.set(doc(db, 'transactions', 'order1-ORDER_ACCEPTED'), txn(o, 'ORDER_ACCEPTED', uid, 'FARMER', 'ACCEPTED', 'UNPAID'));
-    return b;
+describe('checkout (one order per cart)', () => {
+  it('places one order for products from two farmers, priced from the products and settings', async () => {
+    const t = await listTomatoes(50);
+    const m = await listMangoes(20);
+    const { orderId } = await placeOrder(as(BUYER), BUYER, [{ productId: t, units: 2 }, { productId: m, units: 1 }]);
+    const o = await peek(`orders/${orderId}`);
+    assert.equal(o.subtotalCentavos, 2 * 8000 + 15000);
+    assert.equal(o.totalCentavos, o.subtotalCentavos + 5000);
+    assert.equal(o.shareRateBps, 800);
+    assert.match(o.orderReceiptNo, /^OR-\d{8}-0001$/);
+    assert.equal(o.items[m].farmerId, OTHER_FARMER);
+    assert.deepEqual([(await product(t)).availableHundredths, (await product(t)).reservedHundredths], [4800, 200]);
+  });
+
+  it('gives the bulk price to any buyer who reaches the minimum', async () => {
+    const t = await listTomatoes(50);
+    const { orderId } = await placeOrder(as(BUYER), BUYER, [{ productId: t, units: 10 }], { fulfillment: 'PICKUP' });
+    assert.equal((await peek(`orders/${orderId}`)).items[t].unitPriceCentavos, 7200);
+  });
+
+  it('numbers order receipts one after another', async () => {
+    const t = await listTomatoes(50);
+    await placeOrder(as(BUYER), BUYER, [{ productId: t, units: 1 }], { fulfillment: 'PICKUP' });
+    const { orderId } = await placeOrder(as(BUYER2), BUYER2, [{ productId: t, units: 1 }], { fulfillment: 'PICKUP' });
+    assert.match((await peek(`orders/${orderId}`)).orderReceiptNo, /-0002$/);
+  });
+
+  it('rejects a tampered price, total, delivery fee, share rate or receipt number', async () => {
+    const t = await listTomatoes(50);
+    for (const tamper of [
+      (o) => { o.items[t].unitPriceCentavos = 100; o.items[t].lineTotalCentavos = 100; o.subtotalCentavos = 100; o.totalCentavos = 5100; },
+      (o) => { o.totalCentavos = 1; },
+      (o) => { o.deliveryFeeCentavos = 0; o.totalCentavos = o.subtotalCentavos; },
+      (o) => { o.shareRateBps = 0; },
+      (o) => { o.orderReceiptNo = o.orderReceiptNo.replace(/\d{4}$/, '0099'); },
+    ]) {
+      await assertFails(placeOrder(as(BUYER), BUYER, [{ productId: t, units: 2 }], { tamper }));
+    }
+  });
+
+  it('rejects an order that does not reserve its stock, oversells, or has fractional units', async () => {
+    const t = await listTomatoes(5);
+    await assertFails(placeOrder(as(BUYER), BUYER, [{ productId: t, units: 2 }], { skipReserve: true }));
+    await assertFails(placeOrder(as(BUYER), BUYER, [{ productId: t, units: 6 }], { force: true }));
+    await assertFails(placeOrder(as(BUYER), BUYER, [{ productId: t, units: 1.5 }], { force: true }));
+  });
+
+  it('refuses delivery when the association has turned it off', async () => {
+    const t = await listTomatoes(5);
+    await api(ADMIN, 'Ana', 'ADMIN').saveSettings({ ...(await peek('settings/main')), deliveryEnabled: false });
+    await assertFails(placeOrder(as(BUYER), BUYER, [{ productId: t, units: 1 }], { fulfillment: 'DELIVERY', force: true }));
+    await assertSucceeds(placeOrder(as(BUYER), BUYER, [{ productId: t, units: 1 }], { fulfillment: 'PICKUP' }));
+  });
+
+  it('accepts 8 different products in one order (the most allowed) and refuses 9', async () => {
+    const ids = [];
+    for (let i = 0; i < 9; i++) {
+      ids.push(await api(STAFF).recordIntake({ farmer: await profile(FARMER), quantityHundredths: 500, receivedDate: '2026-12-04',
+        sellByDate: '2026-12-08', agreedPriceCentavos: 1000 + i, farmerAgreedName: 'Ador',
+        listing: { name: `Veg ${i}`, category: 'VEGETABLES', unit: 'BUNDLE', packContents: 'bundle' } }));
+    }
+    await assertFails(placeOrder(as(BUYER), BUYER, ids.map((productId) => ({ productId, units: 1 }))));
+    const { orderId } = await placeOrder(as(BUYER), BUYER, ids.slice(0, 8).map((productId) => ({ productId, units: 1 })));
+    await assertSucceeds(api(STAFF).changeStatus(orderId, 'ACCEPTED'));
+    await assertSucceeds(buyerCancel(as(BUYER), BUYER, orderId, 'Ordered by mistake'));
+    assert.equal((await product(ids[7])).availableHundredths, 500);
+  });
+});
+
+describe('order processing by staff', () => {
+  async function pendingOrder(opts = {}) {
+    const t = await listTomatoes(50);
+    const m = await listMangoes(20);
+    const { orderId } = await placeOrder(as(BUYER), BUYER, [{ productId: t, units: 3 }, { productId: m, units: 2 }], opts);
+    return { t, m, orderId };
   }
 
-  it('does not let the farmer accept an order (co-op staff do)', async () => {
-    await placeValidOrder();
-    await assertFails(acceptBatch(as(FARMER), FARMER).commit());
+  it('accepts: reserved stock becomes sold, with history, record and notification', async () => {
+    const { t, orderId } = await pendingOrder();
+    await assertSucceeds(api(STAFF, 'Sam Staff').changeStatus(orderId, 'ACCEPTED'));
+    const o = await peek(`orders/${orderId}`);
+    assert.equal(o.status, 'ACCEPTED');
+    assert.equal(o.statusHistory.at(-1).byName, 'Sam Staff');
+    assert.deepEqual([(await product(t)).availableHundredths, (await product(t)).reservedHundredths], [4700, 0]);
+    assert.ok(await peek(`transactions/${orderId}-ORDER_ACCEPTED`));
   });
 
-  it('does not let the buyer accept their own order', async () => {
-    await placeValidOrder();
-    await assertFails(acceptBatch(as(BUYER), BUYER).commit());
+  it('lets only one of two staff accept the same order', async () => {
+    const { orderId } = await pendingOrder();
+    const results = await Promise.allSettled([api(STAFF).changeStatus(orderId, 'ACCEPTED'), api(ADMIN, 'Ana', 'ADMIN').changeStatus(orderId, 'ACCEPTED')]);
+    assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1);
+    assert.equal((await peek(`orders/${orderId}`)).statusHistory.length, 2);
   });
 
-  it('lets the buyer cancel a pending order only if the stock comes back', async () => {
-    await placeValidOrder();
-    const db = as(BUYER);
-    const cancel = (stockBack) => {
-      const b = writeBatch(db);
-      b.update(doc(db, 'orders', 'order1'), {
-        status: 'CANCELLED', cancelReason: 'Changed my mind', closedAt: Timestamp.now(), updatedAt: serverTimestamp(),
-        statusHistory: arrayUnion({ from: 'PENDING', to: 'CANCELLED', at: Timestamp.now(), actorUid: BUYER, actor: 'BUYER', note: 'Changed my mind' }),
-      });
-      b.update(doc(db, 'products', 'tomato'), {
-        availableHundredths: stockBack ? 5000 : 4750, reservedHundredths: 0, inStock: true, lastOrderId: 'order1',
-        updatedAt: serverTimestamp(),
-      });
-      b.set(doc(db, 'transactions', 'order1-ORDER_CANCELLED'),
-        txn(newOrder(BUYER, line(250)), 'ORDER_CANCELLED', BUYER, 'BUYER', 'CANCELLED', 'UNPAID'));
-      return b.commit();
-    };
-    await assertFails(cancel(false));
-    await assertSucceeds(cancel(true));
+  it('rejects with a reason and puts the stock back on sale', async () => {
+    const { t, orderId } = await pendingOrder();
+    await assert.rejects(api(STAFF).changeStatus(orderId, 'REJECTED', ''), /reason/);
+    await assertSucceeds(api(STAFF).changeStatus(orderId, 'REJECTED', 'Out of stock'));
+    assert.deepEqual([(await product(t)).availableHundredths, (await product(t)).reservedHundredths], [5000, 0]);
+  });
+
+  it('refuses a status change that skips the stock update', async () => {
+    const { orderId } = await pendingOrder();
+    const o = await peek(`orders/${orderId}`);
+    const db = as(STAFF);
+    const b = writeBatch(db);
+    b.update(doc(db, 'orders', orderId), { status: 'ACCEPTED', statusHistory: [...o.statusHistory,
+      { from: 'PENDING', to: 'ACCEPTED', at: now(), by: STAFF, byName: 'Sam', role: 'STAFF', reason: null }],
+      updatedBy: STAFF, updatedAt: serverTimestamp() });
+    b.set(doc(db, 'transactions', `${orderId}-ORDER_ACCEPTED`), { type: 'ORDER_ACCEPTED', orderId, orderNo: o.orderNo,
+      buyerId: BUYER, amountCentavos: o.totalCentavos, paymentMethod: o.paymentMethod, orderStatusAfter: 'ACCEPTED',
+      paymentStatusAfter: 'UNPAID', by: STAFF, createdAt: serverTimestamp() });
+    await assertFails(b.commit());
+  });
+
+  it('does not let a buyer or farmer accept, or staff skip a step', async () => {
+    const { orderId } = await pendingOrder();
+    const o = await peek(`orders/${orderId}`);
+    for (const uid of [BUYER, FARMER]) {
+      await assertFails(updateDoc(doc(as(uid), 'orders', orderId), { status: 'ACCEPTED', updatedBy: uid, updatedAt: serverTimestamp(),
+        statusHistory: [...o.statusHistory, { to: 'ACCEPTED', by: uid }] }));
+    }
+    await assert.rejects(api(STAFF).changeStatus(orderId, 'COMPLETED'), /can't be moved/);
+  });
+
+  it('runs a cash pickup order to the end and writes the farmer sales lines', async () => {
+    const { t, m, orderId } = await pendingOrder({ fulfillment: 'PICKUP', paymentMethod: 'CASH' });
+    const staff = api(STAFF, 'Sam Staff');
+    await staff.changeStatus(orderId, 'ACCEPTED');
+    await staff.changeStatus(orderId, 'READY_FOR_PICKUP');
+    await assert.rejects(staff.changeStatus(orderId, 'COMPLETED'), /cash/);
+    await assertSucceeds(staff.cashReceived(orderId));
+    await assertSucceeds(staff.changeStatus(orderId, 'COMPLETED'));
+    const o = await peek(`orders/${orderId}`);
+    assert.match(o.paymentReceiptNo, /^PR-\d{8}-0001$/);
+    const sale = await peek(`farmerSales/${orderId}_${t}`);
+    assert.equal(sale.lineTotalCentavos, 24000);
+    assert.equal(sale.shareCentavos, 1920);
+    assert.equal(sale.earningCentavos, 22080);
+    assert.ok(await peek(`farmerSales/${orderId}_${m}`));
+  });
+
+  it('lets staff at the app\'s pickup screen take cash and mark collected', async () => {
+    const { orderId } = await pendingOrder({ fulfillment: 'PICKUP', paymentMethod: 'CASH' });
+    await api(STAFF).changeStatus(orderId, 'ACCEPTED');
+    await api(STAFF).changeStatus(orderId, 'READY_FOR_PICKUP');
+    await assertSucceeds(collectAtPickup(as(STAFF), STAFF, orderId));
+    assert.equal((await peek(`orders/${orderId}`)).status, 'COMPLETED');
+  });
+
+  it('checks a GCash reference: not found sends it back, found makes it paid', async () => {
+    const { orderId } = await pendingOrder({ paymentMethod: 'GCASH' });
+    await assertFails(submitGcash(as(BUYER2), BUYER2, orderId, '1234567890123'));
+    await assertSucceeds(submitGcash(as(BUYER), BUYER, orderId, '1234567890123'));
+    await assertSucceeds(api(STAFF).gcashNotFound(orderId, 'No payment with this reference'));
+    assert.equal((await peek(`orders/${orderId}`)).paymentStatus, 'UNPAID');
+    await submitGcash(as(BUYER), BUYER, orderId, '9876543210987');
+    await assertSucceeds(api(STAFF).markGcashPaid(orderId));
+    const o = await peek(`orders/${orderId}`);
+    assert.deepEqual([o.paymentStatus, o.paidBy], ['PAID', STAFF]);
+  });
+
+  it('makes a cancelled paid order refund pending, then refunded with a receipt', async () => {
+    const { orderId } = await pendingOrder({ paymentMethod: 'GCASH' });
+    await submitGcash(as(BUYER), BUYER, orderId, '1234567890123');
+    await api(STAFF).markGcashPaid(orderId);
+    await api(STAFF).changeStatus(orderId, 'ACCEPTED');
+    await assertSucceeds(buyerCancel(as(BUYER), BUYER, orderId, 'Changed my mind'));
+    assert.equal((await peek(`orders/${orderId}`)).paymentStatus, 'REFUND_PENDING');
+    await assertSucceeds(api(STAFF).recordRefund(orderId, { method: 'GCASH', reference: '5550001112223' }));
+    const o = await peek(`orders/${orderId}`);
+    assert.equal(o.paymentStatus, 'REFUNDED');
+    assert.match(o.refundReceiptNo, /^RF-/);
+  });
+
+  it('lets the buyer cancel only while pending or accepted, and puts stock back', async () => {
+    const { t, orderId } = await pendingOrder({ fulfillment: 'DELIVERY' });
+    await api(STAFF).changeStatus(orderId, 'ACCEPTED');
+    await assertSucceeds(buyerCancel(as(BUYER), BUYER, orderId, 'Wrong address'));
+    assert.deepEqual([(await product(t)).availableHundredths, (await product(t)).reservedHundredths], [5000, 0]);
+    const second = await pendingOrder({ fulfillment: 'DELIVERY' });
+    await api(STAFF).changeStatus(second.orderId, 'ACCEPTED');
+    await api(STAFF).changeStatus(second.orderId, 'OUT_FOR_DELIVERY');
+    await assertFails(buyerCancel(as(BUYER), BUYER, second.orderId, 'Too late'));
+    await assertFails(buyerCancel(as(BUYER2), BUYER2, orderId, 'Not mine'));
+  });
+
+  it('expires pending orders past the time limit as the system', async () => {
+    const { orderId } = await pendingOrder();
+    assert.equal(await api(STAFF).expireOverdue([{ id: orderId }], 24), 1);
+    const o = await peek(`orders/${orderId}`);
+    assert.equal(o.status, 'CANCELLED');
+    assert.equal(o.statusHistory.at(-1).role, 'SYSTEM');
+  });
+
+  it('keeps internal notes away from the buyer', async () => {
+    const { orderId } = await pendingOrder();
+    await assertSucceeds(api(STAFF).addNote(orderId, 'Call before delivering'));
+    await assertFails(getDocs(collection(as(BUYER), 'orders', orderId, 'notes')));
+    await assertSucceeds(getDocs(collection(as(STAFF), 'orders', orderId, 'notes')));
+  });
+
+  it('shows an order to its buyer and staff, never to farmers or other buyers', async () => {
+    const { orderId } = await pendingOrder();
+    await assertSucceeds(getDoc(doc(as(BUYER), 'orders', orderId)));
+    await assertSucceeds(getDoc(doc(as(STAFF), 'orders', orderId)));
+    await assertFails(getDoc(doc(as(FARMER), 'orders', orderId)));
+    await assertFails(getDoc(doc(as(BUYER2), 'orders', orderId)));
+    await assertFails(getDocs(query(collection(as(FARMER), 'transactions'), where('buyerId', '==', BUYER))));
   });
 });
 
-describe('records and privacy', () => {
-  it('never lets a transaction record change', async () => {
-    await placeValidOrder();
-    await assertFails(updateDoc(doc(as(BUYER), 'transactions', 'order1-ORDER_PLACED'), { amountCentavos: 1 }));
+describe('payouts', () => {
+  async function completedOrder() {
+    const t = await listTomatoes(50);
+    const m = await listMangoes(20);
+    const { orderId } = await placeOrder(as(BUYER), BUYER, [{ productId: t, units: 3 }, { productId: m, units: 2 }],
+      { fulfillment: 'PICKUP', paymentMethod: 'CASH' });
+    const staff = api(STAFF, 'Sam Staff');
+    await staff.changeStatus(orderId, 'ACCEPTED');
+    await staff.changeStatus(orderId, 'READY_FOR_PICKUP');
+    await staff.cashReceived(orderId);
+    await staff.changeStatus(orderId, 'COMPLETED');
+    return { t, m, orderId };
+  }
+
+  it('releases a farmer\'s payout once, marking every line it paid', async () => {
+    const { t, orderId } = await completedOrder();
+    const farmer = await profile(FARMER);
+    const sale = await peek(`farmerSales/${orderId}_${t}`);
+    const input = { farmer, weekStart: sale.weekStart, saleIds: [`${orderId}_${t}`], method: 'GCASH', reference: '1112223334445',
+      adjustments: [{ amountCentavos: 500, reason: 'Short last week' }] };
+    const { id, slipNo } = await api(STAFF, 'Sam Staff').releasePayout(input);
+    assert.match(slipNo, /^PS-\d{8}-0001$/);
+    const p = await peek(`payouts/${id}`);
+    assert.deepEqual([p.salesValueCentavos, p.shareCentavos, p.earningsCentavos], [24000, 1920, 22580]);
+    assert.equal((await peek(`farmerSales/${orderId}_${t}`)).payoutId, id);
+    assert.equal((await peek(`orders/${orderId}`)).items[t].payoutId, id);
+    await assert.rejects(api(STAFF).releasePayout(input), /just paid/);
   });
 
-  it('shows an order only to its buyer, never to the farmer', async () => {
-    await placeValidOrder();
-    await assertSucceeds(getDoc(doc(as(BUYER), 'orders', 'order1')));
-    await assertFails(getDoc(doc(as(FARMER), 'orders', 'order1')));
-    await assertFails(getDoc(doc(as(STRANGER), 'orders', 'order1')));
+  it('never lets a released payout change', async () => {
+    const { t, orderId } = await completedOrder();
+    const sale = await peek(`farmerSales/${orderId}_${t}`);
+    const { id } = await api(STAFF).releasePayout({ farmer: await profile(FARMER), weekStart: sale.weekStart,
+      saleIds: [`${orderId}_${t}`], method: 'CASH', reference: 'Ador Cruz' });
+    await assertFails(updateDoc(doc(as(ADMIN), 'payouts', id), { earningsCentavos: 1 }));
+    await assertFails(updateDoc(doc(as(STAFF), 'farmerSales', `${orderId}_${t}`), { payoutId: null }));
   });
 
-  it('hides transaction records and the stock log from farmers', async () => {
-    await placeValidOrder();
-    await assertSucceeds(getDoc(doc(as(BUYER), 'transactions', 'order1-ORDER_PLACED')));
-    await assertFails(getDoc(doc(as(FARMER), 'transactions', 'order1-ORDER_PLACED')));
-    await assertFails(getDoc(doc(as(FARMER), 'inventoryMovements', 'm1')));
+  it('shows a farmer their own sales lines and payouts only, with no buyer details', async () => {
+    const { t, m, orderId } = await completedOrder();
+    await assertSucceeds(getDocs(query(collection(as(FARMER), 'farmerSales'), where('farmerId', '==', FARMER))));
+    await assertFails(getDoc(doc(as(FARMER), 'farmerSales', `${orderId}_${m}`)));
+    await assertFails(getDocs(query(collection(as(BUYER), 'farmerSales'), where('farmerId', '==', FARMER))));
+    const row = await peek(`farmerSales/${orderId}_${t}`);
+    assert.ok(!('buyerId' in row) && !('buyerName' in row));
+    await assertFails(setDoc(doc(as(FARMER), 'farmerSales', 'x'), { farmerId: FARMER }));
+    await assertFails(setDoc(doc(as(FARMER), 'payouts', 'x'), { farmerId: FARMER }));
   });
+});
 
-  it('does not let anyone in the app send a notification', async () => {
-    await assertFails(setDoc(doc(as(BUYER), 'notifications', 'n1'), {
-      userId: FARMER, senderId: BUYER, type: 'NEW_ORDER', title: 'New order', message: 'Maria ordered tomatoes',
-      orderId: null, read: false, createdAt: serverTimestamp() }));
+describe('logs and notifications', () => {
+  it('never lets a log change', async () => {
+    const id = await listTomatoes();
+    const p = await product(id);
+    for (const path of [`stockMovements/${p.lastMovementId}`, `priceChanges/${p.lastPriceChangeId}`]) {
+      await assertFails(updateDoc(doc(as(ADMIN), ...path.split('/')), { by: 'x' }));
+    }
+    await assertFails(setDoc(doc(as(STAFF), 'auditLogs', 'fake'), { action: 'X', by: ADMIN, at: serverTimestamp() }));
   });
 
   it('lets a person read their notifications and only mark them read', async () => {
-    await env.withSecurityRulesDisabled(async (ctx) => {
-      await setDoc(doc(ctx.firestore(), 'notifications', 'n2'), { userId: FARMER, senderId: 'staff', type: 'SOLD_OUT',
-        title: 'Your tomatoes sold out', message: 'All 50 kg sold.', orderId: null, read: false, createdAt: Timestamp.now() });
-    });
-    const ref = doc(as(FARMER), 'notifications', 'n2');
-    await assertSucceeds(getDoc(ref));
-    await assertFails(getDoc(doc(as(OTHER_FARMER), 'notifications', 'n2')));
-    await assertFails(updateDoc(ref, { title: 'Changed' }));
-    await assertSucceeds(updateDoc(ref, { read: true }));
+    const id = await listTomatoes();
+    const { orderId } = await placeOrder(as(BUYER), BUYER, [{ productId: id, units: 1 }]);
+    await api(STAFF).changeStatus(orderId, 'ACCEPTED');
+    const mine = await getDocs(query(collection(as(BUYER), 'notifications'), where('userId', '==', BUYER)));
+    assert.equal(mine.size, 1);
+    const n = mine.docs[0];
+    await assertFails(updateDoc(n.ref, { title: 'x' }));
+    await assertSucceeds(updateDoc(n.ref, { read: true }));
+    await assertFails(setDoc(doc(as(BUYER), 'notifications', 'x'), { userId: BUYER, title: 'x', message: 'x', read: false, createdAt: serverTimestamp() }));
   });
 });
 
-describe('farmer views', () => {
-  it('shows a farmer their own sales lines and payouts only', async () => {
-    const db = as(FARMER);
-    await assertSucceeds(getDoc(doc(db, 'sales', 'order0-tomato')));
-    await assertFails(getDoc(doc(db, 'sales', 'order9-mango')));
-    await assertSucceeds(getDoc(doc(db, 'payouts', 'p1')));
-    await assertFails(getDoc(doc(db, 'payouts', 'p2')));
-  });
-
-  it('keeps sales and payouts away from buyers', async () => {
-    await assertFails(getDoc(doc(as(BUYER), 'sales', 'order0-tomato')));
-    await assertFails(getDoc(doc(as(BUYER), 'payouts', 'p1')));
-  });
-
-  it('does not let a farmer write sales, payouts or market prices', async () => {
-    const db = as(FARMER);
-    await assertFails(setDoc(doc(db, 'sales', 'fake'), sale(FARMER)));
-    await assertFails(updateDoc(doc(db, 'payouts', 'p1'), { status: 'RELEASED' }));
-    await assertFails(updateDoc(doc(db, 'marketPrices', 'tomato'), { coopPriceCentavos: 99999 }));
-  });
-
-  it('lets any signed-in person read market prices', async () => {
-    await assertSucceeds(getDoc(doc(as(FARMER), 'marketPrices', 'tomato')));
-    await assertSucceeds(getDoc(doc(as(BUYER), 'marketPrices', 'tomato')));
-    await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'marketPrices', 'tomato')));
-  });
-});
-
-describe('harvest notices', () => {
-  it('lets a farmer send a harvest notice for themselves', async () => {
-    await assertSucceeds(addDoc(collection(as(FARMER), 'harvestNotices'), harvestNotice(FARMER)));
-  });
-
-  it('rejects a notice for another farmer, from a buyer, or with a bad quantity', async () => {
-    await assertFails(addDoc(collection(as(FARMER), 'harvestNotices'), harvestNotice(OTHER_FARMER)));
-    await assertFails(addDoc(collection(as(BUYER), 'harvestNotices'), harvestNotice(BUYER)));
-    await assertFails(addDoc(collection(as(FARMER), 'harvestNotices'), harvestNotice(FARMER, { quantityHundredths: 0 })));
-    await assertFails(addDoc(collection(as(FARMER), 'harvestNotices'),
-      harvestNotice(FARMER, { unit: 'SACK', quantityHundredths: 250 })));
-    await assertFails(addDoc(collection(as(FARMER), 'harvestNotices'), harvestNotice(FARMER, { status: 'ACCEPTED' })));
-  });
-
-  it('shows a farmer only their own notices and never lets them change one', async () => {
-    await assertFails(getDoc(doc(as(FARMER), 'harvestNotices', 'h-nena')));
-    await assertSucceeds(getDoc(doc(as(OTHER_FARMER), 'harvestNotices', 'h-nena')));
-    await assertFails(updateDoc(doc(as(OTHER_FARMER), 'harvestNotices', 'h-nena'), { quantityHundredths: 100 }));
+describe('large payouts', () => {
+  it('releases a payout covering 56 sold lines (the website allows 60)', async () => {
+    const ids = [];
+    for (let i = 0; i < 8; i++) {
+      ids.push(await api(STAFF).recordIntake({ farmer: await profile(FARMER), quantityHundredths: 1000, receivedDate: '2026-12-04',
+        sellByDate: '2026-12-08', agreedPriceCentavos: 1000 + i, farmerAgreedName: 'Ador',
+        listing: { name: `Veg ${i}`, category: 'VEGETABLES', unit: 'BUNDLE', packContents: 'bundle' } }));
+    }
+    const saleIds = [];
+    for (let k = 0; k < Number(process.env.PAYOUT_ORDERS ?? 7); k++) {
+      const { orderId } = await placeOrder(as(BUYER), BUYER, ids.map((productId) => ({ productId, units: 1 })), { fulfillment: 'PICKUP' });
+      const staff = api(STAFF, 'Sam');
+      await staff.changeStatus(orderId, 'ACCEPTED');
+      await staff.changeStatus(orderId, 'READY_FOR_PICKUP');
+      await staff.cashReceived(orderId);
+      await staff.changeStatus(orderId, 'COMPLETED');
+      saleIds.push(...ids.map((p) => `${orderId}_${p}`));
+    }
+    const sale = await peek(`farmerSales/${saleIds[0]}`);
+    await assertSucceeds(api(STAFF).releasePayout({ farmer: await profile(FARMER), weekStart: sale.weekStart, saleIds,
+      method: 'CASH', reference: 'Ador Cruz' }));
   });
 });
