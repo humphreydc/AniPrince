@@ -7,9 +7,11 @@ import android.view.View;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 
 import com.example.aniprince.data.AuthUser;
 import com.example.aniprince.data.Commands;
@@ -20,6 +22,7 @@ import com.example.aniprince.data.model.Role;
 import com.example.aniprince.data.model.UserProfile;
 import com.example.aniprince.data.repo.AuthRepository;
 
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -57,49 +60,149 @@ public class ProfileActivity extends AppCompatActivity {
 
     private void render() {
         View root = findViewById(R.id.main);
-        Ui.set(root, R.id.tvName, profile.getFullName());
-        Ui.set(root, R.id.tvEmail, profile.getEmail() == null ? "" : profile.getEmail());
-        Ui.set(root, R.id.tvPhone, profile.getPhone());
-        String details = "";
+        String name = profile.getFullName() == null ? "" : profile.getFullName();
+        Ui.set(root, R.id.tvAvatar, initials(name));
+        Ui.set(root, R.id.tvName, name);
+        String email = profile.getEmail() == null ? "" : profile.getEmail();
+        Ui.set(root, R.id.tvEmail, email);
+        findViewById(R.id.tvEmail).setVisibility(email.isEmpty() ? View.GONE : View.VISIBLE);
+
+        LinearLayout details = findViewById(R.id.llDetails);
+        details.removeAllViews();
+        LinearLayout crops = findViewById(R.id.llCrops);
+        crops.removeAllViews();
+        TextView location = findViewById(R.id.tvLocation);
+        location.setVisibility(View.GONE);
+
         FarmProfile f = profile.getFarmProfile();
-        if (f != null) {
-            List<String> cats = new ArrayList<>();
-            for (Category c : f.getProducedCategories()) {
-                cats.add(c.label());
-            }
-            details = f.getFarmName() + "\n" + (f.getBarangay() == null ? "" : f.getBarangay() + ", ")
-                    + f.getMunicipality() + ", " + f.getProvince() + "\n" + getString(R.string.profile_grows,
-                    String.join(", ", cats)) + (f.getRsbsaNumber() == null ? "" : "\nRSBSA " + f.getRsbsaNumber());
-        }
         BusinessProfile b = profile.getBusinessProfile();
-        if (b != null) {
-            details = b.getBusinessName() + " · " + b.getBusinessType().name().replace('_', ' ').toLowerCase();
+        if (f != null) {
+            Ui.set(root, R.id.tvDetailsTitle, getString(R.string.profile_my_farm));
+            String town = join(", ", f.getMunicipality(), f.getProvince());
+            if (!town.isEmpty()) {
+                location.setText("📍  " + town);
+                location.setVisibility(View.VISIBLE);
+            }
+            detail(details, R.string.profile_label_farm, f.getFarmName());
+            detail(details, R.string.profile_label_location, join(", ", f.getBarangay(), f.getMunicipality(), f.getProvince()));
+            if (f.getFarmSizeHectares() != null) {
+                detail(details, R.string.profile_label_size, getString(R.string.profile_farm_size,
+                        new DecimalFormat("0.##").format(f.getFarmSizeHectares())));
+            }
+            detail(details, R.string.profile_label_rsbsa, f.getRsbsaNumber());
+            detail(details, R.string.profile_label_mobile, profile.getPhone());
+            for (Category c : f.getProducedCategories()) {
+                TextView tag = new TextView(this);
+                tag.setText(Ui.emoji(c) + "  " + c.label());
+                tag.setTextColor(ContextCompat.getColor(this, R.color.gold_ink));
+                tag.setTextSize(13);
+                tag.setBackgroundResource(R.drawable.bg_tag_gold);
+                int h = dp(12);
+                int v = dp(6);
+                tag.setPadding(h, v, h, v);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                lp.setMarginEnd(dp(8));
+                crops.addView(tag, lp);
+            }
+        } else {
+            Ui.set(root, R.id.tvDetailsTitle, getString(R.string.profile_my_details));
+            detail(details, R.string.profile_full_name, name);
+            detail(details, R.string.profile_label_mobile, profile.getPhone());
+            if (b != null) {
+                detail(details, R.string.profile_label_business, b.getBusinessName());
+            }
         }
-        Ui.set(root, R.id.tvDetails, details);
+        findViewById(R.id.hsCrops).setVisibility(crops.getChildCount() == 0 ? View.GONE : View.VISIBLE);
+    }
+
+    /** Adds a label / value line to the details card; skips empty values. */
+    private void detail(LinearLayout parent, int label, String value) {
+        if (value == null || value.trim().isEmpty()) {
+            return;
+        }
+        View row = Ui.inflate(parent, R.layout.item_profile_detail);
+        Ui.set(row, R.id.tvDetailLabel, getString(label));
+        Ui.set(row, R.id.tvDetailValue, value.trim());
+    }
+
+    private static String join(String sep, String... parts) {
+        List<String> kept = new ArrayList<>();
+        for (String p : parts) {
+            if (p != null && !p.trim().isEmpty()) {
+                kept.add(p.trim());
+            }
+        }
+        return String.join(sep, kept);
+    }
+
+    /** Up to two initials for the avatar, e.g. "Juan dela Cruz" becomes "JC". */
+    static String initials(String name) {
+        String[] words = name.trim().split("\\s+");
+        StringBuilder b = new StringBuilder();
+        for (String w : words) {
+            if (!w.isEmpty() && Character.isLetter(w.charAt(0)) && Character.isUpperCase(w.charAt(0))) {
+                b.appendCodePoint(w.codePointAt(0));
+            }
+        }
+        if (b.length() == 0 && !name.trim().isEmpty()) {
+            b.appendCodePoint(Character.toUpperCase(name.trim().codePointAt(0)));
+        }
+        if (b.length() > 2) {
+            return b.substring(0, 1) + b.substring(b.length() - 1);
+        }
+        return b.toString();
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
     private void menu() {
-        LinearLayout menu = findViewById(R.id.llMenu);
-        menu.removeAllViews();
-        item(menu, getString(R.string.profile_edit), () -> editProfile());
+        LinearLayout second = findViewById(R.id.llMenuFarm);
+        second.removeAllViews();
+        TextView secondTitle = findViewById(R.id.tvFarmMenuTitle);
         if (user.role() == Role.FARMER) {
-            item(menu, getString(R.string.profile_sales_report), () -> startActivity(new Intent(this, SalesReportActivity.class)));
-            item(menu, getString(R.string.payouts_title), () -> startActivity(new Intent(this, PayoutsActivity.class)));
-            item(menu, getString(R.string.list_title_market_prices), () -> ListActivity.openMarketPrices(this));
-            item(menu, getString(R.string.harvest_notice_title), () -> startActivity(new Intent(this, HarvestNoticesActivity.class)));
+            secondTitle.setText(R.string.profile_section_farm_business);
+            item(second, "📊", getString(R.string.profile_sales_report), getString(R.string.profile_hint_sales),
+                    () -> startActivity(new Intent(this, SalesReportActivity.class)));
+            item(second, "💰", getString(R.string.payouts_title), getString(R.string.profile_hint_payouts),
+                    () -> startActivity(new Intent(this, PayoutsActivity.class)));
+            item(second, "🏷️", getString(R.string.list_title_market_prices), getString(R.string.profile_hint_prices),
+                    () -> ListActivity.openMarketPrices(this));
+            item(second, "🌾", getString(R.string.harvest_notice_title), getString(R.string.profile_hint_harvest),
+                    () -> startActivity(new Intent(this, HarvestNoticesActivity.class)));
         } else {
-            item(menu, getString(R.string.profile_addresses), () -> startActivity(new Intent(this, AddressesActivity.class)));
-            item(menu, getString(R.string.profile_transactions), () -> ListActivity.openTransactions(this));
+            secondTitle.setText(R.string.profile_section_shopping);
+            item(second, "📍", getString(R.string.profile_addresses), getString(R.string.profile_hint_addresses),
+                    () -> startActivity(new Intent(this, AddressesActivity.class)));
+            item(second, "🧾", getString(R.string.profile_transactions), getString(R.string.profile_hint_transactions),
+                    () -> ListActivity.openTransactions(this));
         }
-        item(menu, getString(R.string.profile_notifications), () -> ListActivity.openNotifications(this));
-        item(menu, getString(R.string.profile_sign_out), () -> Ui.confirm(this, getString(R.string.profile_sign_out),
+        secondTitle.setVisibility(View.VISIBLE);
+        second.setVisibility(View.VISIBLE);
+
+        LinearLayout account = findViewById(R.id.llMenu);
+        account.removeAllViews();
+        item(account, "✏️", getString(R.string.profile_edit), getString(R.string.profile_hint_edit), this::editProfile);
+        item(account, "🔔", getString(R.string.profile_notifications), getString(R.string.profile_hint_notifications),
+                () -> ListActivity.openNotifications(this));
+
+        findViewById(R.id.btnSignOut).setOnClickListener(v -> Ui.confirm(this, getString(R.string.profile_sign_out),
                 getString(R.string.profile_sign_out_question), getString(R.string.profile_sign_out),
                 () -> Session.signOut(this)));
     }
 
-    private void item(LinearLayout menu, String label, Runnable onClick) {
-        View row = Rows.row(menu, label, null, "›");
-        row.setOnClickListener(v -> onClick.run());
+    private void item(LinearLayout menu, String icon, String label, String hint, Runnable onClick) {
+        boolean first = menu.getChildCount() == 0;
+        View row = Ui.inflate(menu, R.layout.item_profile_menu);
+        row.findViewById(R.id.vDivider).setVisibility(first ? View.GONE : View.VISIBLE);
+        Ui.set(row, R.id.tvMenuIcon, icon);
+        Ui.set(row, R.id.tvMenuLabel, label);
+        TextView h = row.findViewById(R.id.tvMenuHint);
+        h.setText(hint);
+        h.setVisibility(hint == null || hint.isEmpty() ? View.GONE : View.VISIBLE);
+        row.findViewById(R.id.llMenuRow).setOnClickListener(v -> onClick.run());
     }
 
     private void editProfile() {

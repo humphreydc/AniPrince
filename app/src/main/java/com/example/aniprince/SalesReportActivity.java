@@ -54,6 +54,9 @@ public class SalesReportActivity extends AppCompatActivity {
                 return;
             }
             user = u;
+            // Sales is one of the farmer's bottom tabs, so keep the bar here and drop the back arrow.
+            BottomNav.setup(this, u.role(), BottomNav.Tab.SALES);
+            findViewById(R.id.btnBack).setVisibility(View.GONE);
             load(week, startOf(Calendar.DAY_OF_WEEK));
         });
     }

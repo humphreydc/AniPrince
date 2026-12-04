@@ -9,6 +9,7 @@ import com.google.android.gms.tasks.Task;
 import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.FirebaseFirestore;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
@@ -36,11 +37,20 @@ public class ReportRepository {
     public Task<SalesReport> build(AuthUser user, Date from, Date to) {
         return Fs.background(() -> {
             String uid = user.requireFarmer().uid();
-            List<SaleLine> sales = Fs.await(db.collection(Fs.SALES)
+            // Only an equality filter here: a farmerId + soldAt range query needs a composite
+            // index, and without a deployed one Firestore fails with FAILED_PRECONDITION. A farmer
+            // has few enough sale lines that filtering the dates on the phone is cheap.
+            Timestamp start = new Timestamp(from);
+            Timestamp end = new Timestamp(to);
+            List<SaleLine> sales = new ArrayList<>();
+            for (SaleLine s : Fs.await(db.collection(Fs.SALES)
                     .whereEqualTo("farmerId", uid)
-                    .whereGreaterThanOrEqualTo("soldAt", new Timestamp(from))
-                    .whereLessThanOrEqualTo("soldAt", new Timestamp(to))
-                    .get()).toObjects(SaleLine.class);
+                    .get()).toObjects(SaleLine.class)) {
+                Timestamp at = s.getSoldAt();
+                if (at != null && at.compareTo(start) >= 0 && at.compareTo(end) <= 0) {
+                    sales.add(s);
+                }
+            }
 
             List<Product> products = Fs.await(db.collection(Fs.PRODUCTS)
                     .whereEqualTo("farmerId", uid)
