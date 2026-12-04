@@ -1,5 +1,6 @@
 package com.example.aniprince.data;
 
+import com.example.aniprince.data.domain.BrowseSort;
 import com.example.aniprince.data.model.BusinessType;
 import com.example.aniprince.data.model.Category;
 import com.example.aniprince.data.model.FulfillmentMethod;
@@ -62,8 +63,12 @@ public final class Commands {
                              String municipality, String province, String postalCode, String notes) {
     }
 
-    public record BrowseFilter(Category category, Unit unit, boolean inStockOnly, String search, String after,
-                               int limit) {
+    /**
+     * {@code after} is the id of the last product on the previous page (null for the first page).
+     * A null {@code sort} means name order.
+     */
+    public record BrowseFilter(Category category, Unit unit, boolean inStockOnly, String search, BrowseSort sort,
+                               String after, int limit) {
     }
 
     public record PlacedOrder(String orderId, String orderNo, String farmName, long totalCentavos) {

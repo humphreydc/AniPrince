@@ -16,15 +16,14 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.aniprince.data.Commands;
+import com.example.aniprince.data.domain.BrowseSort;
 import com.example.aniprince.data.model.Category;
 import com.example.aniprince.data.model.Product;
 import com.example.aniprince.data.model.Unit;
 import com.example.aniprince.data.repo.ProductRepository;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
 
 /** Search and filter products by category, unit, availability, and sort options. */
 public class BrowseActivity extends AppCompatActivity {
@@ -36,8 +35,10 @@ public class BrowseActivity extends AppCompatActivity {
     private final ProductRepository products = new ProductRepository();
     private Category category;
     private Unit unit;
-    private int sortOption = 0; // 0: Name A-Z, 1: Price Low-High, 2: Price High-Low, 3: Newest
+    private BrowseSort sort = BrowseSort.NAME;
     private String lastId;
+    /** Bumped on every fresh load so a slow, older page can't land in the new list. */
+    private int generation;
     private List<View> chips;
     private List<View> unitChips = new ArrayList<>();
 
@@ -126,14 +127,20 @@ public class BrowseActivity extends AppCompatActivity {
 
     private void setupSortSpinner() {
         Spinner spinner = findViewById(R.id.spinnerSort);
-        String[] options = {"Sort: Name (A-Z)", "Price: Low to High", "Price: High to Low", "Newest First"};
+        BrowseSort[] sorts = BrowseSort.values();
+        String[] options = new String[sorts.length];
+        for (int i = 0; i < sorts.length; i++) {
+            options[i] = i == 0 ? "Sort: " + sorts[i].label() : sorts[i].label();
+        }
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, options);
         spinner.setAdapter(adapter);
         spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                sortOption = position;
-                load(true);
+                if (sorts[position] != sort) {
+                    sort = sorts[position];
+                    load(true);
+                }
             }
 
             @Override
@@ -149,39 +156,32 @@ public class BrowseActivity extends AppCompatActivity {
 
     private void load(boolean fresh) {
         LinearLayout list = findViewById(R.id.llResults);
+        View loadMore = findViewById(R.id.btnLoadMore);
         if (fresh) {
+            generation++;
             lastId = null;
             list.removeAllViews();
         }
+        int requestGeneration = generation;
+        loadMore.setEnabled(false);
         String query = Ui.text(findViewById(R.id.etSearch));
         boolean inStock = ((CheckBox) findViewById(R.id.cbInStock)).isChecked();
-        products.browse(new Commands.BrowseFilter(category, unit, inStock, query, lastId, PAGE))
+        products.browse(new Commands.BrowseFilter(category, unit, inStock, query, sort, lastId, PAGE))
                 .addOnCompleteListener(this, t -> {
+                    if (requestGeneration != generation) {
+                        return; // filters or sort changed while this page was loading
+                    }
+                    loadMore.setEnabled(true);
                     if (!t.isSuccessful()) {
                         Ui.error(this, t.getException());
                         return;
                     }
-                    List<Product> results = new ArrayList<>(t.getResult());
-                    switch (sortOption) {
-                        case 0: // Name A-Z
-                            results.sort((a, b) -> Objects.compare(a.getNameLower(), b.getNameLower(), Comparator.nullsLast(Comparator.naturalOrder())));
-                            break;
-                        case 1: // Price Low-High
-                            results.sort(Comparator.comparingLong(Product::getPriceCentavos));
-                            break;
-                        case 2: // Price High-Low
-                            results.sort((a, b) -> Long.compare(b.getPriceCentavos(), a.getPriceCentavos()));
-                            break;
-                        case 3: // Newest
-                            results.sort((a, b) -> Objects.compare(b.getCreatedAt(), a.getCreatedAt(), Comparator.nullsLast(Comparator.naturalOrder())));
-                            break;
-                    }
-
+                    List<Product> results = t.getResult();
                     for (Product p : results) {
                         Rows.product(this, list, p);
                         lastId = p.getId();
                     }
-                    findViewById(R.id.btnLoadMore).setVisibility(t.getResult().size() == PAGE ? View.VISIBLE : View.GONE);
+                    loadMore.setVisibility(results.size() == PAGE ? View.VISIBLE : View.GONE);
                     findViewById(R.id.tvEmpty).setVisibility(list.getChildCount() == 0 ? View.VISIBLE : View.GONE);
                 });
     }

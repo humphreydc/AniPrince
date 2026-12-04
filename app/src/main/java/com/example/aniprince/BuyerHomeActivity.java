@@ -60,7 +60,7 @@ public class BuyerHomeActivity extends AppCompatActivity {
     }
 
     private void load(AuthUser user) {
-        products.browse(new Commands.BrowseFilter(null, null, true, null, null, 20)).addOnCompleteListener(this, t -> {
+        products.browse(new Commands.BrowseFilter(null, null, true, null, null, null, 20)).addOnCompleteListener(this, t -> {
             LinearLayout list = findViewById(R.id.llProducts);
             list.removeAllViews();
             if (!t.isSuccessful()) {
