@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import {
   doc, getDoc, getDocs, setDoc, updateDoc, addDoc, writeBatch, serverTimestamp, arrayUnion, Timestamp,
-  collection, query, where, orderBy, startAfter, limit,
+  collection, query, where, orderBy, limit,
 } from 'firebase/firestore';
 
 let env;
@@ -214,41 +214,13 @@ describe('products', () => {
     await assertFails(updateDoc(doc(db, 'products', 'tomato'), { priceCentavos: 1, updatedAt: serverTimestamp() }));
   });
 
-  // Mirrors ProductRepository.browse(): filter, order by the chosen field, page with startAfter.
-  it('pages a sorted browse without repeats', async () => {
-    await env.withSecurityRulesDisabled(async (ctx) => {
-      const db = ctx.firestore();
-      for (let i = 0; i < 7; i++) {
-        await setDoc(doc(db, 'products', `p${i}`), product({
-          name: `Item ${i}`, nameLower: `item ${i}`, priceCentavos: 1000 * ((i * 3) % 7 + 1),
-          createdAt: Timestamp.fromMillis(1_700_000_000_000 + i * 1000), updatedAt: Timestamp.now(),
-        }));
-      }
-      await setDoc(doc(db, 'products', 'old'), product({ name: 'Old', nameLower: 'old', status: 'ARCHIVED',
-        createdAt: Timestamp.now(), updatedAt: Timestamp.now() }));
-    });
+  // Mirrors ProductRepository.browse(): only status == ACTIVE goes to Firestore (no composite
+  // index needed); filtering, sorting and paging happen on the phone.
+  it('lets anyone run the browse query', async () => {
     const db = env.unauthenticatedContext().firestore();
-    const sorts = [['nameLower', 'asc'], ['priceCentavos', 'asc'], ['priceCentavos', 'desc'], ['createdAt', 'desc']];
-    for (const [field, dir] of sorts) {
-      const base = [where('status', '==', 'ACTIVE'), where('inStock', '==', true), orderBy(field, dir)];
-      const seen = [];
-      let last = null;
-      for (;;) {
-        const parts = last ? [...base, startAfter(last), limit(3)] : [...base, limit(3)];
-        const page = await assertSucceeds(getDocs(query(collection(db, 'products'), ...parts)));
-        if (page.empty) break;
-        page.docs.forEach((d) => seen.push(d.data()[field]));
-        last = page.docs[page.docs.length - 1];
-        if (page.size < 3) break;
-      }
-      if (seen.length !== 8) throw new Error(`${field} ${dir}: expected 8 products, got ${seen.length}`);
-      const key = (v) => (v && v.toMillis ? v.toMillis() : v);
-      const sorted = [...seen].sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
-      if (dir === 'desc') sorted.reverse();
-      if (JSON.stringify(seen.map(key)) !== JSON.stringify(sorted.map(key))) {
-        throw new Error(`${field} ${dir}: pages out of order: ${seen.map(key)}`);
-      }
-    }
+    const page = await assertSucceeds(getDocs(query(collection(db, 'products'),
+      where('status', '==', 'ACTIVE'), limit(500))));
+    if (page.docs.some((d) => d.data().status !== 'ACTIVE')) throw new Error('browse returned a non-active product');
     // A browse that doesn't pin status to ACTIVE is refused.
     await assertFails(getDocs(query(collection(db, 'products'), orderBy('priceCentavos'), limit(3))));
   });

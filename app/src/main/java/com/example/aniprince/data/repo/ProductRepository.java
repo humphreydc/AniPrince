@@ -9,9 +9,7 @@ import com.example.aniprince.data.error.AppException;
 import com.example.aniprince.data.model.Product;
 import com.example.aniprince.data.model.ProductStatus;
 import com.google.android.gms.tasks.Task;
-import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.Query;
 
 import java.util.Comparator;
 import java.util.List;
@@ -26,6 +24,8 @@ import java.util.function.LongSupplier;
 public class ProductRepository {
 
     private static final int MAX_LIST = 100;
+    /** Most active products Browse reads at once. */
+    private static final int MAX_BROWSE = 500;
 
     private final FirebaseFirestore db;
     private final LongSupplier clock;
@@ -53,36 +53,21 @@ public class ProductRepository {
 
     /**
      * Active products filtered by category, unit, availability and a search word, in the chosen
-     * order. Sorting and paging both happen in the Firestore query, so every page continues the
-     * same ordered list: pass the last product id of a page as {@code after} for the next page.
-     * Each filter and sort combination needs a composite index in firebase/firestore.indexes.json.
+     * order. Pass the last product id of a page as {@code after} for the next page.
+     *
+     * Firestore is asked only for status == ACTIVE (the rules require that filter). A single
+     * equality filter needs no composite index, so this works without deploying indexes.
+     * Filtering, sorting and paging happen on the phone in {@link BrowseSort#page}, which is
+     * fine at co-op catalog size (up to {@link #MAX_BROWSE} active products).
      */
     public Task<List<Product>> browse(Commands.BrowseFilter f) {
         return Fs.background(() -> {
-            Query q = db.collection(Fs.PRODUCTS).whereEqualTo("status", ProductStatus.ACTIVE.name());
-            if (f.category() != null) {
-                q = q.whereEqualTo("category", f.category().name());
-            }
-            if (f.unit() != null) {
-                q = q.whereEqualTo("unit", f.unit().name());
-            }
-            if (f.inStockOnly()) {
-                q = q.whereEqualTo("inStock", true);
-            }
-            String token = KeywordIndexer.searchToken(f.search());
-            if (token != null) {
-                q = q.whereArrayContains("searchKeywords", token);
-            }
-            BrowseSort sort = BrowseSort.orDefault(f.sort());
-            q = q.orderBy(sort.field(), sort.descending() ? Query.Direction.DESCENDING : Query.Direction.ASCENDING);
-            if (f.after() != null && !f.after().isEmpty()) {
-                DocumentSnapshot last = Fs.await(db.collection(Fs.PRODUCTS).document(f.after()).get());
-                if (!last.exists()) {
-                    throw AppException.notFound("Product");
-                }
-                q = q.startAfter(last);
-            }
-            return Fs.await(q.limit(BrowseSort.pageSize(f.limit())).get()).toObjects(Product.class);
+            List<Product> active = Fs.await(db.collection(Fs.PRODUCTS)
+                    .whereEqualTo("status", ProductStatus.ACTIVE.name())
+                    .limit(MAX_BROWSE)
+                    .get()).toObjects(Product.class);
+            return BrowseSort.page(active, f.category(), f.unit(), f.inStockOnly(),
+                    KeywordIndexer.searchToken(f.search()), f.sort(), f.after(), f.limit());
         });
     }
 
