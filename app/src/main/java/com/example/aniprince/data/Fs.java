@@ -3,6 +3,9 @@ package com.example.aniprince.data;
 import com.example.aniprince.data.error.AppException;
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
+import com.google.firebase.FirebaseNetworkException;
+import com.google.firebase.FirebaseTooManyRequestsException;
+import com.google.firebase.auth.FirebaseAuthException;
 import com.google.firebase.firestore.FirebaseFirestoreException;
 
 import java.util.concurrent.Callable;
@@ -72,6 +75,15 @@ public final class Fs {
             if (c instanceof AppException app) {
                 return app.getMessage();
             }
+            if (c instanceof FirebaseAuthException ae) {
+                return authMessage(ae.getErrorCode());
+            }
+            if (c instanceof FirebaseNetworkException) {
+                return "No connection. Check your internet and try again.";
+            }
+            if (c instanceof FirebaseTooManyRequestsException) {
+                return "Too many tries. Wait a few minutes, then try again.";
+            }
             if (c instanceof FirebaseFirestoreException fe) {
                 return switch (fe.getCode()) {
                     case PERMISSION_DENIED -> "That change is not allowed. Refresh and try again.";
@@ -82,6 +94,30 @@ public final class Fs {
             }
         }
         return "Something went wrong. Try again.";
+    }
+
+    /** Plain words for Firebase Auth error codes (login, sign-up, Google, password reset). */
+    private static String authMessage(String code) {
+        if (code == null) {
+            return "Something went wrong. Try again.";
+        }
+        return switch (code) {
+            case "ERROR_INVALID_EMAIL" -> "That email doesn't look right. Check it and try again.";
+            case "ERROR_WRONG_PASSWORD", "ERROR_INVALID_CREDENTIAL", "ERROR_USER_NOT_FOUND",
+                    "ERROR_INVALID_LOGIN_CREDENTIALS" ->
+                    "Wrong email or password. Try again, or tap Forgot password.";
+            case "ERROR_USER_DISABLED" -> "This account is turned off. Contact the co-op.";
+            case "ERROR_EMAIL_ALREADY_IN_USE" ->
+                    "An account already uses this email. Log in instead, or tap Forgot password.";
+            case "ERROR_WEAK_PASSWORD" -> "Choose a stronger password with at least 8 characters.";
+            case "ERROR_TOO_MANY_REQUESTS" -> "Too many tries. Wait a few minutes, then try again.";
+            case "ERROR_ACCOUNT_EXISTS_WITH_DIFFERENT_CREDENTIAL", "ERROR_CREDENTIAL_ALREADY_IN_USE" ->
+                    "This email already has an AniPrince account. Log in with your email and password.";
+            case "ERROR_OPERATION_NOT_ALLOWED" ->
+                    "This sign-in method isn't turned on yet. Use your email and password.";
+            case "ERROR_NETWORK_REQUEST_FAILED" -> "No connection. Check your internet and try again.";
+            default -> "Something went wrong (" + code + "). Try again.";
+        };
     }
 
     /** Trims text and caps its length; returns null for blank input. */

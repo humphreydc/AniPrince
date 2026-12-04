@@ -452,4 +452,23 @@
     <string name="register_finish_title">Finish setting up</string>
     <string name="register_finish_tip">If the co-op gave you this account as a farmer, don\'t continue here. Ask the co-op to finish setting up your farmer account.</string>
     <string name="register_finish_button">Save and continue</string>
+
+    <!-- Google sign-in and password reset -->
+    <string name="auth_or">or</string>
+    <string name="auth_google">Continue with Google</string>
+    <string name="auth_google_busy">Opening Google…</string>
+    <string name="auth_google_not_set_up">Google sign-in isn\'t set up for this app yet. Log in with your email and password for now.</string>
+    <string name="auth_google_no_account">No Google account on this phone. Add one in Settings, then try again.</string>
+    <string name="auth_google_failed">Google sign-in didn\'t work. Try again, or log in with your email and password.</string>
+    <string name="forgot_password_link">Forgot password?</string>
+    <string name="forgot_title">Reset your password</string>
+    <string name="forgot_subtitle">Enter the email you log in with. We\'ll send you a link to choose a new password.</string>
+    <string name="forgot_send">Send reset link</string>
+    <string name="forgot_sending">Sending…</string>
+    <string name="forgot_sent_title">Check your email</string>
+    <string name="forgot_sent_body">If an AniPrince account uses %1$s, a reset link is on its way. Open it on any device, choose a new password, then come back and log in.</string>
+    <string name="forgot_sent_tip">No email after a few minutes? Check your Spam or Promotions folder, or send it again.</string>
+    <string name="forgot_resend">Send again</string>
+    <string name="forgot_back_to_login">Back to log in</string>
+    <string name="forgot_farmer_tip">Co-op farmer? This works for the account the co-op gave you too. If you don\'t get the email, ask the co-op to check your email address.</string>
 </resources>

@@ -5,6 +5,8 @@
   - Labels sit above each field (they stay visible while typing, unlike hints), and the field gets
     a green outline when focused.
   - "Show" on the password field so people on small phones can check what they typed.
+  - "Forgot password?" sits right under the password, where people look when a login fails.
+  - "Continue with Google" is a white secondary button under the green one, after an "or" divider.
   - One login for everyone: a co-op farmer signs in here with the account the co-op created, and
     the app opens the farm dashboard because the role is already on the account. The tip card says so.
 -->
@@ -138,18 +140,34 @@
                 android:textStyle="bold" />
         </FrameLayout>
 
+        <TextView
+            android:id="@+id/tvForgotPassword"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:minHeight="40dp"
+            android:paddingHorizontal="4dp"
+            android:text="@string/forgot_password_link"
+            android:textColor="@color/leaf"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
         <Button
             android:id="@+id/btnLogin"
             style="?android:attr/borderlessButtonStyle"
             android:layout_width="match_parent"
             android:layout_height="54dp"
-            android:layout_marginTop="28dp"
+            android:layout_marginTop="12dp"
             android:background="@drawable/bg_button"
             android:fontFamily="sans-serif-medium"
             android:text="@string/login_button"
             android:textAllCaps="false"
             android:textColor="@color/white"
             android:textSize="16sp" />
+
+        <include layout="@layout/include_google_sign_in" />
 
         <LinearLayout
             android:layout_width="match_parent"

@@ -70,6 +70,14 @@ public class RegisterActivity extends AppCompatActivity {
             ((TextView) findViewById(R.id.tvFarmerTip)).setText(R.string.register_finish_tip);
             btnRegister.setText(R.string.register_finish_button);
             etPhone.setImeOptions(EditorInfo.IME_ACTION_DONE);
+            findViewById(R.id.groupGoogle).setVisibility(View.GONE);
+            // Coming from Google: start with the name on the Google account.
+            String name = auth.currentDisplayName();
+            if (name != null && AuthForms.text(etFullName).isEmpty()) {
+                etFullName.setText(name);
+            }
+        } else {
+            GoogleSignInButton.attach(this, findViewById(R.id.btnGoogle), auth);
         }
 
         btnRegister.setOnClickListener(v -> register());

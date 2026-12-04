@@ -13,13 +13,13 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.example.aniprince.data.AuthUser;
 import com.example.aniprince.data.Fs;
 import com.example.aniprince.data.repo.AuthRepository;
 
 /**
  * One login for everyone. The role comes from users/{uid}: customers go to the shop, and farmers,
  * whose accounts the co-op creates with the FARMER role already set, go to the farm dashboard.
+ * Also offers "Forgot password?" (reset email) and "Continue with Google".
  */
 public class LoginActivity extends AppCompatActivity {
 
@@ -53,6 +53,12 @@ public class LoginActivity extends AppCompatActivity {
             return false;
         });
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+        findViewById(R.id.tvForgotPassword).setOnClickListener(v -> {
+            Intent forgot = new Intent(this, ForgotPasswordActivity.class);
+            forgot.putExtra(ForgotPasswordActivity.EXTRA_EMAIL, AuthForms.text(etEmail));
+            startActivity(forgot);
+        });
+        GoogleSignInButton.attach(this, findViewById(R.id.btnGoogle), auth);
         findViewById(R.id.tvRegister).setOnClickListener(v -> {
             startActivity(new Intent(this, RegisterActivity.class));
             finish();
@@ -70,16 +76,8 @@ public class LoginActivity extends AppCompatActivity {
                 Toast.makeText(this, Fs.message(t.getException()), Toast.LENGTH_LONG).show();
                 return;
             }
-            AuthUser user = t.getResult();
-            if (user.role() == null) {
-                // Signed in but no profile yet (the app closed mid sign-up).
-                Intent finish = new Intent(this, RegisterActivity.class);
-                finish.putExtra(RegisterActivity.EXTRA_FINISH, true);
-                startActivity(finish);
-                finish();
-            } else {
-                Navigation.openHome(this, user);
-            }
+            // No profile yet (the app closed mid sign-up) goes to "Finish setting up".
+            GoogleSignInButton.openAfterSignIn(this, t.getResult());
         });
     }
 

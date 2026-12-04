@@ -29,6 +29,47 @@ a stock update, read someone else's records or touch a product.
    firebase deploy --only firestore,storage
    ```
 6. Sync Gradle in Android Studio and run the app.
+7. Optional, but needed for **Continue with Google** and nice for **Forgot password**: see
+   "Google sign-in and password reset" below.
+
+### Google sign-in and password reset
+
+**Continue with Google** (login and register screens). Until these steps are done the button
+shows "Google sign-in isn't set up for this app yet" and everything else works as before.
+
+1. **Authentication → Sign-in method → Add new provider → Google → Enable.** Pick a project
+   support email and save.
+2. Get your debug SHA-1. In Android Studio's terminal: `./gradlew signingReport` (look for
+   `Variant: debug`, line `SHA1`). On Windows you can also run
+   `keytool -list -v -alias androiddebugkey -keystore %USERPROFILE%\.android\debug.keystore -storepass android`.
+   Do the same for your release keystore when you publish (and, on Google Play, add the
+   **App signing key** SHA-1 from Play Console too).
+3. **Project settings → Your apps → the Android app → Add fingerprint**, paste the SHA-1.
+4. Download the new **google-services.json** from the same page and replace `app/google-services.json`.
+   It now has an `oauth_client` entry; the build turns that into `default_web_client_id`, which
+   the app uses. Rebuild.
+5. Test on a phone or emulator **with Google Play** and a Google account added.
+
+What happens on sign-in:
+- A new Google account goes to "Finish setting up" (name prefilled, add mobile number) and becomes
+  a **customer**. firestore.rules refuse any other role from the app.
+- Anyone who already has an account with that email (including a farmer the co-op created) lands on
+  that same account, so a farmer keeps the farmer role and opens the farm dashboard.
+- Gmail addresses: Google sign-in takes over an account whose email is **not verified**, and the
+  old password stops working (Forgot password sets a new one). To avoid that for farmers, mark their
+  email as verified when you create them (Admin SDK `emailVerified: true`), or just tell farmers to
+  pick one way to log in.
+- Other addresses that already have a password: the app asks the person to log in with the password
+  once, then links Google to the account so both work afterwards.
+
+**Forgot password** (login screen). Uses Email/Password, which is already on, so it works now.
+The app sends Firebase's reset email; the link opens a Firebase page where the person picks a new
+password, then they log in in the app. The message never says whether an email has an account.
+
+- To change the email's wording, sender name or reply-to: **Authentication → Templates → Password
+  reset** (edit the subject and message, e.g. sign it "AniPrince Co-op").
+- The email is sent in the phone's language when Firebase has a translation for it.
+- If emails go to spam, set up a custom domain under **Templates → Customize domain**.
 
 ## 2. Test the rules (recommended before your demo)
 
@@ -51,7 +92,7 @@ nobody can write sales, payouts, market prices or notifications from the app.
 
 | Who | Screen | What works |
 |---|---|---|
-| All | Splash, Welcome, Register, Login | Sign-up makes **customer** accounts only; one login for everyone (farmers use the account the co-op created, see section 5); stays signed in |
+| All | Splash, Welcome, Register, Login, Forgot password | Sign-up makes **customer** accounts only; one login for everyone (farmers use the account the co-op created, see section 5); Continue with Google; password reset email; stays signed in |
 | Farmer | Dashboard | Today's earnings, pending payout, products listed, this week's earnings chart, low-stock alert, best sellers this week |
 | Farmer | My products | Products the co-op listed for them, with co-op price and stock; read-only |
 | Farmer | My sales | Today, this week, this month or this year: earnings, sales value, quantity sold, chart by day / week / month, sales per product and category; **Download PDF report**. Totals only, no buyers or orders |

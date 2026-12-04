@@ -13,8 +13,11 @@ import com.example.aniprince.data.model.Role;
 import com.example.aniprince.data.model.UserProfile;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.Timestamp;
+import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthUserCollisionException;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.auth.GoogleAuthProvider;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FieldValue;
@@ -28,6 +31,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
 
@@ -77,10 +81,68 @@ public class AuthRepository {
 
     public Task<AuthUser> signIn(String email, String password) {
         return Fs.background(() -> {
-            Fs.await(auth.signInWithEmailAndPassword(Fs.required(email, 120, "Email"),
-                    Fs.required(password, 200, "Password")));
+            String cleanEmail = Fs.required(email, 120, "Email");
+            Fs.await(auth.signInWithEmailAndPassword(cleanEmail, Fs.required(password, 200, "Password")));
+            linkPendingGoogle(cleanEmail);
             return loadCurrent();
         });
+    }
+
+    /**
+     * Signs in with the ID token from "Continue with Google".
+     *
+     * <p>Firebase keeps one account per email, so a Google sign-in for an email that already has an
+     * account (for example a farmer account the co-op created) lands on that same account and uid.
+     * users/{uid} is then found as before and the FARMER role is kept. An email with no account gets
+     * a new one with no profile; the caller sends that person to finish sign-up, which only ever
+     * creates a CUSTOMER (and firestore.rules refuse anything else).
+     *
+     * <p>For a non-Gmail address that already has a password, Firebase refuses with a collision.
+     * The Google credential is then kept, and linked the next time that person logs in with their
+     * password, so Google works for them from then on.
+     */
+    public Task<AuthUser> signInWithGoogle(String idToken) {
+        return Fs.background(() -> {
+            if (idToken == null || idToken.isEmpty()) {
+                throw AppException.invalid("Google sign-in didn't return an account. Try again.");
+            }
+            AuthCredential credential = GoogleAuthProvider.getCredential(idToken, null);
+            try {
+                Fs.await(auth.signInWithCredential(credential));
+            } catch (RuntimeException e) {
+                FirebaseAuthUserCollisionException collision = collision(e);
+                if (collision == null) {
+                    throw e;
+                }
+                rememberPendingGoogle(collision.getEmail(), credential);
+                throw AppException.invalid("This email already has an AniPrince account with a password. "
+                        + "Log in with your email and password once. After that, Continue with Google works too.");
+            }
+            return loadCurrent();
+        });
+    }
+
+    /**
+     * Emails a Firebase password reset link. With email enumeration protection on (the default for
+     * new Firebase projects), this succeeds even when no account uses the email, so the screen never
+     * reveals who has an account.
+     */
+    public Task<Void> sendPasswordReset(String email) {
+        return Fs.background(() -> {
+            String cleanEmail = Fs.required(email, 120, "Email");
+            if (!cleanEmail.contains("@") || cleanEmail.startsWith("@") || cleanEmail.endsWith("@")) {
+                throw AppException.invalid("Enter an email like you@example.com");
+            }
+            auth.useAppLanguage();
+            Fs.await(auth.sendPasswordResetEmail(cleanEmail));
+            return null;
+        });
+    }
+
+    /** The name Firebase has for the signed-in person (from Google), to prefill finish sign-up. */
+    public String currentDisplayName() {
+        FirebaseUser fu = auth.getCurrentUser();
+        return fu == null ? null : fu.getDisplayName();
     }
 
     /** The signed-in person with their role, or null when signed out. Role is null if the profile is missing. */
@@ -200,6 +262,48 @@ public class AuthRepository {
     }
 
     // --------------------------------------------------------------------------------- helpers
+
+    /** Google credential waiting to be linked after a password login (see signInWithGoogle). */
+    private static AuthCredential pendingGoogle;
+    private static String pendingGoogleEmail;
+
+    private static synchronized void rememberPendingGoogle(String email, AuthCredential credential) {
+        pendingGoogle = credential;
+        pendingGoogleEmail = email == null ? null : email.toLowerCase(Locale.ROOT);
+    }
+
+    /** Best effort: a failed link never blocks the password login itself. */
+    private void linkPendingGoogle(String email) {
+        AuthCredential credential;
+        synchronized (AuthRepository.class) {
+            credential = pendingGoogle;
+            boolean sameEmail = pendingGoogleEmail == null
+                    || pendingGoogleEmail.equals(email.toLowerCase(Locale.ROOT));
+            if (credential == null || !sameEmail) {
+                return;
+            }
+            pendingGoogle = null;
+            pendingGoogleEmail = null;
+        }
+        FirebaseUser fu = auth.getCurrentUser();
+        if (fu == null) {
+            return;
+        }
+        try {
+            Fs.await(fu.linkWithCredential(credential));
+        } catch (RuntimeException ignored) {
+            // Already linked, or the Google token expired: they can link again next time.
+        }
+    }
+
+    private static FirebaseAuthUserCollisionException collision(Throwable e) {
+        for (Throwable c = e; c != null; c = c.getCause()) {
+            if (c instanceof FirebaseAuthUserCollisionException fc) {
+                return fc;
+            }
+        }
+        return null;
+    }
 
     private AuthUser loadCurrent() {
         FirebaseUser fu = auth.getCurrentUser();
