@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One row in a profile menu card: emoji badge, label, optional hint and a chevron. -->
+<!-- One row in a profile menu card: icon badge, label, optional hint and a chevron. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical">
@@ -27,15 +28,14 @@
         android:paddingTop="10dp"
         android:paddingBottom="10dp">
 
-        <TextView
-            android:id="@+id/tvMenuIcon"
+        <ImageView
+            android:id="@+id/ivMenuIcon"
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:background="@drawable/bg_circle_light"
-            android:gravity="center"
             android:importantForAccessibility="no"
-            android:text=""
-            android:textSize="17sp" />
+            android:padding="8dp"
+            app:tint="@color/leaf" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -62,12 +62,11 @@
                 android:visibility="gone" />
         </LinearLayout>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+        <ImageView
+            android:layout_width="22dp"
+            android:layout_height="22dp"
             android:importantForAccessibility="no"
-            android:text="›"
-            android:textColor="@color/hint"
-            android:textSize="22sp" />
+            android:src="@drawable/ic_chevron_right"
+            app:tint="@color/hint" />
     </LinearLayout>
 </LinearLayout>

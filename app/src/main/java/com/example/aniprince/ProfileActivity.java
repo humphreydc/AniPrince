@@ -1,17 +1,21 @@
 package com.example.aniprince;
 
 import android.content.Intent;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.drawable.DrawableCompat;
 
 import com.example.aniprince.data.AuthUser;
 import com.example.aniprince.data.Commands;
@@ -80,7 +84,8 @@ public class ProfileActivity extends AppCompatActivity {
             Ui.set(root, R.id.tvDetailsTitle, getString(R.string.profile_my_farm));
             String town = join(", ", f.getMunicipality(), f.getProvince());
             if (!town.isEmpty()) {
-                location.setText("📍  " + town);
+                location.setText(town);
+                iconStart(location, R.drawable.ic_location, R.color.white, 14);
                 location.setVisibility(View.VISIBLE);
             }
             detail(details, R.string.profile_label_farm, f.getFarmName());
@@ -93,7 +98,8 @@ public class ProfileActivity extends AppCompatActivity {
             detail(details, R.string.profile_label_mobile, profile.getPhone());
             for (Category c : f.getProducedCategories()) {
                 TextView tag = new TextView(this);
-                tag.setText(Ui.emoji(c) + "  " + c.label());
+                tag.setText(c.label());
+                iconStart(tag, R.drawable.ic_grass, R.color.gold_ink, 16);
                 tag.setTextColor(ContextCompat.getColor(this, R.color.gold_ink));
                 tag.setTextSize(13);
                 tag.setBackgroundResource(R.drawable.bg_tag_gold);
@@ -154,6 +160,20 @@ public class ProfileActivity extends AppCompatActivity {
         return b.toString();
     }
 
+    /** Puts a small tinted icon before a label's text. */
+    private void iconStart(TextView view, int icon, int color, int sizeDp) {
+        Drawable d = ContextCompat.getDrawable(this, icon);
+        if (d == null) {
+            return;
+        }
+        d = DrawableCompat.wrap(d.mutate());
+        DrawableCompat.setTint(d, ContextCompat.getColor(this, color));
+        d.setBounds(0, 0, dp(sizeDp), dp(sizeDp));
+        view.setCompoundDrawablesRelative(d, null, null, null);
+        view.setCompoundDrawablePadding(dp(6));
+        view.setGravity(Gravity.CENTER_VERTICAL);
+    }
+
     private int dp(int value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
@@ -164,19 +184,19 @@ public class ProfileActivity extends AppCompatActivity {
         TextView secondTitle = findViewById(R.id.tvFarmMenuTitle);
         if (user.role() == Role.FARMER) {
             secondTitle.setText(R.string.profile_section_farm_business);
-            item(second, "📊", getString(R.string.profile_sales_report), getString(R.string.profile_hint_sales),
+            item(second, R.drawable.ic_bar_chart, getString(R.string.profile_sales_report), getString(R.string.profile_hint_sales),
                     () -> startActivity(new Intent(this, SalesReportActivity.class)));
-            item(second, "💰", getString(R.string.payouts_title), getString(R.string.profile_hint_payouts),
+            item(second, R.drawable.ic_payments, getString(R.string.payouts_title), getString(R.string.profile_hint_payouts),
                     () -> startActivity(new Intent(this, PayoutsActivity.class)));
-            item(second, "🏷️", getString(R.string.list_title_market_prices), getString(R.string.profile_hint_prices),
+            item(second, R.drawable.ic_sell, getString(R.string.list_title_market_prices), getString(R.string.profile_hint_prices),
                     () -> ListActivity.openMarketPrices(this));
-            item(second, "🌾", getString(R.string.harvest_notice_title), getString(R.string.profile_hint_harvest),
+            item(second, R.drawable.ic_agriculture, getString(R.string.harvest_notice_title), getString(R.string.profile_hint_harvest),
                     () -> startActivity(new Intent(this, HarvestNoticesActivity.class)));
         } else {
             secondTitle.setText(R.string.profile_section_shopping);
-            item(second, "📍", getString(R.string.profile_addresses), getString(R.string.profile_hint_addresses),
+            item(second, R.drawable.ic_location, getString(R.string.profile_addresses), getString(R.string.profile_hint_addresses),
                     () -> startActivity(new Intent(this, AddressesActivity.class)));
-            item(second, "🧾", getString(R.string.profile_transactions), getString(R.string.profile_hint_transactions),
+            item(second, R.drawable.ic_receipt, getString(R.string.profile_transactions), getString(R.string.profile_hint_transactions),
                     () -> ListActivity.openTransactions(this));
         }
         secondTitle.setVisibility(View.VISIBLE);
@@ -184,8 +204,8 @@ public class ProfileActivity extends AppCompatActivity {
 
         LinearLayout account = findViewById(R.id.llMenu);
         account.removeAllViews();
-        item(account, "✏️", getString(R.string.profile_edit), getString(R.string.profile_hint_edit), this::editProfile);
-        item(account, "🔔", getString(R.string.profile_notifications), getString(R.string.profile_hint_notifications),
+        item(account, R.drawable.ic_edit, getString(R.string.profile_edit), getString(R.string.profile_hint_edit), this::editProfile);
+        item(account, R.drawable.ic_notifications, getString(R.string.profile_notifications), getString(R.string.profile_hint_notifications),
                 () -> ListActivity.openNotifications(this));
 
         findViewById(R.id.btnSignOut).setOnClickListener(v -> Ui.confirm(this, getString(R.string.profile_sign_out),
@@ -193,11 +213,11 @@ public class ProfileActivity extends AppCompatActivity {
                 () -> Session.signOut(this)));
     }
 
-    private void item(LinearLayout menu, String icon, String label, String hint, Runnable onClick) {
+    private void item(LinearLayout menu, int icon, String label, String hint, Runnable onClick) {
         boolean first = menu.getChildCount() == 0;
         View row = Ui.inflate(menu, R.layout.item_profile_menu);
         row.findViewById(R.id.vDivider).setVisibility(first ? View.GONE : View.VISIBLE);
-        Ui.set(row, R.id.tvMenuIcon, icon);
+        ((ImageView) row.findViewById(R.id.ivMenuIcon)).setImageResource(icon);
         Ui.set(row, R.id.tvMenuLabel, label);
         TextView h = row.findViewById(R.id.tvMenuHint);
         h.setText(hint);
