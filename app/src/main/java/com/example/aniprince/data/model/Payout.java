@@ -23,6 +23,18 @@ public class Payout {
     private String note;
     private Timestamp createdAt;
     private Timestamp releasedAt;
+    private String slipNo;
+    private String farmName;
+    private String weekStart;
+    private String weekEnd;
+    private long salesValueCentavos;
+    private Long shareRateBps;
+    private long shareCentavos;
+    private long adjustmentsCentavos;
+    private long earningsCentavos;
+    private String releasedByName;
+    private java.util.List<PayoutLine> lines;
+    private java.util.List<PayoutAdjustment> adjustments;
 
     public Payout() {
         // Required by the Firestore object mapper.
@@ -114,5 +126,101 @@ public class Payout {
 
     public void setReleasedAt(Timestamp releasedAt) {
         this.releasedAt = releasedAt;
+    }
+
+    public String getSlipNo() {
+        return slipNo;
+    }
+
+    public void setSlipNo(String slipNo) {
+        this.slipNo = slipNo;
+    }
+
+    public String getFarmName() {
+        return farmName;
+    }
+
+    public void setFarmName(String farmName) {
+        this.farmName = farmName;
+    }
+
+    public String getWeekStart() {
+        return weekStart;
+    }
+
+    public void setWeekStart(String weekStart) {
+        this.weekStart = weekStart;
+    }
+
+    public String getWeekEnd() {
+        return weekEnd;
+    }
+
+    public void setWeekEnd(String weekEnd) {
+        this.weekEnd = weekEnd;
+    }
+
+    public long getSalesValueCentavos() {
+        return salesValueCentavos;
+    }
+
+    public void setSalesValueCentavos(long salesValueCentavos) {
+        this.salesValueCentavos = salesValueCentavos;
+    }
+
+    public Long getShareRateBps() {
+        return shareRateBps;
+    }
+
+    public void setShareRateBps(Long shareRateBps) {
+        this.shareRateBps = shareRateBps;
+    }
+
+    public long getShareCentavos() {
+        return shareCentavos;
+    }
+
+    public void setShareCentavos(long shareCentavos) {
+        this.shareCentavos = shareCentavos;
+    }
+
+    public long getAdjustmentsCentavos() {
+        return adjustmentsCentavos;
+    }
+
+    public void setAdjustmentsCentavos(long adjustmentsCentavos) {
+        this.adjustmentsCentavos = adjustmentsCentavos;
+    }
+
+    public long getEarningsCentavos() {
+        return earningsCentavos;
+    }
+
+    public void setEarningsCentavos(long earningsCentavos) {
+        this.earningsCentavos = earningsCentavos;
+    }
+
+    public String getReleasedByName() {
+        return releasedByName;
+    }
+
+    public void setReleasedByName(String releasedByName) {
+        this.releasedByName = releasedByName;
+    }
+
+    public java.util.List<PayoutLine> getLines() {
+        return lines;
+    }
+
+    public void setLines(java.util.List<PayoutLine> lines) {
+        this.lines = lines;
+    }
+
+    public java.util.List<PayoutAdjustment> getAdjustments() {
+        return adjustments;
+    }
+
+    public void setAdjustments(java.util.List<PayoutAdjustment> adjustments) {
+        this.adjustments = adjustments;
     }
 }

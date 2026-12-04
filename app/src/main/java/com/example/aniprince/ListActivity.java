@@ -11,7 +11,9 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.aniprince.data.AuthUser;
+import com.example.aniprince.data.model.InventoryMovement;
 import com.example.aniprince.data.model.MarketPrice;
+import com.example.aniprince.data.model.MovementType;
 import com.example.aniprince.data.model.Notification;
 import com.example.aniprince.data.model.Role;
 import com.example.aniprince.data.model.TransactionRecord;
@@ -29,6 +31,7 @@ public class ListActivity extends AppCompatActivity {
     private static final String NOTIFICATIONS = "notifications";
     private static final String TRANSACTIONS = "transactions";
     private static final String MARKET_PRICES = "marketPrices";
+    private static final String UNSOLD = "unsold";
 
     private final NotificationRepository notifications = new NotificationRepository();
     private final OrderRepository orders = new OrderRepository();
@@ -40,6 +43,10 @@ public class ListActivity extends AppCompatActivity {
 
     static void openTransactions(Activity from) {
         from.startActivity(new Intent(from, ListActivity.class).putExtra(EXTRA_MODE, TRANSACTIONS));
+    }
+
+    static void openUnsold(Activity from) {
+        from.startActivity(new Intent(from, ListActivity.class).putExtra(EXTRA_MODE, UNSOLD));
     }
 
     static void openMarketPrices(Activity from) {
@@ -54,6 +61,7 @@ public class ListActivity extends AppCompatActivity {
         String title = switch (mode == null ? NOTIFICATIONS : mode) {
             case TRANSACTIONS -> getString(R.string.list_title_transactions);
             case MARKET_PRICES -> getString(R.string.list_title_market_prices);
+            case UNSOLD -> getString(R.string.unsold_title);
             default -> getString(R.string.list_title_notifications);
         };
         Ui.topBar(this, title);
@@ -66,6 +74,8 @@ public class ListActivity extends AppCompatActivity {
         Session.require(this, user -> {
             if (TRANSACTIONS.equals(mode)) {
                 loadTransactions(user);
+            } else if (UNSOLD.equals(mode)) {
+                loadUnsold(user);
             } else if (MARKET_PRICES.equals(mode)) {
                 loadMarketPrices(user);
             } else {
@@ -126,6 +136,25 @@ public class ListActivity extends AppCompatActivity {
         });
     }
 
+    /** Farmers: goods given back to them or thrown away (logged by the association as stock movements). */
+    private void loadUnsold(AuthUser user) {
+        hint(getString(R.string.unsold_hint));
+        farmer.unsold(user).addOnCompleteListener(this, t -> {
+            LinearLayout list = list();
+            if (!t.isSuccessful()) {
+                Ui.error(this, t.getException());
+                return;
+            }
+            for (InventoryMovement m : t.getResult()) {
+                String what = getString(m.getType() == MovementType.RETURNED ? R.string.unsold_returned : R.string.unsold_spoiled);
+                Rows.row(list, m.getProductName(), what + (m.getReason() == null ? "" : " · " + m.getReason()) + "\n"
+                        + Ui.date(m.getAt() != null ? m.getAt() : m.getCreatedAt()),
+                        Ui.qty(m.getQuantityHundredths(), m.getUnit()));
+            }
+            Ui.empty(this, list, t.getResult().isEmpty());
+        });
+    }
+
     private void loadMarketPrices(AuthUser user) {
         hint(getString(R.string.list_hint_market_prices));
         farmer.marketPrices(user).addOnCompleteListener(this, t -> {
@@ -163,6 +192,8 @@ public class ListActivity extends AppCompatActivity {
             case ORDER_ACCEPTED -> "Order accepted";
             case ORDER_REJECTED -> "Order rejected";
             case ORDER_CANCELLED -> "Order cancelled";
+            case ORDER_OUT_FOR_DELIVERY -> "Out for delivery";
+            case ORDER_READY_FOR_PICKUP -> "Ready for pickup";
             case ORDER_COMPLETED -> "Order completed";
             case PAYMENT_RECEIVED -> "Payment received";
             case REFUND -> "Refund";

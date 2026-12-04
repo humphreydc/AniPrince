@@ -96,6 +96,10 @@ public class ProfileActivity extends AppCompatActivity {
             }
             detail(details, R.string.profile_label_rsbsa, f.getRsbsaNumber());
             detail(details, R.string.profile_label_mobile, profile.getPhone());
+            if (profile.getPayoutMethod() != null) {
+                detail(details, R.string.profile_label_payout, "GCASH".equals(profile.getPayoutMethod())
+                        ? "GCash " + (profile.getGcashNumber() == null ? "" : profile.getGcashNumber()) : "Cash at the association");
+            }
             for (Category c : f.getProducedCategories()) {
                 TextView tag = new TextView(this);
                 tag.setText(c.label());
@@ -115,7 +119,9 @@ public class ProfileActivity extends AppCompatActivity {
             Ui.set(root, R.id.tvDetailsTitle, getString(R.string.profile_my_details));
             detail(details, R.string.profile_full_name, name);
             detail(details, R.string.profile_label_mobile, profile.getPhone());
-            if (b != null) {
+            if (profile.getBusinessName() != null) {
+                detail(details, R.string.profile_label_business, profile.getBusinessName());
+            } else if (b != null) {
                 detail(details, R.string.profile_label_business, b.getBusinessName());
             }
         }
@@ -190,8 +196,8 @@ public class ProfileActivity extends AppCompatActivity {
                     () -> startActivity(new Intent(this, PayoutsActivity.class)));
             item(second, R.drawable.ic_sell, getString(R.string.list_title_market_prices), getString(R.string.profile_hint_prices),
                     () -> ListActivity.openMarketPrices(this));
-            item(second, R.drawable.ic_agriculture, getString(R.string.harvest_notice_title), getString(R.string.profile_hint_harvest),
-                    () -> startActivity(new Intent(this, HarvestNoticesActivity.class)));
+            item(second, R.drawable.ic_agriculture, getString(R.string.unsold_title), getString(R.string.profile_hint_unsold),
+                    () -> ListActivity.openUnsold(this));
         } else {
             secondTitle.setText(R.string.profile_section_shopping);
             item(second, R.drawable.ic_location, getString(R.string.profile_addresses), getString(R.string.profile_hint_addresses),
@@ -232,58 +238,36 @@ public class ProfileActivity extends AppCompatActivity {
         View v = LayoutInflater.from(this).inflate(R.layout.dialog_profile, null, false);
         ((EditText) v.findViewById(R.id.etFullName)).setText(profile.getFullName());
         ((EditText) v.findViewById(R.id.etPhone)).setText(profile.getPhone());
-        FarmProfile f = profile.getFarmProfile();
-        if (f != null) {
-            v.findViewById(R.id.llFarm).setVisibility(View.VISIBLE);
-            ((EditText) v.findViewById(R.id.etFarmName)).setText(f.getFarmName());
-            ((EditText) v.findViewById(R.id.etFarmBarangay)).setText(f.getBarangay());
-            ((EditText) v.findViewById(R.id.etFarmMunicipality)).setText(f.getMunicipality());
-            ((EditText) v.findViewById(R.id.etFarmProvince)).setText(f.getProvince());
-            ((CheckBox) v.findViewById(R.id.cbVegetables)).setChecked(f.getProducedCategories().contains(Category.VEGETABLES));
-            ((CheckBox) v.findViewById(R.id.cbFruits)).setChecked(f.getProducedCategories().contains(Category.FRUITS));
-            ((CheckBox) v.findViewById(R.id.cbGrains)).setChecked(f.getProducedCategories().contains(Category.GRAINS));
-            ((CheckBox) v.findViewById(R.id.cbRootCrops)).setChecked(f.getProducedCategories().contains(Category.ROOT_CROPS));
-        }
-        BusinessProfile b = profile.getBusinessProfile();
-        if (b != null) {
+        boolean buyer = profile.getRole() != null && profile.getRole().isBuyer();
+        if (buyer) {
             v.findViewById(R.id.llBusiness).setVisibility(View.VISIBLE);
-            ((EditText) v.findViewById(R.id.etBusinessName)).setText(b.getBusinessName());
+            CheckBox isBusiness = v.findViewById(R.id.cbIsBusiness);
+            EditText businessName = v.findViewById(R.id.etBusinessName);
+            String current = profile.getBusinessName() != null ? profile.getBusinessName()
+                    : profile.getBusinessProfile() == null ? null : profile.getBusinessProfile().getBusinessName();
+            isBusiness.setChecked(Boolean.TRUE.equals(profile.getIsBusiness()) || current != null);
+            businessName.setText(current);
+            businessName.setVisibility(isBusiness.isChecked() ? View.VISIBLE : View.GONE);
+            isBusiness.setOnCheckedChangeListener((c, on) -> businessName.setVisibility(on ? View.VISIBLE : View.GONE));
         }
         new AlertDialog.Builder(this)
                 .setTitle(R.string.profile_edit)
                 .setView(v)
-                .setPositiveButton(R.string.common_save, (d, w) -> save(v, f, b))
+                .setMessage(profile.getRole() == Role.FARMER ? getString(R.string.profile_farm_managed) : null)
+                .setPositiveButton(R.string.common_save, (d, w) -> save(v, buyer))
                 .setNegativeButton(R.string.common_cancel, null)
                 .show();
     }
 
-    private void save(View v, FarmProfile f, BusinessProfile b) {
-        Commands.FarmDetails farm = null;
-        if (f != null) {
-            List<Category> cats = new ArrayList<>();
-            if (((CheckBox) v.findViewById(R.id.cbVegetables)).isChecked()) {
-                cats.add(Category.VEGETABLES);
-            }
-            if (((CheckBox) v.findViewById(R.id.cbFruits)).isChecked()) {
-                cats.add(Category.FRUITS);
-            }
-            if (((CheckBox) v.findViewById(R.id.cbGrains)).isChecked()) {
-                cats.add(Category.GRAINS);
-            }
-            if (((CheckBox) v.findViewById(R.id.cbRootCrops)).isChecked()) {
-                cats.add(Category.ROOT_CROPS);
-            }
-            farm = new Commands.FarmDetails(Ui.text(v.findViewById(R.id.etFarmName)),
-                    Ui.text(v.findViewById(R.id.etFarmBarangay)), Ui.text(v.findViewById(R.id.etFarmMunicipality)),
-                    Ui.text(v.findViewById(R.id.etFarmProvince)), f.getRsbsaNumber(), f.getFarmSizeHectares(), cats, true);
-        }
-        Commands.BusinessDetails business = null;
-        if (b != null) {
-            business = new Commands.BusinessDetails(Ui.text(v.findViewById(R.id.etBusinessName)), b.getBusinessType(),
-                    b.getRegistrationNumber(), b.getContactPerson());
+    private void save(View v, boolean buyer) {
+        Boolean isBusiness = null;
+        String businessName = null;
+        if (buyer) {
+            isBusiness = ((CheckBox) v.findViewById(R.id.cbIsBusiness)).isChecked();
+            businessName = isBusiness ? Ui.text(v.findViewById(R.id.etBusinessName)) : null;
         }
         auth.updateProfile(user, new Commands.ProfileUpdate(Ui.text(v.findViewById(R.id.etFullName)),
-                Ui.text(v.findViewById(R.id.etPhone)), null, farm, business)).addOnCompleteListener(this, t -> {
+                Ui.text(v.findViewById(R.id.etPhone)), null, isBusiness, businessName)).addOnCompleteListener(this, t -> {
             if (t.isSuccessful()) {
                 profile = t.getResult();
                 Session.set(new AuthUser(user.uid(), user.role(), user.email(), profile.getFullName()));

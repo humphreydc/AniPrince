@@ -1,18 +1,19 @@
 package com.example.aniprince;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.aniprince.data.AuthUser;
 import com.example.aniprince.data.Commands;
+import com.example.aniprince.data.domain.AppRules;
 import com.example.aniprince.data.domain.CartLine;
 import com.example.aniprince.data.domain.CheckoutPlanner;
 import com.example.aniprince.data.domain.ProductSnapshot;
@@ -21,6 +22,7 @@ import com.example.aniprince.data.error.AppException;
 import com.example.aniprince.data.model.Address;
 import com.example.aniprince.data.model.FulfillmentMethod;
 import com.example.aniprince.data.model.PaymentMethod;
+import com.example.aniprince.data.model.Settings;
 import com.example.aniprince.data.repo.AuthRepository;
 import com.example.aniprince.data.repo.OrderRepository;
 
@@ -39,6 +41,8 @@ public class CheckoutActivity extends AppCompatActivity {
     private final OrderRepository orders = new OrderRepository();
     private List<CartActivity.Line> lines = List.of();
     private AuthUser user;
+    /** settings/main: delivery on or off, the fee, the pickup address and hours. Null until loaded. */
+    private Settings settings;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,12 +50,10 @@ public class CheckoutActivity extends AppCompatActivity {
         setContentView(R.layout.activity_checkout);
         Ui.topBar(this, getString(R.string.checkout_title));
         ((RadioGroup) findViewById(R.id.rgFulfillment)).setOnCheckedChangeListener((g, id) -> {
-            boolean delivery = id == R.id.rbDelivery;
-            findViewById(R.id.llAddressSection).setVisibility(delivery ? View.VISIBLE : View.GONE);
-            ((RadioButton) findViewById(R.id.rbCash)).setText(delivery ? R.string.checkout_cash_delivery
-                    : R.string.checkout_cash_pickup);
+            showFulfillment();
             preview();
         });
+        ((RadioGroup) findViewById(R.id.rgPayment)).setOnCheckedChangeListener((g, id) -> showPayment());
         findViewById(R.id.btnAddAddress).setOnClickListener(v -> Ui.addressDialog(this, a ->
                 auth.addAddress(user, a).addOnCompleteListener(this, t -> {
                     if (t.isSuccessful()) {
@@ -61,9 +63,19 @@ public class CheckoutActivity extends AppCompatActivity {
                     }
                 })));
         findViewById(R.id.btnPlaceOrder).setOnClickListener(v -> placeOrder());
+        showFulfillment();
         Session.require(this, u -> {
             user = u;
             loadAddresses(null);
+            orders.settings().addOnCompleteListener(this, t -> {
+                if (!t.isSuccessful()) {
+                    Ui.error(this, t.getException());
+                    return;
+                }
+                settings = t.getResult();
+                showFulfillment();
+                preview();
+            });
             CartActivity.loadLines(u).addOnCompleteListener(this, t -> {
                 if (!t.isSuccessful()) {
                     Ui.error(this, t.getException());
@@ -101,23 +113,48 @@ public class CheckoutActivity extends AppCompatActivity {
         });
     }
 
+    /** Pickup is always offered; delivery only when the association turned it on in Settings. */
+    private void showFulfillment() {
+        RadioButton delivery = findViewById(R.id.rbDelivery);
+        boolean deliveryOn = settings != null && settings.deliveryEnabled();
+        delivery.setEnabled(deliveryOn);
+        if (!deliveryOn && delivery.isChecked()) {
+            ((RadioGroup) findViewById(R.id.rgFulfillment)).check(R.id.rbPickup);
+            return; // the change listener calls back here
+        }
+        boolean isDelivery = fulfillment() == FulfillmentMethod.DELIVERY;
+        findViewById(R.id.llAddressSection).setVisibility(isDelivery ? View.VISIBLE : View.GONE);
+        TextView info = findViewById(R.id.tvFulfillmentInfo);
+        if (settings == null) {
+            info.setText("");
+        } else if (!settings.saved()) {
+            info.setText(R.string.checkout_not_ready);
+        } else if (isDelivery) {
+            String area = settings.deliveryArea() == null || settings.deliveryArea().isEmpty() ? "" : " · " + settings.deliveryArea();
+            info.setText(getString(R.string.checkout_delivery_info, Ui.money(settings.deliveryFeeCentavos()), area));
+        } else {
+            String hours = settings.pickupHours() == null || settings.pickupHours().isEmpty() ? "" : " (" + settings.pickupHours() + ")";
+            String pickup = getString(R.string.checkout_pickup_info,
+                    settings.pickupAddress() == null ? "" : settings.pickupAddress(), hours);
+            info.setText(deliveryOn ? pickup : pickup + "\n" + getString(R.string.checkout_delivery_off));
+        }
+        RadioButton cash = findViewById(R.id.rbCash);
+        cash.setText(isDelivery ? R.string.checkout_cash_delivery : R.string.checkout_cash_pickup);
+    }
+
+    private void showPayment() {
+        ((TextView) findViewById(R.id.tvPaymentInfo)).setText(payment() == PaymentMethod.GCASH
+                ? R.string.checkout_gcash_info : R.string.checkout_cash_info);
+    }
+
     private FulfillmentMethod fulfillment() {
-        return ((RadioGroup) findViewById(R.id.rgFulfillment)).getCheckedRadioButtonId() == R.id.rbPickup
-                ? FulfillmentMethod.PICKUP : FulfillmentMethod.DELIVERY;
+        return ((RadioGroup) findViewById(R.id.rgFulfillment)).getCheckedRadioButtonId() == R.id.rbDelivery
+                ? FulfillmentMethod.DELIVERY : FulfillmentMethod.PICKUP;
     }
 
     private PaymentMethod payment() {
         int id = ((RadioGroup) findViewById(R.id.rgPayment)).getCheckedRadioButtonId();
-        if (id == R.id.rbGcash) {
-            return PaymentMethod.GCASH;
-        }
-        if (id == R.id.rbMaya) {
-            return PaymentMethod.MAYA;
-        }
-        if (id == R.id.rbBank) {
-            return PaymentMethod.BANK_TRANSFER;
-        }
-        return fulfillment() == FulfillmentMethod.PICKUP ? PaymentMethod.CASH_ON_PICKUP : PaymentMethod.CASH_ON_DELIVERY;
+        return id == R.id.rbGcash ? PaymentMethod.GCASH : PaymentMethod.CASH;
     }
 
     private String selectedAddress() {
@@ -126,14 +163,19 @@ public class CheckoutActivity extends AppCompatActivity {
         return checked == null ? null : (String) checked.getTag();
     }
 
-    /** Shows each farm's order exactly as it will be priced (bulk prices and delivery fees included). */
+    /** Shows the order exactly as it will be priced (bulk prices and the delivery fee included). */
     private void preview() {
         LinearLayout summary = findViewById(R.id.llSummary);
         summary.removeAllViews();
         Button place = findViewById(R.id.btnPlaceOrder);
-        if (user == null || lines.isEmpty()) {
-            Rows.row(summary, getString(R.string.checkout_empty), null, "");
-            place.setEnabled(false);
+        if (user == null || settings == null || lines.isEmpty()) {
+            Rows.row(summary, getString(lines.isEmpty() ? R.string.checkout_empty : R.string.loading), null, "");
+            enable(place, false);
+            return;
+        }
+        if (!settings.saved()) {
+            Rows.row(summary, getString(R.string.checkout_not_ready), null, "");
+            enable(place, false);
             return;
         }
         List<CartLine> cartLines = new ArrayList<>();
@@ -145,65 +187,59 @@ public class CheckoutActivity extends AppCompatActivity {
             }
         }
         try {
-            long grand = 0;
-            for (CheckoutPlanner.OrderDraft d : CheckoutPlanner.plan(user.uid(), user.role(), cartLines, snapshots,
-                    fulfillment())) {
-                Rows.row(summary, d.farmName(), null, "");
-                for (CheckoutPlanner.DraftLine line : d.lines()) {
-                    Rows.row(summary, line.product().name(),
-                            Qty.format(line.quantityHundredths()) + " " + line.product().unit().symbol() + " × "
-                                    + Ui.money(line.unitPriceCentavos())
-                                    + (line.tier().name().equals("BULK") ? getString(R.string.checkout_bulk_tag) : ""),
-                            Ui.money(line.lineTotalCentavos()));
-                }
-                if (d.deliveryFeeCentavos() > 0) {
-                    Rows.row(summary, getString(R.string.checkout_delivery_fee), null, Ui.money(d.deliveryFeeCentavos()));
-                }
-                grand += d.totalCentavos();
+            CheckoutPlanner.OrderDraft d = CheckoutPlanner.plan(user.uid(), user.role(), cartLines, snapshots,
+                    fulfillment(), settings.deliveryFeeCentavos());
+            Rows.row(summary, getString(R.string.checkout_lines, d.lines().size(), AppRules.MAX_LINES_PER_ORDER), null, "");
+            for (CheckoutPlanner.DraftLine line : d.lines()) {
+                String pack = line.product().packContents() == null ? "" : " (" + line.product().packContents() + ")";
+                Rows.row(summary, line.product().name() + pack,
+                        Qty.format(line.quantityHundredths()) + " " + line.product().unit().symbol() + " × "
+                                + Ui.money(line.unitPriceCentavos())
+                                + (line.tier().name().equals("BULK") ? getString(R.string.checkout_bulk_tag) : "")
+                                + (line.product().farmName() == null ? "" : "\n" + line.product().farmName()),
+                        Ui.money(line.lineTotalCentavos()));
             }
-            Rows.row(summary, getString(R.string.checkout_total), null, Ui.money(grand));
-            place.setEnabled(true);
-            place.setAlpha(1f);
+            if (d.deliveryFeeCentavos() > 0) {
+                Rows.row(summary, getString(R.string.checkout_delivery_fee), null, Ui.money(d.deliveryFeeCentavos()));
+            }
+            Rows.row(summary, getString(R.string.checkout_total), null, Ui.money(d.totalCentavos()));
+            enable(place, true);
         } catch (AppException e) {
             Rows.row(summary, getString(R.string.checkout_fix_cart), e.getMessage(), "");
-            place.setEnabled(false);
-            place.setAlpha(0.5f);
+            enable(place, false);
         }
+    }
+
+    private static void enable(Button b, boolean on) {
+        b.setEnabled(on);
+        b.setAlpha(on ? 1f : 0.5f);
     }
 
     private void placeOrder() {
         Button place = findViewById(R.id.btnPlaceOrder);
-        place.setEnabled(false);
+        enable(place, false);
         String addressId = fulfillment() == FulfillmentMethod.DELIVERY ? selectedAddress() : null;
-        orders.checkout(user, new Commands.Checkout(fulfillment(), addressId, payment(),
+        PaymentMethod method = payment();
+        orders.checkout(user, new Commands.Checkout(fulfillment(), addressId, method,
                 Ui.text(findViewById(R.id.etNote)), null)).addOnCompleteListener(this, t -> {
-            place.setEnabled(true);
+            enable(place, true);
             if (!t.isSuccessful()) {
                 Ui.error(this, t.getException());
                 return;
             }
-            Commands.CheckoutResult r = t.getResult();
-            StringBuilder msg = new StringBuilder();
-            for (Commands.PlacedOrder o : r.orders()) {
-                msg.append(o.orderNo()).append(" · ").append(o.farmName()).append(" · ").append(Ui.money(o.totalCentavos()))
-                        .append('\n');
-            }
-            msg.append('\n').append(getString(R.string.checkout_placed_total, Ui.money(r.grandTotalCentavos())));
-            if (!r.failures().isEmpty()) {
-                msg.append("\n\n").append(getString(R.string.checkout_not_placed)).append('\n')
-                        .append(String.join("\n", r.failures()));
-            }
-            if (payment() != PaymentMethod.CASH_ON_DELIVERY && payment() != PaymentMethod.CASH_ON_PICKUP) {
-                msg.append("\n\n").append(getString(R.string.checkout_epay_note));
+            Commands.PlacedOrder o = t.getResult();
+            StringBuilder msg = new StringBuilder(o.orderNo()).append("\n\n")
+                    .append(getString(R.string.checkout_placed_total, o.orderReceiptNo(), Ui.money(o.totalCentavos()),
+                            settings == null ? 24 : (int) settings.pendingLimitHours()));
+            if (method == PaymentMethod.GCASH) {
+                msg.append("\n\n").append(getString(R.string.checkout_epay_note, Ui.money(o.totalCentavos())));
             }
             new AlertDialog.Builder(this)
                     .setTitle(R.string.checkout_placed_title)
                     .setMessage(msg.toString())
                     .setCancelable(false)
-                    .setPositiveButton(R.string.checkout_view_orders, (d, w) -> {
-                        Intent i = new Intent(this, OrdersActivity.class);
-                        i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-                        startActivity(i);
+                    .setPositiveButton(R.string.checkout_view_order, (d, w) -> {
+                        OrderDetailActivity.open(this, o.orderId());
                         finish();
                     })
                     .show();

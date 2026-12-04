@@ -15,6 +15,10 @@ public class StatusChange {
     private String actorUid;
     private Actor actor;
     private String note;
+    private String by;
+    private String byName;
+    private String role;
+    private String reason;
 
     public StatusChange() {
         // Required by the Firestore object mapper.
@@ -66,5 +70,37 @@ public class StatusChange {
 
     public void setNote(String note) {
         this.note = note;
+    }
+
+    public String getBy() {
+        return by;
+    }
+
+    public void setBy(String by) {
+        this.by = by;
+    }
+
+    public String getByName() {
+        return byName;
+    }
+
+    public void setByName(String byName) {
+        this.byName = byName;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
+    }
+
+    public String getReason() {
+        return reason;
+    }
+
+    public void setReason(String reason) {
+        this.reason = reason;
     }
 }

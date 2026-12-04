@@ -28,12 +28,14 @@ public final class Fs {
     public static final String CART_ITEMS = "items";
     public static final String ORDERS = "orders";
     public static final String TRANSACTIONS = "transactions";
-    public static final String MOVEMENTS = "inventoryMovements";
+    public static final String MOVEMENTS = "stockMovements";
     public static final String NOTIFICATIONS = "notifications";
-    public static final String SALES = "sales";
+    public static final String SALES = "farmerSales";
     public static final String PAYOUTS = "payouts";
     public static final String MARKET_PRICES = "marketPrices";
     public static final String HARVEST_NOTICES = "harvestNotices";
+    public static final String SETTINGS = "settings";
+    public static final String COUNTERS = "counters";
 
     private static final ExecutorService IO = Executors.newCachedThreadPool();
 
@@ -106,7 +108,7 @@ public final class Fs {
             case "ERROR_WRONG_PASSWORD", "ERROR_INVALID_CREDENTIAL", "ERROR_USER_NOT_FOUND",
                     "ERROR_INVALID_LOGIN_CREDENTIALS" ->
                     "Wrong email or password. Try again, or tap Forgot password.";
-            case "ERROR_USER_DISABLED" -> "This account is turned off. Contact the co-op.";
+            case "ERROR_USER_DISABLED" -> "This account is turned off. Contact the association.";
             case "ERROR_EMAIL_ALREADY_IN_USE" ->
                     "An account already uses this email. Log in instead, or tap Forgot password.";
             case "ERROR_WEAK_PASSWORD" -> "Choose a stronger password with at least 8 characters.";

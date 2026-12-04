@@ -1,23 +1,34 @@
 package com.example.aniprince.data.model;
 
-/** How the buyer pays. Cash methods are settled when the order completes. */
+/**
+ * How the buyer pays: GCash (the association's QR, then the buyer types the reference) or CASH
+ * (at pickup, or to the delivery person). The other constants are kept so older orders still load.
+ */
 public enum PaymentMethod {
+    GCASH,
+    CASH,
     CASH_ON_DELIVERY,
     CASH_ON_PICKUP,
-    GCASH,
     MAYA,
     BANK_TRANSFER;
 
     public boolean isCash() {
-        return this == CASH_ON_DELIVERY || this == CASH_ON_PICKUP;
+        return this == CASH || this == CASH_ON_DELIVERY || this == CASH_ON_PICKUP;
     }
 
-    /** Cash on delivery only makes sense for delivery, cash on pickup only for pickup. */
-    public boolean fits(FulfillmentMethod fulfillment) {
+    /** The two methods offered at checkout. */
+    public boolean isOffered() {
+        return this == GCASH || this == CASH;
+    }
+
+    public String label() {
         return switch (this) {
-            case CASH_ON_DELIVERY -> fulfillment == FulfillmentMethod.DELIVERY;
-            case CASH_ON_PICKUP -> fulfillment == FulfillmentMethod.PICKUP;
-            default -> true;
+            case GCASH -> "GCash";
+            case CASH -> "Cash";
+            case CASH_ON_DELIVERY -> "Cash on delivery";
+            case CASH_ON_PICKUP -> "Cash on pickup";
+            case MAYA -> "Maya";
+            case BANK_TRANSFER -> "Bank transfer";
         };
     }
 }

@@ -12,6 +12,7 @@ public record ProductSnapshot(
         String farmerName,
         String farmName,
         String name,
+        String packContents,
         Category category,
         Unit unit,
         long priceCentavos,
@@ -22,7 +23,7 @@ public record ProductSnapshot(
         boolean active) {
 
     public static ProductSnapshot of(Product p) {
-        return new ProductSnapshot(p.getId(), p.getFarmerId(), p.getFarmerName(), p.getFarmName(), p.getName(),
+        return new ProductSnapshot(p.getId(), p.getFarmerId(), p.getFarmerName(), p.getFarmName(), p.getName(), p.getPackContents(),
                 p.getCategory(), p.getUnit(), p.getPriceCentavos(), p.getBulkPriceCentavos(), p.getBulkMinHundredths(),
                 p.getMinOrderHundredths(), new StockLevel(p.getAvailableHundredths(), p.getReservedHundredths()),
                 p.getStatus() == ProductStatus.ACTIVE);

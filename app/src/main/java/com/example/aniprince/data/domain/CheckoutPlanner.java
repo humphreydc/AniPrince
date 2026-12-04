@@ -8,14 +8,14 @@ import com.example.aniprince.data.model.Role;
 
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 /**
- * Turns cart lines plus freshly read products into one priced order draft per farmer. Pure logic:
- * the order repository calls it inside a Firestore transaction with products it just read.
+ * Turns the cart into one order: the association sells everything, so a checkout is a single order
+ * whatever farms the products come from. Prices come from the product documents (bulk price at the
+ * bulk minimum), the delivery fee from settings/main. firestore.rules repeat every check.
  */
 public final class CheckoutPlanner {
 
@@ -23,35 +23,40 @@ public final class CheckoutPlanner {
                             long lineTotalCentavos, PriceTier tier) {
     }
 
-    public record OrderDraft(String farmerId, String farmerName, String farmName, List<DraftLine> lines,
-                             long subtotalCentavos, long deliveryFeeCentavos, long totalCentavos) {
+    public record OrderDraft(List<DraftLine> lines, long subtotalCentavos, long deliveryFeeCentavos,
+                             long totalCentavos) {
     }
 
     private CheckoutPlanner() {
     }
 
-    public static List<OrderDraft> plan(String buyerId, Role buyerRole, List<CartLine> lines,
-                                        Map<String, ProductSnapshot> products, FulfillmentMethod fulfillment) {
+    public static OrderDraft plan(String buyerId, Role buyerRole, List<CartLine> lines,
+                                  Map<String, ProductSnapshot> products, FulfillmentMethod fulfillment,
+                                  long deliveryFeeCentavos) {
         if (buyerRole == null || !buyerRole.isBuyer()) {
-            throw AppException.forbidden("Only customers and business buyers can check out");
+            throw AppException.forbidden("Only customers can check out");
         }
         if (lines == null || lines.isEmpty()) {
             throw new AppException(ErrorCode.EMPTY_CART, "Your cart is empty");
         }
-        if (lines.size() > AppRules.MAX_CHECKOUT_LINES) {
-            throw AppException.invalid("Check out at most " + AppRules.MAX_CHECKOUT_LINES + " products at a time");
+        if (lines.size() > AppRules.MAX_LINES_PER_ORDER) {
+            throw AppException.invalid("One order can have up to " + AppRules.MAX_LINES_PER_ORDER
+                    + " different products. Remove some from your cart and order them next.");
+        }
+        if (deliveryFeeCentavos < 0) {
+            throw AppException.invalid("The delivery fee is not set up yet");
         }
 
-        Map<String, List<DraftLine>> byFarmer = new LinkedHashMap<>();
-        Map<String, ProductSnapshot> farmerInfo = new LinkedHashMap<>();
+        List<DraftLine> out = new ArrayList<>();
         Set<String> seen = new HashSet<>();
+        long subtotal = 0;
         for (CartLine line : lines) {
             if (!seen.add(line.productId())) {
                 throw AppException.invalid("A product appears twice in the cart");
             }
             ProductSnapshot p = products.get(line.productId());
             if (p == null) {
-                throw new AppException(ErrorCode.PRODUCT_UNAVAILABLE, "A product in your cart no longer exists");
+                throw new AppException(ErrorCode.PRODUCT_UNAVAILABLE, "A product in your cart is no longer for sale");
             }
             if (!p.active()) {
                 throw new AppException(ErrorCode.PRODUCT_UNAVAILABLE, p.name() + " is no longer for sale");
@@ -69,26 +74,10 @@ public final class CheckoutPlanner {
                         + " " + p.unit().symbol() + " of " + p.name() + " is available");
             }
             PricingPolicy.PricedLine priced = PricingPolicy.price(p, buyerRole, qty);
-            List<DraftLine> group = byFarmer.computeIfAbsent(p.farmerId(), k -> new ArrayList<>());
-            group.add(new DraftLine(p, qty, priced.unitPriceCentavos(), priced.lineTotalCentavos(), priced.tier()));
-            if (group.size() > AppRules.MAX_LINES_PER_ORDER) {
-                throw AppException.invalid("Order at most " + AppRules.MAX_LINES_PER_ORDER
-                        + " different products from " + p.farmName() + " at a time");
-            }
-            farmerInfo.putIfAbsent(p.farmerId(), p);
+            out.add(new DraftLine(p, qty, priced.unitPriceCentavos(), priced.lineTotalCentavos(), priced.tier()));
+            subtotal = Math.addExact(subtotal, priced.lineTotalCentavos());
         }
-
-        long fee = fulfillment == FulfillmentMethod.DELIVERY ? AppRules.DELIVERY_FEE_CENTAVOS : 0L;
-        List<OrderDraft> drafts = new ArrayList<>();
-        for (Map.Entry<String, List<DraftLine>> e : byFarmer.entrySet()) {
-            long subtotal = 0;
-            for (DraftLine d : e.getValue()) {
-                subtotal = Math.addExact(subtotal, d.lineTotalCentavos());
-            }
-            ProductSnapshot info = farmerInfo.get(e.getKey());
-            drafts.add(new OrderDraft(e.getKey(), info.farmerName(), info.farmName(), List.copyOf(e.getValue()),
-                    subtotal, fee, Math.addExact(subtotal, fee)));
-        }
-        return drafts;
+        long fee = fulfillment == FulfillmentMethod.DELIVERY ? deliveryFeeCentavos : 0L;
+        return new OrderDraft(List.copyOf(out), subtotal, fee, Math.addExact(subtotal, fee));
     }
 }

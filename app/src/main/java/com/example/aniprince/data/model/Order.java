@@ -52,6 +52,21 @@ public class Order {
     private Timestamp closedAt;
     @ServerTimestamp
     private Timestamp updatedAt;
+    private String orderReceiptNo;
+    private String buyerPhone;
+    private String businessName;
+    private String pickupAddress;
+    private long shareRateBps;
+    private String gcashReference;
+    private String paymentNote;
+    private String paymentReceiptNo;
+    private Timestamp paidAt;
+    private String paidByName;
+    private String refundReceiptNo;
+    private String refundMethod;
+    private String refundReference;
+    private Timestamp refundedAt;
+    private String updatedBy;
 
     public Order() {
         // Required by the Firestore object mapper.
@@ -311,5 +326,125 @@ public class Order {
 
     public void setUpdatedAt(Timestamp updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public String getOrderReceiptNo() {
+        return orderReceiptNo;
+    }
+
+    public void setOrderReceiptNo(String orderReceiptNo) {
+        this.orderReceiptNo = orderReceiptNo;
+    }
+
+    public String getBuyerPhone() {
+        return buyerPhone;
+    }
+
+    public void setBuyerPhone(String buyerPhone) {
+        this.buyerPhone = buyerPhone;
+    }
+
+    public String getBusinessName() {
+        return businessName;
+    }
+
+    public void setBusinessName(String businessName) {
+        this.businessName = businessName;
+    }
+
+    public String getPickupAddress() {
+        return pickupAddress;
+    }
+
+    public void setPickupAddress(String pickupAddress) {
+        this.pickupAddress = pickupAddress;
+    }
+
+    public long getShareRateBps() {
+        return shareRateBps;
+    }
+
+    public void setShareRateBps(long shareRateBps) {
+        this.shareRateBps = shareRateBps;
+    }
+
+    public String getGcashReference() {
+        return gcashReference;
+    }
+
+    public void setGcashReference(String gcashReference) {
+        this.gcashReference = gcashReference;
+    }
+
+    public String getPaymentNote() {
+        return paymentNote;
+    }
+
+    public void setPaymentNote(String paymentNote) {
+        this.paymentNote = paymentNote;
+    }
+
+    public String getPaymentReceiptNo() {
+        return paymentReceiptNo;
+    }
+
+    public void setPaymentReceiptNo(String paymentReceiptNo) {
+        this.paymentReceiptNo = paymentReceiptNo;
+    }
+
+    public Timestamp getPaidAt() {
+        return paidAt;
+    }
+
+    public void setPaidAt(Timestamp paidAt) {
+        this.paidAt = paidAt;
+    }
+
+    public String getPaidByName() {
+        return paidByName;
+    }
+
+    public void setPaidByName(String paidByName) {
+        this.paidByName = paidByName;
+    }
+
+    public String getRefundReceiptNo() {
+        return refundReceiptNo;
+    }
+
+    public void setRefundReceiptNo(String refundReceiptNo) {
+        this.refundReceiptNo = refundReceiptNo;
+    }
+
+    public String getRefundMethod() {
+        return refundMethod;
+    }
+
+    public void setRefundMethod(String refundMethod) {
+        this.refundMethod = refundMethod;
+    }
+
+    public String getRefundReference() {
+        return refundReference;
+    }
+
+    public void setRefundReference(String refundReference) {
+        this.refundReference = refundReference;
+    }
+
+    public Timestamp getRefundedAt() {
+        return refundedAt;
+    }
+
+    public void setRefundedAt(Timestamp refundedAt) {
+        this.refundedAt = refundedAt;
+    }
+
+    public String getUpdatedBy() {
+        return updatedBy;
+    }
+
+    public void setUpdatedBy(String updatedBy) {
+        this.updatedBy = updatedBy;
     }
 }

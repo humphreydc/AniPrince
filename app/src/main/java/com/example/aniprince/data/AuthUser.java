@@ -21,9 +21,16 @@ public record AuthUser(String uid, Role role, String email, String displayName) 
         return this;
     }
 
+    public AuthUser requireStaff() {
+        if (role == null || !role.isStaff()) {
+            throw AppException.forbidden("Only association staff can do this");
+        }
+        return this;
+    }
+
     public AuthUser requireBuyer() {
         if (role == null || !role.isBuyer()) {
-            throw AppException.forbidden("Only customers and business buyers can do this");
+            throw AppException.forbidden("Only customers can do this");
         }
         return this;
     }

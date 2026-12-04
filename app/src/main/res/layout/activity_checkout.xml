@@ -38,23 +38,32 @@
                 android:id="@+id/rgFulfillment"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:checkedButton="@+id/rbDelivery"
+                android:checkedButton="@+id/rbPickup"
                 android:background="@drawable/bg_card"
                 android:padding="12dp"
-                android:layout_marginBottom="12dp">
-
-                <RadioButton
-                    android:id="@+id/rbDelivery"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/checkout_delivery_50_per_farm" />
+                android:layout_marginBottom="6dp">
 
                 <RadioButton
                     android:id="@+id/rbPickup"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/checkout_pick_up_at_the_farm" />
+
+                <RadioButton
+                    android:id="@+id/rbDelivery"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/checkout_delivery_50_per_farm" />
             </RadioGroup>
+
+            <TextView
+                android:id="@+id/tvFulfillmentInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text=""
+                android:textColor="@color/muted"
+                android:textSize="13sp"
+                android:layout_marginBottom="12dp" />
 
             <LinearLayout
                 android:id="@+id/llAddressSection"
@@ -114,7 +123,7 @@
                 android:checkedButton="@+id/rbCash"
                 android:background="@drawable/bg_card"
                 android:padding="12dp"
-                android:layout_marginBottom="12dp">
+                android:layout_marginBottom="6dp">
 
                 <RadioButton
                     android:id="@+id/rbCash"
@@ -128,18 +137,16 @@
                     android:layout_height="wrap_content"
                     android:text="@string/checkout_gcash" />
 
-                <RadioButton
-                    android:id="@+id/rbMaya"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/checkout_maya" />
-
-                <RadioButton
-                    android:id="@+id/rbBank"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/checkout_bank_transfer" />
             </RadioGroup>
+
+            <TextView
+                android:id="@+id/tvPaymentInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/checkout_cash_info"
+                android:textColor="@color/muted"
+                android:textSize="13sp"
+                android:layout_marginBottom="12dp" />
 
             <EditText
                 android:id="@+id/etNote"

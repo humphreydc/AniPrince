@@ -25,6 +25,13 @@ public class UserProfile {
     private Timestamp createdAt;
     @ServerTimestamp
     private Timestamp updatedAt;
+    private Boolean active;
+    private Boolean isBusiness;
+    private String businessName;
+    private String payoutMethod;
+    private String gcashNumber;
+    private String gcashName;
+    private Boolean mustChangePassword;
 
     public UserProfile() {
         // Required by the Firestore object mapper.
@@ -108,5 +115,61 @@ public class UserProfile {
 
     public void setUpdatedAt(Timestamp updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public Boolean getActive() {
+        return active;
+    }
+
+    public void setActive(Boolean active) {
+        this.active = active;
+    }
+
+    public Boolean getIsBusiness() {
+        return isBusiness;
+    }
+
+    public void setIsBusiness(Boolean isBusiness) {
+        this.isBusiness = isBusiness;
+    }
+
+    public String getBusinessName() {
+        return businessName;
+    }
+
+    public void setBusinessName(String businessName) {
+        this.businessName = businessName;
+    }
+
+    public String getPayoutMethod() {
+        return payoutMethod;
+    }
+
+    public void setPayoutMethod(String payoutMethod) {
+        this.payoutMethod = payoutMethod;
+    }
+
+    public String getGcashNumber() {
+        return gcashNumber;
+    }
+
+    public void setGcashNumber(String gcashNumber) {
+        this.gcashNumber = gcashNumber;
+    }
+
+    public String getGcashName() {
+        return gcashName;
+    }
+
+    public void setGcashName(String gcashName) {
+        this.gcashName = gcashName;
+    }
+
+    public Boolean getMustChangePassword() {
+        return mustChangePassword;
+    }
+
+    public void setMustChangePassword(Boolean mustChangePassword) {
+        this.mustChangePassword = mustChangePassword;
     }
 }

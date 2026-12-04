@@ -96,17 +96,19 @@ public class SalesReportTest {
     }
 
     @Test
-    public void pendingPayoutIsEarnedMinusReleased() {
+    public void pendingPayoutIsUnpaidSalesLines() {
         Payout released = new Payout();
         released.setAmountCentavos(30000);
         released.setStatus(PayoutStatus.RELEASED);
-        Payout pending = new Payout();
-        pending.setAmountCentavos(5000);
-        pending.setStatus(PayoutStatus.PENDING);
+        SaleLine paid = new SaleLine();
+        paid.setEarningCentavos(30000);
+        paid.setPayoutId("p1");
+        SaleLine unpaid = new SaleLine();
+        unpaid.setEarningCentavos(8700);
 
-        SalesReport.PayoutSummary s = SalesReport.payoutSummary(38700, List.of(released, pending));
+        SalesReport.PayoutSummary s = SalesReport.payoutSummary(List.of(paid, unpaid), List.of(released));
         assertEquals(30000, s.releasedCentavos());
         assertEquals(8700, s.pendingCentavos());
-        assertEquals(0, SalesReport.payoutSummary(100, List.of(released)).pendingCentavos());
+        assertEquals(0, SalesReport.payoutSummary(List.of(paid), List.of(released)).pendingCentavos());
     }
 }

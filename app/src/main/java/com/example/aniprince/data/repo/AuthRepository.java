@@ -6,13 +6,9 @@ import com.example.aniprince.data.Fs;
 import com.example.aniprince.data.error.AppException;
 import com.example.aniprince.data.error.ErrorCode;
 import com.example.aniprince.data.model.Address;
-import com.example.aniprince.data.model.BusinessProfile;
-import com.example.aniprince.data.model.FarmProfile;
-import com.example.aniprince.data.model.ProductStatus;
 import com.example.aniprince.data.model.Role;
 import com.example.aniprince.data.model.UserProfile;
 import com.google.android.gms.tasks.Task;
-import com.google.firebase.Timestamp;
 import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthUserCollisionException;
@@ -23,13 +19,9 @@ import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
-import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.Transaction;
-import com.google.firebase.firestore.WriteBatch;
 
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -170,8 +162,9 @@ public class AuthRepository {
     }
 
     /**
-     * Updates the profile. For farmers, the name and farm details copied onto their active products
-     * are refreshed too, so buyers never see an old farm name.
+     * Updates the fields a person may change on their own profile: name, phone, photo and the
+     * customer's "business" label. Only those fields are written (firestore.rules allow no others);
+     * farm, payout and role details are managed by the association on its website.
      */
     public Task<UserProfile> updateProfile(AuthUser user, Commands.ProfileUpdate cmd) {
         return Fs.background(() -> {
@@ -180,16 +173,19 @@ public class AuthRepository {
                 throw AppException.invalid("Nothing to update");
             }
             DocumentReference ref = users().document(u.uid());
-            UserProfile updated = Fs.await(db.runTransaction((Transaction.Function<UserProfile>) tx -> {
+            return Fs.await(db.runTransaction((Transaction.Function<UserProfile>) tx -> {
                 UserProfile p = tx.get(ref).toObject(UserProfile.class);
                 if (p == null) {
                     throw AppException.notFound("Profile");
                 }
+                Map<String, Object> fields = new HashMap<>();
                 if (cmd.fullName() != null) {
                     p.setFullName(Fs.required(cmd.fullName(), 100, "Full name"));
+                    fields.put("fullName", p.getFullName());
                 }
                 if (cmd.phone() != null) {
                     p.setPhone(phone(cmd.phone()));
+                    fields.put("phone", p.getPhone());
                 }
                 if (cmd.photoUrl() != null) {
                     String url = Fs.clean(cmd.photoUrl(), 500);
@@ -197,27 +193,26 @@ public class AuthRepository {
                         throw AppException.invalid("Photo link must be an https:// URL");
                     }
                     p.setPhotoUrl(url);
+                    fields.put("photoUrl", url);
                 }
-                if (cmd.farm() != null) {
-                    if (p.getRole() != Role.FARMER) {
-                        throw AppException.forbidden("Only farmers have a farm profile");
+                if (cmd.isBusiness() != null) {
+                    if (!p.getRole().isBuyer()) {
+                        throw AppException.forbidden("Only customers can add a business name");
                     }
-                    p.setFarmProfile(farm(cmd.farm()));
+                    boolean business = cmd.isBusiness();
+                    String name = business ? Fs.required(cmd.businessName(), 150, "Business name") : null;
+                    p.setIsBusiness(business);
+                    p.setBusinessName(name);
+                    fields.put("isBusiness", business);
+                    fields.put("businessName", name);
                 }
-                if (cmd.business() != null) {
-                    if (p.getRole() != Role.BUSINESS_BUYER) {
-                        throw AppException.forbidden("Only business buyers have a business profile");
-                    }
-                    p.setBusinessProfile(business(cmd.business()));
+                if (fields.isEmpty()) {
+                    return p;
                 }
-                p.setUpdatedAt(null);
-                tx.set(ref, p);
+                fields.put("updatedAt", FieldValue.serverTimestamp());
+                tx.update(ref, fields);
                 return p;
             }));
-            if (updated.getRole() == Role.FARMER) {
-                refreshFarmerOnProducts(u.uid(), updated);
-            }
-            return updated;
         });
     }
 
@@ -311,6 +306,10 @@ public class AuthRepository {
             return null;
         }
         UserProfile p = Fs.await(users().document(fu.getUid()).get()).toObject(UserProfile.class);
+        if (p != null && Boolean.FALSE.equals(p.getActive())) {
+            auth.signOut();
+            throw AppException.forbidden("This account is turned off. Contact the association.");
+        }
         return new AuthUser(fu.getUid(), p == null ? null : p.getRole(), fu.getEmail(),
                 p == null ? fu.getDisplayName() : p.getFullName());
     }
@@ -329,7 +328,18 @@ public class AuthRepository {
                 // Already set up (for example a farmer account the co-op created): keep it as it is.
                 return current;
             }
-            tx.set(ref, profile);
+            Map<String, Object> doc = new HashMap<>();
+            doc.put("role", profile.getRole().name());
+            doc.put("fullName", profile.getFullName());
+            doc.put("email", profile.getEmail());
+            doc.put("phone", profile.getPhone());
+            doc.put("photoUrl", null);
+            doc.put("active", true);
+            doc.put("isBusiness", false);
+            doc.put("businessName", null);
+            doc.put("createdAt", FieldValue.serverTimestamp());
+            doc.put("updatedAt", FieldValue.serverTimestamp());
+            tx.set(ref, doc);
             return profile;
         }));
         return new AuthUser(fu.getUid(), saved.getRole(), fu.getEmail(), saved.getFullName());
@@ -345,70 +355,6 @@ public class AuthRepository {
         profile.setFullName(Fs.required(cmd.fullName(), 100, "Full name"));
         profile.setPhone(phone(cmd.phone()));
         return profile;
-    }
-
-    private void refreshFarmerOnProducts(String farmerId, UserProfile farmer) {
-        List<QueryDocumentSnapshot> docs = new ArrayList<>();
-        for (QueryDocumentSnapshot d : Fs.await(db.collection(Fs.PRODUCTS).whereEqualTo("farmerId", farmerId).get())) {
-            if (ProductStatus.ACTIVE.name().equals(d.getString("status"))) {
-                docs.add(d);
-            }
-        }
-        FarmProfile farm = farmer.getFarmProfile();
-        Map<String, Object> fields = new HashMap<>();
-        fields.put("farmerName", farmer.getFullName());
-        fields.put("farmName", farm == null ? null : farm.getFarmName());
-        fields.put("farmMunicipality", farm == null ? null : farm.getMunicipality());
-        fields.put("farmProvince", farm == null ? null : farm.getProvince());
-        fields.put("updatedAt", FieldValue.serverTimestamp());
-        for (int i = 0; i < docs.size(); i += BATCH_LIMIT) {
-            WriteBatch batch = db.batch();
-            for (QueryDocumentSnapshot d : docs.subList(i, Math.min(i + BATCH_LIMIT, docs.size()))) {
-                batch.update(d.getReference(), fields);
-            }
-            Fs.await(batch.commit());
-        }
-    }
-
-    private static FarmProfile farm(Commands.FarmDetails d) {
-        if (d == null) {
-            throw AppException.invalid("Farmers must fill in their farm details");
-        }
-        if (!d.producerAttestation()) {
-            throw AppException.invalid("Confirm that you grow what you will sell; resellers cannot register as farmers");
-        }
-        if (d.producedCategories() == null || d.producedCategories().isEmpty()) {
-            throw AppException.invalid("Choose at least one category you produce");
-        }
-        if (d.farmSizeHectares() != null && (d.farmSizeHectares() <= 0 || d.farmSizeHectares() > 10_000)) {
-            throw AppException.invalid("Farm size must be between 0 and 10,000 hectares");
-        }
-        FarmProfile f = new FarmProfile();
-        f.setFarmName(Fs.required(d.farmName(), 120, "Farm name"));
-        f.setBarangay(Fs.clean(d.barangay(), 80));
-        f.setMunicipality(Fs.required(d.municipality(), 80, "City or municipality"));
-        f.setProvince(Fs.required(d.province(), 80, "Province"));
-        f.setRsbsaNumber(Fs.clean(d.rsbsaNumber(), 30));
-        f.setFarmSizeHectares(d.farmSizeHectares());
-        f.setProducedCategories(new ArrayList<>(new LinkedHashSet<>(d.producedCategories())));
-        f.setProducerAttestation(true);
-        f.setAttestedAt(Timestamp.now());
-        return f;
-    }
-
-    private static BusinessProfile business(Commands.BusinessDetails d) {
-        if (d == null) {
-            throw AppException.invalid("Business buyers must fill in their business details");
-        }
-        if (d.businessType() == null) {
-            throw AppException.invalid("Choose the type of business");
-        }
-        BusinessProfile b = new BusinessProfile();
-        b.setBusinessName(Fs.required(d.businessName(), 150, "Business name"));
-        b.setBusinessType(d.businessType());
-        b.setRegistrationNumber(Fs.clean(d.registrationNumber(), 40));
-        b.setContactPerson(Fs.clean(d.contactPerson(), 100));
-        return b;
     }
 
     private static String phone(String raw) {

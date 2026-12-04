@@ -183,22 +183,29 @@ public final class SalesReport {
                 g, series, stock);
     }
 
-    /** Paid out by the co-op so far, and earned but not yet paid out. */
+    /** Paid out by the association so far, and earned but not yet paid out. */
     public record PayoutSummary(long releasedCentavos, long pendingCentavos) {
     }
 
     /**
-     * Pending is everything the farmer has earned minus what the co-op has released, so it covers
-     * both payouts staff have prepared and sales not yet put in a payout. Never below zero.
+     * Released is the sum of the payout slips. Pending is the farmer's earnings on sold lines that no
+     * payout includes yet (the association marks each line with its payout), so a correction carried
+     * on a slip never makes the balance drift.
      */
-    public static PayoutSummary payoutSummary(long lifetimeEarningCentavos, List<Payout> payouts) {
+    public static PayoutSummary payoutSummary(List<SaleLine> sales, List<Payout> payouts) {
         long released = 0;
         for (Payout p : payouts) {
             if (p.getStatus() == PayoutStatus.RELEASED) {
                 released += p.getAmountCentavos();
             }
         }
-        return new PayoutSummary(released, Math.max(0, lifetimeEarningCentavos - released));
+        long pending = 0;
+        for (SaleLine s : sales) {
+            if (s.getPayoutId() == null) {
+                pending += s.getEarningCentavos();
+            }
+        }
+        return new PayoutSummary(released, pending);
     }
 
     /** "12.5 kg, 3 sack" */

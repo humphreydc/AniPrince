@@ -45,6 +45,11 @@ public class Product {
     private Timestamp createdAt;
     @ServerTimestamp
     private Timestamp updatedAt;
+    private String packContents;
+    private Long packWeightGrams;
+    private Long marketPricePerKgCentavos;
+    private String sellByDate;
+    private String updatedBy;
 
     public Product() {
         // Required by the Firestore object mapper.
@@ -248,5 +253,45 @@ public class Product {
 
     public void setUpdatedAt(Timestamp updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public String getPackContents() {
+        return packContents;
+    }
+
+    public void setPackContents(String packContents) {
+        this.packContents = packContents;
+    }
+
+    public Long getPackWeightGrams() {
+        return packWeightGrams;
+    }
+
+    public void setPackWeightGrams(Long packWeightGrams) {
+        this.packWeightGrams = packWeightGrams;
+    }
+
+    public Long getMarketPricePerKgCentavos() {
+        return marketPricePerKgCentavos;
+    }
+
+    public void setMarketPricePerKgCentavos(Long marketPricePerKgCentavos) {
+        this.marketPricePerKgCentavos = marketPricePerKgCentavos;
+    }
+
+    public String getSellByDate() {
+        return sellByDate;
+    }
+
+    public void setSellByDate(String sellByDate) {
+        this.sellByDate = sellByDate;
+    }
+
+    public String getUpdatedBy() {
+        return updatedBy;
+    }
+
+    public void setUpdatedBy(String updatedBy) {
+        this.updatedBy = updatedBy;
     }
 }

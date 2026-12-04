@@ -1,27 +1,20 @@
 package com.example.aniprince.data.repo;
 
 import com.example.aniprince.data.AuthUser;
-import com.example.aniprince.data.Commands;
 import com.example.aniprince.data.Fs;
-import com.example.aniprince.data.domain.AppRules;
-import com.example.aniprince.data.domain.Qty;
-import com.example.aniprince.data.error.AppException;
 import com.example.aniprince.data.model.HarvestNotice;
+import com.example.aniprince.data.model.InventoryMovement;
 import com.example.aniprince.data.model.MarketPrice;
 import com.example.aniprince.data.model.Payout;
 import com.example.aniprince.data.model.SaleLine;
-import com.example.aniprince.data.model.UserProfile;
 import com.google.android.gms.tasks.Task;
-import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.FirebaseFirestore;
 
-import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
-import java.util.TimeZone;
 import java.util.function.LongSupplier;
 
 /**
@@ -31,7 +24,6 @@ import java.util.function.LongSupplier;
 public class FarmerRepository {
 
     private static final int MAX_LIST = 200;
-    private static final long SIXTY_DAYS_MILLIS = 60L * 24 * 60 * 60 * 1000;
 
     private final FirebaseFirestore db;
     private final LongSupplier clock;
@@ -89,57 +81,23 @@ public class FarmerRepository {
         });
     }
 
-    /** Tells co-op staff what the farmer can deliver. Staff decide whether to add the stock. */
-    public Task<HarvestNotice> sendHarvestNotice(AuthUser user, Commands.HarvestNoticeDraft cmd) {
+    /** Goods the association returned to this farmer or threw away, newest first. */
+    public Task<List<InventoryMovement>> unsold(AuthUser user) {
         return Fs.background(() -> {
-            AuthUser farmer = user.requireFarmer();
-            if (cmd == null || cmd.category() == null) {
-                throw AppException.invalid("Choose a category");
+            List<InventoryMovement> out = new ArrayList<>();
+            for (InventoryMovement m : Fs.await(db.collection(Fs.MOVEMENTS)
+                    .whereEqualTo("farmerId", user.requireFarmer().uid())
+                    .get()).toObjects(InventoryMovement.class)) {
+                if (m.getType() != null && m.getType().isUnsold()) {
+                    out.add(m);
+                }
             }
-            if (cmd.unit() == null) {
-                throw AppException.invalid("Choose a unit");
-            }
-            String product = Fs.required(cmd.productName(), 80, "Product");
-            long qty = Qty.require(cmd.quantity(), cmd.unit(), "Quantity");
-            String day = deliveryDay(cmd.availableDate());
-            UserProfile me = Fs.await(db.collection(Fs.USERS).document(farmer.uid()).get()).toObject(UserProfile.class);
-            if (me == null || me.getFarmProfile() == null) {
-                throw AppException.forbidden("Complete your farm profile first");
-            }
-
-            HarvestNotice n = new HarvestNotice();
-            n.setFarmerId(farmer.uid());
-            n.setFarmerName(me.getFullName());
-            n.setFarmName(me.getFarmProfile().getFarmName());
-            n.setProductName(product);
-            n.setCategory(cmd.category());
-            n.setUnit(cmd.unit());
-            n.setQuantityHundredths(qty);
-            n.setAvailableDate(day);
-            n.setNote(Fs.clean(cmd.note(), 300));
-            n.setStatus(HarvestNotice.NEW);
-            DocumentReference ref = db.collection(Fs.HARVEST_NOTICES).document();
-            Fs.await(ref.set(n));
-            n.setId(ref.getId());
-            return n;
+            out.sort((a, b) -> Objects.compare(when(b), when(a), Comparator.nullsLast(Comparator.naturalOrder())));
+            return out.size() > MAX_LIST ? out.subList(0, MAX_LIST) : out;
         });
     }
 
-    /** Delivery date as yyyy-MM-dd in Philippine time: today or later, within about two months. */
-    private String deliveryDay(Date date) {
-        if (date == null) {
-            throw AppException.invalid("Choose when you can deliver");
-        }
-        SimpleDateFormat day = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
-        day.setTimeZone(TimeZone.getTimeZone(AppRules.ZONE));
-        long now = clock.getAsLong();
-        String picked = day.format(date);
-        if (picked.compareTo(day.format(new Date(now))) < 0) {
-            throw AppException.invalid("The delivery date cannot be in the past");
-        }
-        if (date.getTime() > now + SIXTY_DAYS_MILLIS) {
-            throw AppException.invalid("Choose a delivery date within the next two months");
-        }
-        return picked;
+    private static Timestamp when(InventoryMovement m) {
+        return m.getAt() != null ? m.getAt() : m.getCreatedAt();
     }
 }

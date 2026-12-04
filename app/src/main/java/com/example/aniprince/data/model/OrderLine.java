@@ -16,6 +16,10 @@ public class OrderLine {
     private long unitPriceCentavos;
     private long lineTotalCentavos;
     private PriceTier priceTier;
+    private String farmerId;
+    private String farmName;
+    private String packContents;
+    private String payoutId;
 
     public OrderLine() {
         // Required by the Firestore object mapper.
@@ -83,5 +87,37 @@ public class OrderLine {
 
     public void setPriceTier(PriceTier priceTier) {
         this.priceTier = priceTier;
+    }
+
+    public String getFarmerId() {
+        return farmerId;
+    }
+
+    public void setFarmerId(String farmerId) {
+        this.farmerId = farmerId;
+    }
+
+    public String getFarmName() {
+        return farmName;
+    }
+
+    public void setFarmName(String farmName) {
+        this.farmName = farmName;
+    }
+
+    public String getPackContents() {
+        return packContents;
+    }
+
+    public void setPackContents(String packContents) {
+        this.packContents = packContents;
+    }
+
+    public String getPayoutId() {
+        return payoutId;
+    }
+
+    public void setPayoutId(String payoutId) {
+        this.payoutId = payoutId;
     }
 }

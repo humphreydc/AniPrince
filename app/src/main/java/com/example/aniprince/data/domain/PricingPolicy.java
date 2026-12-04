@@ -4,8 +4,8 @@ import com.example.aniprince.data.model.PriceTier;
 import com.example.aniprince.data.model.Role;
 
 /**
- * Business buyers get the farmer's bulk price once they order at least the bulk minimum.
- * Everyone else pays the retail price. firestore.rules applies the same rule.
+ * Any buyer gets the listing's bulk price once they order at least the bulk minimum; otherwise the
+ * regular price. firestore.rules apply the same rule to every order line.
  */
 public final class PricingPolicy {
 
@@ -16,8 +16,8 @@ public final class PricingPolicy {
     }
 
     public static PricedLine price(ProductSnapshot p, Role buyerRole, long quantityHundredths) {
-        boolean bulk = buyerRole == Role.BUSINESS_BUYER
-                && p.bulkPriceCentavos() != null
+        // The bulk price is for any buyer who orders at least the bulk minimum (firestore.rules agree).
+        boolean bulk = p.bulkPriceCentavos() != null
                 && p.bulkMinHundredths() != null
                 && quantityHundredths >= p.bulkMinHundredths();
         long unitPrice = bulk ? p.bulkPriceCentavos() : p.priceCentavos();

@@ -26,6 +26,17 @@ public class SaleLine {
     private long saleCentavos;
     private long earningCentavos;
     private Timestamp soldAt;
+    private String orderNo;
+    private String farmName;
+    private String packContents;
+    private long unitPriceCentavos;
+    private long lineTotalCentavos;
+    private long shareRateBps;
+    private long shareCentavos;
+    private String completedDay;
+    private String weekStart;
+    private Timestamp completedAt;
+    private String payoutId;
 
     public SaleLine() {
         // Required by the Firestore object mapper.
@@ -109,5 +120,93 @@ public class SaleLine {
 
     public void setSoldAt(Timestamp soldAt) {
         this.soldAt = soldAt;
+    }
+
+    public String getOrderNo() {
+        return orderNo;
+    }
+
+    public void setOrderNo(String orderNo) {
+        this.orderNo = orderNo;
+    }
+
+    public String getFarmName() {
+        return farmName;
+    }
+
+    public void setFarmName(String farmName) {
+        this.farmName = farmName;
+    }
+
+    public String getPackContents() {
+        return packContents;
+    }
+
+    public void setPackContents(String packContents) {
+        this.packContents = packContents;
+    }
+
+    public long getUnitPriceCentavos() {
+        return unitPriceCentavos;
+    }
+
+    public void setUnitPriceCentavos(long unitPriceCentavos) {
+        this.unitPriceCentavos = unitPriceCentavos;
+    }
+
+    public long getLineTotalCentavos() {
+        return lineTotalCentavos;
+    }
+
+    public void setLineTotalCentavos(long lineTotalCentavos) {
+        this.lineTotalCentavos = lineTotalCentavos;
+    }
+
+    public long getShareRateBps() {
+        return shareRateBps;
+    }
+
+    public void setShareRateBps(long shareRateBps) {
+        this.shareRateBps = shareRateBps;
+    }
+
+    public long getShareCentavos() {
+        return shareCentavos;
+    }
+
+    public void setShareCentavos(long shareCentavos) {
+        this.shareCentavos = shareCentavos;
+    }
+
+    public String getCompletedDay() {
+        return completedDay;
+    }
+
+    public void setCompletedDay(String completedDay) {
+        this.completedDay = completedDay;
+    }
+
+    public String getWeekStart() {
+        return weekStart;
+    }
+
+    public void setWeekStart(String weekStart) {
+        this.weekStart = weekStart;
+    }
+
+    public Timestamp getCompletedAt() {
+        return completedAt;
+    }
+
+    public void setCompletedAt(Timestamp completedAt) {
+        this.completedAt = completedAt;
+    }
+
+    public String getPayoutId() {
+        return payoutId;
+    }
+
+    public void setPayoutId(String payoutId) {
+        this.payoutId = payoutId;
     }
 }

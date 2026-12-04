@@ -26,6 +26,7 @@ import com.example.aniprince.data.domain.Money;
 import com.example.aniprince.data.domain.Qty;
 import com.example.aniprince.data.domain.SalesReport;
 import com.example.aniprince.data.model.Category;
+import com.example.aniprince.data.model.FulfillmentMethod;
 import com.example.aniprince.data.model.OrderStatus;
 import com.example.aniprince.data.model.PaymentMethod;
 import com.example.aniprince.data.model.PaymentStatus;
@@ -201,7 +202,7 @@ final class Ui {
     }
 
     static String price(long centavos, Unit unit) {
-        return money(centavos) + " / " + unit.symbol();
+        return unit == null ? money(centavos) : money(centavos) + " / " + unit.symbol();
     }
 
     static String emoji(Category c) {
@@ -218,6 +219,7 @@ final class Ui {
 
     static String unitLabel(Unit u) {
         return switch (u) {
+            case PACK -> "Pack";
             case KILOGRAM -> "Kilogram (kg)";
             case SACK -> "Sack";
             case BUNDLE -> "Bundle";
@@ -250,19 +252,17 @@ final class Ui {
     }
 
     static String payment(PaymentMethod m) {
-        return switch (m) {
-            case CASH_ON_DELIVERY -> "Cash on delivery";
-            case CASH_ON_PICKUP -> "Cash on pickup";
-            case GCASH -> "GCash";
-            case MAYA -> "Maya";
-            case BANK_TRANSFER -> "Bank transfer";
-        };
+        return m == null ? "" : m.label();
+    }
+
+    static String fulfillment(FulfillmentMethod f) {
+        return f == FulfillmentMethod.DELIVERY ? "Delivery" : "Pickup";
     }
 
     static String paymentStatus(PaymentStatus s) {
         return switch (s) {
             case UNPAID -> "Not paid yet";
-            case FOR_VERIFICATION -> "Payment sent, waiting for the co-op to confirm";
+            case FOR_VERIFICATION -> "Reference sent, waiting for the association to confirm";
             case PAID -> "Paid";
             case REFUND_PENDING -> "Refund due to the buyer";
             case REFUNDED -> "Refunded";

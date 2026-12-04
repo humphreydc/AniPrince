@@ -2,33 +2,38 @@ package com.example.aniprince;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.os.Bundle;
+import android.util.Base64;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-
 import com.example.aniprince.data.AuthUser;
-import com.example.aniprince.data.domain.AppRules;
+import com.example.aniprince.data.domain.OrderTransitions;
 import com.example.aniprince.data.model.DeliveryAddress;
 import com.example.aniprince.data.model.FulfillmentMethod;
 import com.example.aniprince.data.model.Order;
 import com.example.aniprince.data.model.OrderLine;
 import com.example.aniprince.data.model.OrderStatus;
+import com.example.aniprince.data.model.PaymentMethod;
 import com.example.aniprince.data.model.PaymentStatus;
 import com.example.aniprince.data.model.Role;
+import com.example.aniprince.data.model.Settings;
 import com.example.aniprince.data.model.StatusChange;
 import com.example.aniprince.data.repo.OrderRepository;
 import com.google.android.gms.tasks.Task;
-
 import java.util.function.Supplier;
 
 /**
- * One of the buyer's orders with its tracking history and what the buyer may do next: cancel while
- * pending, confirm a delivery, and send an e-wallet payment reference. Co-op staff handle the rest
- * from the co-op website. Farmers never see orders, which hold the buyer's name and address.
+ * One order with its tracking history and receipts. Buyers cancel while it is pending or accepted
+ * and pay by GCash with the association's QR; staff (from the Pickup screen) record cash received
+ * and hand the order over. Everything else happens on the association's website. Farmers never see
+ * orders, which hold the buyer's name and address.
  */
 public class OrderDetailActivity extends AppCompatActivity {
 
@@ -36,6 +41,8 @@ public class OrderDetailActivity extends AppCompatActivity {
 
     private final OrderRepository orders = new OrderRepository();
     private AuthUser user;
+    private Settings settings;
+    private String qrDataUrl;
 
     static void open(Activity from, String orderId) {
         from.startActivity(new Intent(from, OrderDetailActivity.class).putExtra(EXTRA_ID, orderId));
@@ -52,7 +59,18 @@ public class OrderDetailActivity extends AppCompatActivity {
                 return;
             }
             user = u;
-            load();
+            // Settings give the pending time limit and the GCash name and number; the QR is its own document.
+            orders.settings().addOnCompleteListener(this, t -> {
+                settings = t.isSuccessful() ? t.getResult() : null;
+                if (u.role().isBuyer()) {
+                    orders.gcashQr().addOnCompleteListener(this, q -> {
+                        qrDataUrl = q.isSuccessful() ? q.getResult() : null;
+                        load();
+                    });
+                } else {
+                    load();
+                }
+            });
         });
     }
 
@@ -74,9 +92,16 @@ public class OrderDetailActivity extends AppCompatActivity {
         status.setText(Ui.status(o.getStatus()));
         status.setBackgroundResource(Ui.statusBackground(o.getStatus()));
         Ui.set(root, R.id.tvPlaced, getString(R.string.order_detail_placed, Ui.date(o.getPlacedAt())));
-        Ui.set(root, R.id.tvParty, getString(R.string.order_detail_farm, o.getFarmName()));
+        if (o.getOrderReceiptNo() != null) {
+            Ui.set(root, R.id.tvParty, getString(R.string.order_detail_receipt, o.getOrderReceiptNo())
+                    + (user.role().isStaff() ? " · " + o.getBuyerName() + (o.getBuyerPhone() == null ? "" : " · " + o.getBuyerPhone()) : ""));
+        } else {
+            Ui.set(root, R.id.tvParty, o.getFarmName() == null ? "" : getString(R.string.order_detail_farm, o.getFarmName()));
+        }
         Ui.set(root, R.id.tvFulfillment, o.getFulfillment() == FulfillmentMethod.DELIVERY
-                ? getString(R.string.order_detail_delivery) : getString(R.string.order_detail_pickup));
+                ? getString(R.string.order_detail_delivery)
+                : (o.getPickupAddress() == null ? getString(R.string.order_detail_pickup)
+                : getString(R.string.order_detail_pickup_at, o.getPickupAddress())));
         DeliveryAddress a = o.getDeliveryAddress();
         Ui.set(root, R.id.tvAddress, a == null ? "" : a.getRecipientName() + " · " + a.getPhone() + "\n" + a.getStreet()
                 + ", " + (a.getBarangay() == null ? "" : a.getBarangay() + ", ") + a.getMunicipality() + ", "
@@ -99,59 +124,166 @@ public class OrderDetailActivity extends AppCompatActivity {
         for (String id : o.getProductIds()) {
             OrderLine l = o.getItems().get(id);
             if (l != null) {
-                Rows.row(items, Ui.emoji(l.getCategory()) + "  " + l.getProductName(),
-                        Ui.qty(l.getQuantityHundredths(), l.getUnit()) + " × " + Ui.money(l.getUnitPriceCentavos())
-                                + (l.getPriceTier().name().equals("BULK") ? getString(R.string.checkout_bulk_tag) : ""),
-                        Ui.money(l.getLineTotalCentavos()));
+                String detail = Ui.qty(l.getQuantityHundredths(), l.getUnit()) + " × " + Ui.money(l.getUnitPriceCentavos())
+                        + (l.getPriceTier() != null && l.getPriceTier().name().equals("BULK") ? getString(R.string.checkout_bulk_tag) : "");
+                String from = l.getFarmName() == null ? "" : "\n" + l.getFarmName();
+                Rows.row(items, Ui.emoji(l.getCategory()) + "  " + l.getProductName()
+                                + (l.getPackContents() == null ? "" : " (" + l.getPackContents() + ")"),
+                        detail + from, Ui.money(l.getLineTotalCentavos()));
             }
         }
         Ui.set(root, R.id.tvSubtotal, Ui.money(o.getSubtotalCentavos()));
         Ui.set(root, R.id.tvDeliveryFee, Ui.money(o.getDeliveryFeeCentavos()));
         Ui.set(root, R.id.tvTotal, Ui.money(o.getTotalCentavos()));
-        Ui.set(root, R.id.tvPayment, Ui.payment(o.getPaymentMethod())
-                + (o.getPaymentReference() == null ? "" : " · ref " + o.getPaymentReference()));
-        Ui.set(root, R.id.tvPaymentStatus, Ui.paymentStatus(o.getPaymentStatus()));
+        String ref = o.getGcashReference() != null ? o.getGcashReference() : o.getPaymentReference();
+        Ui.set(root, R.id.tvPayment, Ui.payment(o.getPaymentMethod()) + (ref == null ? "" : " · ref " + ref));
+        Ui.set(root, R.id.tvPaymentStatus, Ui.paymentStatus(o.getPaymentStatus())
+                + (o.getPaymentReceiptNo() == null ? "" : " · " + o.getPaymentReceiptNo()));
 
         LinearLayout history = findViewById(R.id.llHistory);
         history.removeAllViews();
         for (StatusChange c : o.getStatusHistory()) {
-            String who = switch (c.getActor()) {
-                case FARMER -> getString(R.string.order_detail_by_coop);
-                case BUYER -> getString(R.string.order_detail_by_buyer);
-                case SYSTEM -> getString(R.string.order_detail_by_system);
-            };
-            Rows.row(history, "● " + Ui.status(c.getTo()), who + (c.getNote() == null ? "" : " · " + c.getNote()),
-                    Ui.date(c.getAt()));
+            String why = c.getReason() != null ? c.getReason() : c.getNote();
+            Rows.row(history, "● " + Ui.status(c.getTo()), who(c) + (why == null ? "" : " · " + why), Ui.date(c.getAt()));
         }
 
         LinearLayout actions = findViewById(R.id.llActions);
         actions.removeAllViews();
-        buyerActions(o, actions);
+        if (user.role().isStaff()) {
+            staffActions(o, actions);
+        } else {
+            buyerActions(o, actions);
+        }
+        if (o.getOrderReceiptNo() != null) {
+            Button receipts = button(actions, getString(R.string.order_action_receipts), false);
+            receipts.setBackgroundResource(R.drawable.bg_button_outline_green);
+            receipts.setTextColor(getColor(R.color.leaf));
+            receipts.setOnClickListener(v -> new AlertDialog.Builder(this)
+                    .setTitle(R.string.order_receipts_title)
+                    .setMessage(Receipts.text(o))
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show());
+        }
+    }
+
+    private String who(StatusChange c) {
+        if (c.getRole() != null) {
+            return switch (c.getRole()) {
+                case "BUYER" -> getString(R.string.order_detail_by_buyer);
+                case "SYSTEM" -> getString(R.string.order_detail_by_system);
+                default -> getString(R.string.order_detail_by_coop)
+                        + (user.role().isStaff() && c.getByName() != null ? " (" + c.getByName() + ")" : "");
+            };
+        }
+        if (c.getActor() == null) {
+            return "";
+        }
+        return switch (c.getActor()) {
+            case BUYER -> getString(R.string.order_detail_by_buyer);
+            case SYSTEM -> getString(R.string.order_detail_by_system);
+            case FARMER, STAFF -> getString(R.string.order_detail_by_coop);
+        };
     }
 
     private void buyerActions(Order o, LinearLayout actions) {
         String id = o.getId();
-        if (o.getStatus() == OrderStatus.PENDING) {
-            long hours = AppRules.PENDING_EXPIRY_MILLIS / 3_600_000L;
-            hint(actions, getString(R.string.order_hint_waiting, hours));
+        long hours = settings == null ? 24 : settings.pendingLimitHours();
+        switch (o.getStatus()) {
+            case PENDING -> hint(actions, getString(R.string.order_hint_waiting, (int) hours));
+            case ACCEPTED -> hint(actions, getString(R.string.order_hint_accepted));
+            case OUT_FOR_DELIVERY -> hint(actions, getString(R.string.order_hint_on_the_way));
+            case READY_FOR_PICKUP -> hint(actions, getString(R.string.order_hint_pickup));
+            default -> {
+                // closed: nothing to do
+            }
+        }
+        boolean gcashDue = o.getPaymentMethod() == PaymentMethod.GCASH && !o.getStatus().isFinal()
+                && (o.getPaymentStatus() == PaymentStatus.UNPAID || o.getPaymentStatus() == PaymentStatus.FOR_VERIFICATION);
+        if (gcashDue) {
+            gcashSection(o, actions);
+        }
+        if (OrderTransitions.buyerCanCancel(o.getStatus())) {
             reasonAction(actions, getString(R.string.order_action_cancel), getString(R.string.order_reason_cancel_buyer),
                     reason -> orders.cancel(user, id, reason));
         }
-        if (o.getStatus() == OrderStatus.OUT_FOR_DELIVERY) {
-            action(actions, getString(R.string.order_action_received), false, () -> orders.complete(user, id));
+    }
+
+    /** The association's GCash QR and the exact amount, then the reference number. */
+    private void gcashSection(Order o, LinearLayout actions) {
+        TextView title = new TextView(this);
+        title.setText(getString(R.string.order_gcash_title, Ui.money(o.getTotalCentavos())));
+        title.setTextSize(16);
+        title.setTextColor(getColor(R.color.ink));
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
+        title.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 6));
+        actions.addView(title);
+        if (o.getPaymentStatus() == PaymentStatus.FOR_VERIFICATION && o.getGcashReference() != null) {
+            hint(actions, getString(R.string.order_gcash_waiting, o.getGcashReference()));
+        } else if (o.getPaymentNote() != null) {
+            hint(actions, getString(R.string.order_gcash_not_found, o.getPaymentNote()));
+        }
+        String account = settings == null ? "" : ((settings.gcashAccountName() == null ? "" : settings.gcashAccountName())
+                + (settings.gcashNumber() == null ? "" : " " + settings.gcashNumber())).trim();
+        Bitmap qr = decode(qrDataUrl);
+        if (qr != null) {
+            ImageView image = new ImageView(this);
+            image.setImageBitmap(qr);
+            image.setAdjustViewBounds(true);
+            image.setBackgroundResource(R.drawable.bg_card);
+            image.setPadding(Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 8));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.dp(this, 240), LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.gravity = android.view.Gravity.CENTER_HORIZONTAL;
+            lp.bottomMargin = Ui.dp(this, 8);
+            actions.addView(image, lp);
+            hint(actions, getString(R.string.order_gcash_steps, account, Ui.money(o.getTotalCentavos())));
+        } else {
+            hint(actions, getString(R.string.order_gcash_no_qr, account, Ui.money(o.getTotalCentavos())));
+        }
+        Button pay = button(actions, getString(o.getPaymentStatus() == PaymentStatus.UNPAID
+                ? R.string.order_action_send_reference : R.string.order_action_resend_reference), false);
+        pay.setOnClickListener(v -> Ui.askText(this, getString(R.string.order_reference_title,
+                        Ui.payment(o.getPaymentMethod()), Ui.money(o.getTotalCentavos())),
+                getString(R.string.order_reference_hint),
+                ref -> run(pay, () -> orders.submitGcashReference(user, o.getId(), ref))));
+    }
+
+    private static Bitmap decode(String dataUrl) {
+        if (dataUrl == null) {
+            return null;
+        }
+        int comma = dataUrl.indexOf(',');
+        if (!dataUrl.startsWith("data:image/") || comma < 0) {
+            return null;
+        }
+        try {
+            byte[] bytes = Base64.decode(dataUrl.substring(comma + 1), Base64.DEFAULT);
+            return BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    /** Staff at the pickup counter: take the cash, then hand the order over. */
+    private void staffActions(Order o, LinearLayout actions) {
+        String name = user.displayName() == null ? "Staff" : user.displayName();
+        boolean open = !o.getStatus().isFinal();
+        if (open && o.getPaymentMethod() == PaymentMethod.CASH && o.getPaymentStatus() == PaymentStatus.UNPAID) {
+            Button cash = button(actions, getString(R.string.order_action_cash_received, Ui.money(o.getTotalCentavos())), false);
+            cash.setOnClickListener(v -> Ui.confirm(this, getString(R.string.order_action_cash_received,
+                            Ui.money(o.getTotalCentavos())),
+                    getString(R.string.order_confirm_cash, Ui.money(o.getTotalCentavos()), o.getOrderNo()),
+                    getString(R.string.common_ok), () -> run(cash, () -> orders.cashReceived(user, name, o.getId()))));
         }
         if (o.getStatus() == OrderStatus.READY_FOR_PICKUP) {
-            hint(actions, getString(R.string.order_hint_pickup));
-        }
-        boolean canPay = !o.getPaymentMethod().isCash() && !o.getStatus().isFinal()
-                && (o.getPaymentStatus() == PaymentStatus.UNPAID || o.getPaymentStatus() == PaymentStatus.FOR_VERIFICATION);
-        if (canPay) {
-            Button pay = button(actions, getString(o.getPaymentStatus() == PaymentStatus.UNPAID
-                    ? R.string.order_action_send_reference : R.string.order_action_resend_reference), false);
-            pay.setOnClickListener(v -> Ui.askText(this, getString(R.string.order_reference_title,
-                            Ui.payment(o.getPaymentMethod()), Ui.money(o.getTotalCentavos())),
-                    getString(R.string.order_reference_hint),
-                    ref -> run(pay, () -> orders.submitPaymentReference(user, id, ref))));
+            if (o.getPaymentStatus() != PaymentStatus.PAID && o.getPaymentMethod() != PaymentMethod.CASH) {
+                hint(actions, getString(R.string.order_hint_staff_gcash));
+            }
+            Button done = button(actions, getString(R.string.order_action_collected), false);
+            done.setEnabled(o.getPaymentStatus() == PaymentStatus.PAID);
+            done.setAlpha(o.getPaymentStatus() == PaymentStatus.PAID ? 1f : 0.5f);
+            done.setOnClickListener(v -> Ui.confirm(this, getString(R.string.order_action_collected),
+                    getString(R.string.order_confirm_collected, o.getOrderNo()), getString(R.string.common_ok),
+                    () -> run(done, () -> orders.collected(user, name, o.getId()))));
         }
     }
 
@@ -168,11 +300,6 @@ public class OrderDetailActivity extends AppCompatActivity {
         lp.bottomMargin = Ui.dp(this, 10);
         actions.addView(b, lp);
         return b;
-    }
-
-    private void action(LinearLayout actions, String label, boolean danger, Supplier<Task<Order>> call) {
-        Button b = button(actions, label, danger);
-        b.setOnClickListener(v -> run(b, call));
     }
 
     private void reasonAction(LinearLayout actions, String label, String question,

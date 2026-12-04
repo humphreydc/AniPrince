@@ -14,7 +14,8 @@ final class Navigation {
 
     static void openHome(Activity from, AuthUser user) {
         Session.set(user);
-        Class<?> target = user.role() == Role.FARMER ? FarmerHomeActivity.class : BuyerHomeActivity.class;
+        Class<?> target = user.role() == Role.FARMER ? FarmerHomeActivity.class
+                : user.role().isStaff() ? PickupActivity.class : BuyerHomeActivity.class;
         Intent intent = new Intent(from, target);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         from.startActivity(intent);

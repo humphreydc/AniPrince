@@ -2,6 +2,7 @@ package com.example.aniprince.data.repo;
 
 import com.example.aniprince.data.AuthUser;
 import com.example.aniprince.data.Fs;
+import com.example.aniprince.data.domain.AppRules;
 import com.example.aniprince.data.domain.Qty;
 import com.example.aniprince.data.error.AppException;
 import com.example.aniprince.data.error.ErrorCode;
@@ -38,7 +39,7 @@ public class CartRepository {
                 .orderBy("addedAt", Query.Direction.ASCENDING).get()).toObjects(CartItem.class));
     }
 
-    /** Adds the product or replaces its quantity (e.g. 2.5 for kilograms, 30 for sacks). */
+    /** Adds the product or replaces its quantity, in whole units (e.g. 3 packs). */
     public Task<CartItem> put(AuthUser user, String productId, BigDecimal quantity) {
         return Fs.background(() -> {
             AuthUser buyer = user.requireBuyer();
@@ -63,6 +64,10 @@ public class CartRepository {
             }
             DocumentReference ref = items(buyer.uid()).document(productId);
             CartItem existing = Fs.await(ref.get()).toObject(CartItem.class);
+            if (existing == null && Fs.await(items(buyer.uid()).get()).size() >= AppRules.MAX_LINES_PER_ORDER) {
+                throw AppException.invalid("One order can have up to " + AppRules.MAX_LINES_PER_ORDER
+                        + " different products. Check out your cart first, then order the rest.");
+            }
             CartItem item = new CartItem();
             item.setId(productId);
             item.setProductId(productId);

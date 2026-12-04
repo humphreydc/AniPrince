@@ -26,7 +26,7 @@ public class DomainRulesTest {
 
     private static ProductSnapshot product(String id, String farmer, Unit unit, long price, Long bulkPrice,
                                            Long bulkMin, long available) {
-        return new ProductSnapshot(id, farmer, "Farmer " + farmer, "Farm " + farmer, "Product " + id,
+        return new ProductSnapshot(id, farmer, "Farmer " + farmer, "Farm " + farmer, "Product " + id, "1 kg pack",
                 Category.VEGETABLES, unit, price, bulkPrice, bulkMin, 100, new StockLevel(available, 0), true);
     }
 
@@ -55,10 +55,11 @@ public class DomainRulesTest {
     }
 
     @Test
-    public void quantitiesAreHundredths() {
-        assertEquals(250, Qty.require(new BigDecimal("2.5"), Unit.KILOGRAM, "Quantity"));
+    public void quantitiesAreWholeUnitsInHundredths() {
         assertEquals(300, Qty.require(new BigDecimal("3.000"), Unit.SACK, "Quantity"));
+        assertEquals(200, Qty.require(new BigDecimal("2"), Unit.PACK, "Quantity"));
         assertEquals(ErrorCode.INVALID_QUANTITY, code(() -> Qty.require(new BigDecimal("2.5"), Unit.SACK, "Quantity")));
+        assertEquals(ErrorCode.INVALID_QUANTITY, code(() -> Qty.require(new BigDecimal("2.5"), Unit.KILOGRAM, "Quantity")));
         assertEquals(ErrorCode.INVALID_QUANTITY, code(() -> Qty.require(new BigDecimal("1.234"), Unit.KILOGRAM, "Quantity")));
         assertEquals(ErrorCode.INVALID_QUANTITY, code(() -> Qty.require(BigDecimal.ZERO, Unit.KILOGRAM, "Quantity")));
         assertEquals("2.5", Qty.format(250));
@@ -78,15 +79,21 @@ public class DomainRulesTest {
 
     @Test
     public void transitions() {
-        OrderTransitions.check(OrderStatus.PENDING, OrderStatus.ACCEPTED, Actor.FARMER, FulfillmentMethod.DELIVERY);
+        OrderTransitions.check(OrderStatus.PENDING, OrderStatus.ACCEPTED, Actor.STAFF, FulfillmentMethod.DELIVERY);
         OrderTransitions.check(OrderStatus.PENDING, OrderStatus.CANCELLED, Actor.BUYER, FulfillmentMethod.PICKUP);
-        OrderTransitions.check(OrderStatus.ACCEPTED, OrderStatus.CANCELLED, Actor.FARMER, FulfillmentMethod.PICKUP);
+        OrderTransitions.check(OrderStatus.PENDING, OrderStatus.CANCELLED, Actor.SYSTEM, FulfillmentMethod.PICKUP);
+        OrderTransitions.check(OrderStatus.ACCEPTED, OrderStatus.CANCELLED, Actor.BUYER, FulfillmentMethod.PICKUP);
+        OrderTransitions.check(OrderStatus.READY_FOR_PICKUP, OrderStatus.COMPLETED, Actor.STAFF, FulfillmentMethod.PICKUP);
         assertEquals(ErrorCode.INVALID_TRANSITION, code(() -> OrderTransitions.check(
                 OrderStatus.PENDING, OrderStatus.ACCEPTED, Actor.BUYER, FulfillmentMethod.DELIVERY)));
         assertEquals(ErrorCode.INVALID_TRANSITION, code(() -> OrderTransitions.check(
-                OrderStatus.ACCEPTED, OrderStatus.CANCELLED, Actor.BUYER, FulfillmentMethod.PICKUP)));
+                OrderStatus.READY_FOR_PICKUP, OrderStatus.CANCELLED, Actor.BUYER, FulfillmentMethod.PICKUP)));
         assertEquals(ErrorCode.INVALID_TRANSITION, code(() -> OrderTransitions.check(
-                OrderStatus.ACCEPTED, OrderStatus.OUT_FOR_DELIVERY, Actor.FARMER, FulfillmentMethod.PICKUP)));
+                OrderStatus.OUT_FOR_DELIVERY, OrderStatus.COMPLETED, Actor.BUYER, FulfillmentMethod.DELIVERY)));
+        assertEquals(ErrorCode.INVALID_TRANSITION, code(() -> OrderTransitions.check(
+                OrderStatus.ACCEPTED, OrderStatus.OUT_FOR_DELIVERY, Actor.STAFF, FulfillmentMethod.PICKUP)));
+        assertTrue(OrderTransitions.buyerCanCancel(OrderStatus.ACCEPTED));
+        assertTrue(!OrderTransitions.buyerCanCancel(OrderStatus.READY_FOR_PICKUP));
         for (OrderStatus to : OrderStatus.values()) {
             for (Actor a : Actor.values()) {
                 assertThrows(AppException.class, () -> OrderTransitions.check(
@@ -100,55 +107,71 @@ public class DomainRulesTest {
     }
 
     @Test
-    public void checkoutSplitsByFarmerWithServerSidePrices() {
+    public void oneOrderForTheWholeCartWithServerSidePrices() {
         Map<String, ProductSnapshot> products = Map.of(
                 "p1", product("p1", "f1", Unit.KILOGRAM, 8000, null, null, 5000),
                 "p2", product("p2", "f2", Unit.BUNDLE, 2500, null, null, 3000),
                 "p3", product("p3", "f1", Unit.SACK, 250000, null, null, 1000));
-        List<CheckoutPlanner.OrderDraft> drafts = CheckoutPlanner.plan("buyer", Role.CUSTOMER,
-                List.of(new CartLine("p1", 250), new CartLine("p2", 400), new CartLine("p3", 100)),
-                products, FulfillmentMethod.DELIVERY);
-        assertEquals(2, drafts.size());
-        assertEquals(270000 + AppRules.DELIVERY_FEE_CENTAVOS, drafts.get(0).totalCentavos());
-        assertEquals(10000 + AppRules.DELIVERY_FEE_CENTAVOS, drafts.get(1).totalCentavos());
+        CheckoutPlanner.OrderDraft d = CheckoutPlanner.plan("buyer", Role.CUSTOMER,
+                List.of(new CartLine("p1", 300), new CartLine("p2", 400), new CartLine("p3", 100)),
+                products, FulfillmentMethod.DELIVERY, 6000);
+        assertEquals(3, d.lines().size());
+        assertEquals(24000 + 10000 + 250000, d.subtotalCentavos());
+        assertEquals(6000, d.deliveryFeeCentavos());
+        assertEquals(24000 + 10000 + 250000 + 6000, d.totalCentavos());
+        assertEquals(0, CheckoutPlanner.plan("buyer", Role.CUSTOMER, List.of(new CartLine("p1", 100)),
+                products, FulfillmentMethod.PICKUP, 6000).deliveryFeeCentavos());
     }
 
     @Test
-    public void bulkPriceOnlyForBusinessBuyersAtTheMinimum() {
+    public void atMostEightProductsPerOrder() {
+        Map<String, ProductSnapshot> products = new java.util.HashMap<>();
+        List<CartLine> lines = new java.util.ArrayList<>();
+        for (int i = 0; i < 9; i++) {
+            products.put("p" + i, product("p" + i, "f1", Unit.PACK, 1000, null, null, 1000));
+            lines.add(new CartLine("p" + i, 100));
+        }
+        assertEquals(ErrorCode.VALIDATION, code(() -> CheckoutPlanner.plan("b", Role.CUSTOMER, lines, products,
+                FulfillmentMethod.PICKUP, 0)));
+        assertEquals(8, CheckoutPlanner.plan("b", Role.CUSTOMER, lines.subList(0, 8), products,
+                FulfillmentMethod.PICKUP, 0).lines().size());
+    }
+
+    @Test
+    public void bulkPriceForAnyBuyerAtTheMinimum() {
         Map<String, ProductSnapshot> products = Map.of("p1", product("p1", "f1", Unit.SACK, 250000, 220000L, 1000L, 4000));
-        CheckoutPlanner.DraftLine biz = CheckoutPlanner.plan("b", Role.BUSINESS_BUYER, List.of(new CartLine("p1", 1000)),
-                products, FulfillmentMethod.PICKUP).get(0).lines().get(0);
-        assertEquals(PriceTier.BULK, biz.tier());
-        assertEquals(2200000, biz.lineTotalCentavos());
-        assertEquals(PriceTier.RETAIL, CheckoutPlanner.plan("c", Role.CUSTOMER, List.of(new CartLine("p1", 1000)),
-                products, FulfillmentMethod.PICKUP).get(0).lines().get(0).tier());
+        CheckoutPlanner.DraftLine bulk = CheckoutPlanner.plan("c", Role.CUSTOMER, List.of(new CartLine("p1", 1000)),
+                products, FulfillmentMethod.PICKUP, 0).lines().get(0);
+        assertEquals(PriceTier.BULK, bulk.tier());
+        assertEquals(2200000, bulk.lineTotalCentavos());
+        assertEquals(PriceTier.RETAIL, CheckoutPlanner.plan("c", Role.CUSTOMER, List.of(new CartLine("p1", 900)),
+                products, FulfillmentMethod.PICKUP, 0).lines().get(0).tier());
+    }
+
+    @Test
+    public void receiptNumbersAndPayoutWeeks() {
+        Date lateUtc = new Date(1796319000000L); // 2026-12-03T17:30:00Z = Dec 4, 1:30 AM in Manila
+        assertEquals("OR-20261204", DocumentNumbers.counterId("OR", lateUtc));
+        assertEquals("OR-20261204-0007", DocumentNumbers.receiptNo("OR-20261204", 7));
+        assertEquals("2026-12-04", DocumentNumbers.isoDay(lateUtc));
+        assertEquals("2026-11-30", DocumentNumbers.weekStart(lateUtc));
+        assertEquals("2026-11-30", DocumentNumbers.weekStart(new Date(1796569200000L))); // Sun Dec 6, 11 PM Manila
+        assertEquals("2026-12-07", DocumentNumbers.weekStart(new Date(1796574600000L))); // Mon Dec 7, 12:30 AM Manila
     }
 
     @Test
     public void checkoutRejectsBadCarts() {
         Map<String, ProductSnapshot> products = Map.of("p1", product("p1", "f1", Unit.KILOGRAM, 8000, null, null, 300));
         assertEquals(ErrorCode.INSUFFICIENT_STOCK, code(() -> CheckoutPlanner.plan("b", Role.CUSTOMER,
-                List.of(new CartLine("p1", 350)), products, FulfillmentMethod.PICKUP)));
+                List.of(new CartLine("p1", 400)), products, FulfillmentMethod.PICKUP, 0)));
         assertEquals(ErrorCode.FORBIDDEN, code(() -> CheckoutPlanner.plan("f1", Role.CUSTOMER,
-                List.of(new CartLine("p1", 100)), products, FulfillmentMethod.PICKUP)));
+                List.of(new CartLine("p1", 100)), products, FulfillmentMethod.PICKUP, 0)));
         assertEquals(ErrorCode.FORBIDDEN, code(() -> CheckoutPlanner.plan("x", Role.FARMER,
-                List.of(new CartLine("p1", 100)), products, FulfillmentMethod.PICKUP)));
+                List.of(new CartLine("p1", 100)), products, FulfillmentMethod.PICKUP, 0)));
         assertEquals(ErrorCode.EMPTY_CART, code(() -> CheckoutPlanner.plan("b", Role.CUSTOMER,
-                List.of(), products, FulfillmentMethod.PICKUP)));
+                List.of(), products, FulfillmentMethod.PICKUP, 0)));
         assertEquals(ErrorCode.INVALID_QUANTITY, code(() -> CheckoutPlanner.plan("b", Role.CUSTOMER,
-                List.of(new CartLine("p1", 50)), products, FulfillmentMethod.PICKUP)));
-    }
-
-    @Test
-    public void atMostFiveLinesPerFarmer() {
-        java.util.HashMap<String, ProductSnapshot> products = new java.util.HashMap<>();
-        java.util.ArrayList<CartLine> lines = new java.util.ArrayList<>();
-        for (int i = 0; i < 6; i++) {
-            products.put("p" + i, product("p" + i, "f1", Unit.KILOGRAM, 1000, null, null, 1000));
-            lines.add(new CartLine("p" + i, 100));
-        }
-        assertEquals(ErrorCode.VALIDATION, code(() -> CheckoutPlanner.plan("b", Role.CUSTOMER, lines, products,
-                FulfillmentMethod.PICKUP)));
+                List.of(new CartLine("p1", 50)), products, FulfillmentMethod.PICKUP, 0)));
     }
 
     @Test

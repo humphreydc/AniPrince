@@ -55,8 +55,12 @@ public final class Commands {
     public record Registration(String fullName, String phone) {
     }
 
-    public record ProfileUpdate(String fullName, String phone, String photoUrl, FarmDetails farm,
-                                BusinessDetails business) {
+    /**
+     * What a person may change on their own profile (firestore.rules allow only these). Null leaves a
+     * value as it is. Farm details, payout details and the role are managed by the association.
+     */
+    public record ProfileUpdate(String fullName, String phone, String photoUrl, Boolean isBusiness,
+                                String businessName) {
     }
 
     public record NewAddress(String label, String recipientName, String phone, String street, String barangay,
@@ -71,10 +75,8 @@ public final class Commands {
                                String after, int limit) {
     }
 
-    public record PlacedOrder(String orderId, String orderNo, String farmName, long totalCentavos) {
-    }
-
-    public record CheckoutResult(String checkoutId, List<PlacedOrder> orders, long grandTotalCentavos,
-                                 List<String> failures) {
+    /** The order a checkout created (one per checkout). */
+    public record PlacedOrder(String orderId, String orderNo, String orderReceiptNo, long totalCentavos,
+                              PaymentMethod paymentMethod) {
     }
 }

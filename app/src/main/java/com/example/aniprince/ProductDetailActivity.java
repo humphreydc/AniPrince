@@ -16,7 +16,6 @@ import com.example.aniprince.data.domain.Money;
 import com.example.aniprince.data.domain.Qty;
 import com.example.aniprince.data.model.Product;
 import com.example.aniprince.data.model.ProductStatus;
-import com.example.aniprince.data.model.Role;
 import com.example.aniprince.data.repo.CartRepository;
 import com.example.aniprince.data.repo.ProductRepository;
 
@@ -42,6 +41,7 @@ public class ProductDetailActivity extends AppCompatActivity {
         setContentView(R.layout.activity_product_detail);
         Ui.topBar(this, getString(R.string.product_detail_title));
         EditText qty = findViewById(R.id.etQty);
+        qty.setInputType(android.text.InputType.TYPE_CLASS_NUMBER); // whole units only
         qty.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -74,9 +74,11 @@ public class ProductDetailActivity extends AppCompatActivity {
             Product p = product;
             View root = findViewById(R.id.main);
             Ui.photo(root, p.getPhotoUrls(), p.getCategory());
-            Ui.set(root, R.id.tvName, p.getName());
-            Ui.set(root, R.id.tvFarm, getString(R.string.product_detail_from, p.getFarmName(),
-                    p.getFarmMunicipality() + ", " + p.getFarmProvince()));
+            Ui.set(root, R.id.tvName, p.getName() + (p.getPackContents() == null ? "" : " (" + p.getPackContents() + ")"));
+            String town = p.getFarmMunicipality() == null ? ""
+                    : p.getFarmMunicipality() + (p.getFarmProvince() == null ? "" : ", " + p.getFarmProvince());
+            Ui.set(root, R.id.tvFarm, town.isEmpty() ? getString(R.string.product_detail_from_farm, p.getFarmName())
+                    : getString(R.string.product_detail_from, p.getFarmName(), town));
             Ui.set(root, R.id.tvPrice, Ui.price(p.getPriceCentavos(), p.getUnit()));
             if (p.getBulkPriceCentavos() != null) {
                 View bulk = findViewById(R.id.tvBulk);
@@ -87,16 +89,35 @@ public class ProductDetailActivity extends AppCompatActivity {
             Ui.set(root, R.id.tvStock, p.isInStock()
                     ? getString(R.string.product_detail_available, Ui.qty(p.getAvailableHundredths(), p.getUnit()))
                     : getString(R.string.my_products_out_of_stock));
-            Ui.set(root, R.id.tvHarvest, getString(R.string.common_harvested_on, Ui.isoDay(p.getHarvestDate())));
+            Ui.set(root, R.id.tvHarvest, p.getSellByDate() != null
+                    ? getString(R.string.my_products_sell_by, Ui.isoDay(p.getSellByDate()))
+                    : getString(R.string.common_harvested_on, Ui.isoDay(p.getHarvestDate())));
             Ui.set(root, R.id.tvMinOrder, getString(R.string.product_detail_min_order, Ui.qty(p.getMinOrderHundredths(), p.getUnit())));
             Ui.set(root, R.id.tvCategory, Ui.emoji(p.getCategory()) + " " + p.getCategory().label());
-            Ui.set(root, R.id.tvDescription, p.getDescription() == null ? "" : p.getDescription());
+            String savings = savings(p);
+            Ui.set(root, R.id.tvDescription, (p.getDescription() == null ? "" : p.getDescription())
+                    + (savings == null ? "" : (p.getDescription() == null ? "" : "\n\n") + savings));
             Ui.set(root, R.id.tvUnit, Ui.unitLabel(p.getUnit()));
-            boolean canBuy = user.role() != Role.FARMER && !p.getFarmerId().equals(user.uid())
+            boolean canBuy = user.role().isBuyer() && !p.getFarmerId().equals(user.uid())
                     && p.getStatus() == ProductStatus.ACTIVE && p.isInStock();
             findViewById(R.id.llBuy).setVisibility(canBuy ? View.VISIBLE : View.GONE);
             ((EditText) findViewById(R.id.etQty)).setText(Qty.format(p.getMinOrderHundredths()));
         });
+    }
+
+    /** "Market price ₱120.00/kg · here ₱95.00/kg (save 21%)", when the pack weight and a market price are known. */
+    private String savings(Product p) {
+        Long market = p.getMarketPricePerKgCentavos();
+        Long grams = p.getPackWeightGrams();
+        if (market == null || grams == null || grams <= 0 || market <= 0) {
+            return null;
+        }
+        long perKg = Math.round(p.getPriceCentavos() * 1000.0 / grams);
+        if (perKg >= market) {
+            return getString(R.string.product_detail_market, Ui.money(market), Ui.money(perKg));
+        }
+        long pct = Math.round((market - perKg) * 100.0 / market);
+        return getString(R.string.product_detail_savings, Ui.money(market), Ui.money(perKg), pct);
     }
 
     private void estimate() {
@@ -107,7 +128,7 @@ public class ProductDetailActivity extends AppCompatActivity {
         String text = "";
         if (q != null && q.signum() > 0 && q.stripTrailingZeros().scale() <= 2) {
             long h = q.setScale(2, java.math.RoundingMode.UNNECESSARY).movePointRight(2).longValue();
-            boolean bulk = user.role() == Role.BUSINESS_BUYER && product.getBulkPriceCentavos() != null
+            boolean bulk = product.getBulkPriceCentavos() != null && product.getBulkMinHundredths() != null
                     && h >= product.getBulkMinHundredths();
             long price = bulk ? product.getBulkPriceCentavos() : product.getPriceCentavos();
             text = getString(bulk ? R.string.product_detail_estimate_bulk : R.string.product_detail_estimate,

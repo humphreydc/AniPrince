@@ -29,6 +29,9 @@ public class InventoryMovement {
     private String reason;
     @ServerTimestamp
     private Timestamp createdAt;
+    private String by;
+    private Timestamp at;
+    private String orderNo;
 
     public InventoryMovement() {
         // Required by the Firestore object mapper.
@@ -152,5 +155,29 @@ public class InventoryMovement {
 
     public void setCreatedAt(Timestamp createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getBy() {
+        return by;
+    }
+
+    public void setBy(String by) {
+        this.by = by;
+    }
+
+    public Timestamp getAt() {
+        return at;
+    }
+
+    public void setAt(Timestamp at) {
+        this.at = at;
+    }
+
+    public String getOrderNo() {
+        return orderNo;
+    }
+
+    public void setOrderNo(String orderNo) {
+        this.orderNo = orderNo;
     }
 }

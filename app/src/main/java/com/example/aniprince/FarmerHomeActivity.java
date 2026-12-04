@@ -46,9 +46,9 @@ public class FarmerHomeActivity extends AppCompatActivity {
         findViewById(R.id.llWeekCard).setOnClickListener(v -> startActivity(new Intent(this, SalesReportActivity.class)));
         findViewById(R.id.actPayouts).setOnClickListener(v -> startActivity(new Intent(this, PayoutsActivity.class)));
         findViewById(R.id.actPrices).setOnClickListener(v -> ListActivity.openMarketPrices(this));
-        findViewById(R.id.actHarvest).setOnClickListener(v -> startActivity(new Intent(this, HarvestNoticesActivity.class)));
+        findViewById(R.id.actHarvest).setOnClickListener(v -> ListActivity.openUnsold(this));
         findViewById(R.id.actNotifications).setOnClickListener(v -> ListActivity.openNotifications(this));
-        findViewById(R.id.llLowStock).setOnClickListener(v -> startActivity(new Intent(this, HarvestNoticesActivity.class)));
+        findViewById(R.id.llLowStock).setOnClickListener(v -> startActivity(new Intent(this, MyProductsActivity.class)));
         findViewById(R.id.btnNotifications).setOnClickListener(v -> ListActivity.openNotifications(this));
     }
 
@@ -94,14 +94,10 @@ public class FarmerHomeActivity extends AppCompatActivity {
             Ui.set(root, R.id.tvLowStock, getString(R.string.farmer_home_low_stock, String.join(", ", low)));
         });
 
-        // Pending payout = everything earned minus what the co-op has released.
+        // Pending payout = earnings on sold lines that no payout includes yet.
         farmer.sales(user).continueWithTask(sales -> {
-            long earned = 0;
-            for (SaleLine s : sales.getResult()) {
-                earned += s.getEarningCentavos();
-            }
-            long lifetime = earned;
-            return farmer.payouts(user).continueWith(p -> SalesReport.payoutSummary(lifetime, p.getResult()));
+            List<SaleLine> lines = sales.getResult();
+            return farmer.payouts(user).continueWith(p -> SalesReport.payoutSummary(lines, p.getResult()));
         }).addOnCompleteListener(this, t -> {
             if (t.isSuccessful()) {
                 Ui.set(root, R.id.tvPendingPayout, Ui.money(t.getResult().pendingCentavos()));

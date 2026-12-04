@@ -1,11 +1,13 @@
 package com.example.aniprince.data.model;
 
 /**
- * Selling units. Only units that can be weighed allow fractions (2.5 kg is fine, 2.5 sacks is not).
- * Add a constant here to support another unit; Firestore stores the constant name.
+ * Selling units. Listings sell whole units only (a pack, a sack, a kilogram); what one unit holds is
+ * in the product's packContents. Add a constant here (and in firestore.rules) to support another
+ * unit; Firestore stores the constant name.
  */
 public enum Unit {
-    KILOGRAM("kg", true),
+    PACK("pack", false),
+    KILOGRAM("kg", false),
     SACK("sack", false),
     BUNDLE("bundle", false),
     PIECE("pc", false),

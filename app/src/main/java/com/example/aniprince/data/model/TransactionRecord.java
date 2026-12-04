@@ -34,6 +34,9 @@ public class TransactionRecord {
     private String note;
     @ServerTimestamp
     private Timestamp createdAt;
+    private String by;
+    private String byName;
+    private String role;
 
     public TransactionRecord() {
         // Required by the Firestore object mapper.
@@ -173,5 +176,29 @@ public class TransactionRecord {
 
     public void setCreatedAt(Timestamp createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getBy() {
+        return by;
+    }
+
+    public void setBy(String by) {
+        this.by = by;
+    }
+
+    public String getByName() {
+        return byName;
+    }
+
+    public void setByName(String byName) {
+        this.byName = byName;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
     }
 }

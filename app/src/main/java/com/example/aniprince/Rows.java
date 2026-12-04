@@ -20,7 +20,9 @@ final class Rows {
         View row = Ui.inflate(parent, R.layout.item_product);
         Ui.photo(row, p.getPhotoUrls(), p.getCategory());
         Ui.set(row, R.id.tvName, p.getName());
-        Ui.set(row, R.id.tvFarm, p.getFarmName() + " · " + p.getFarmMunicipality());
+        Ui.set(row, R.id.tvFarm, p.getPackContents() != null && !p.getPackContents().isEmpty()
+                ? p.getFarmName() + " · " + p.getPackContents()
+                : p.getFarmName() + (p.getFarmMunicipality() == null ? "" : " · " + p.getFarmMunicipality()));
         Ui.set(row, R.id.tvPrice, Ui.price(p.getPriceCentavos(), p.getUnit()));
         Ui.set(row, R.id.tvStock, p.isInStock()
                 ? Ui.qty(p.getAvailableHundredths(), p.getUnit()) + " left" : "Out of stock");
@@ -32,7 +34,9 @@ final class Rows {
     static View order(Activity a, ViewGroup parent, Order o) {
         View row = Ui.inflate(parent, R.layout.item_order);
         Ui.set(row, R.id.tvOrderNo, o.getOrderNo());
-        Ui.set(row, R.id.tvParty, o.getFarmName());
+        Ui.set(row, R.id.tvParty, o.getFarmName() != null ? o.getFarmName()
+                : (o.getFulfillment() == null ? "" : Ui.fulfillment(o.getFulfillment())
+                + (o.getOrderReceiptNo() == null ? "" : " · " + o.getOrderReceiptNo())));
         Ui.set(row, R.id.tvItems, summary(o));
         Ui.set(row, R.id.tvDate, Ui.date(o.getPlacedAt()));
         Ui.set(row, R.id.tvTotal, Ui.money(o.getTotalCentavos()));
@@ -63,7 +67,8 @@ final class Rows {
             if (b.length() > 0) {
                 b.append(", ");
             }
-            b.append(Qty.format(l.getQuantityHundredths())).append(' ').append(l.getUnit().symbol()).append(' ')
+            b.append(Qty.format(l.getQuantityHundredths())).append(' ')
+                    .append(l.getUnit() == null ? "" : l.getUnit().symbol()).append(' ')
                     .append(l.getProductName());
         }
         return b.toString();

@@ -56,11 +56,11 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".PayoutsActivity"
+            android:name=".PickupActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".HarvestNoticesActivity"
+            android:name=".PayoutsActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity

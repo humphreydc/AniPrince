@@ -1,6 +1,5 @@
 package com.example.aniprince;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.CheckBox;
@@ -29,8 +28,8 @@ public class MyProductsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_my_products);
         Ui.insets(this);
-        findViewById(R.id.btnHarvestNotice).setOnClickListener(v ->
-                startActivity(new Intent(this, HarvestNoticesActivity.class)));
+        // Farmers can't add stock from the app: the association records goods at intake.
+        findViewById(R.id.btnHarvestNotice).setVisibility(View.GONE);
         ((CheckBox) findViewById(R.id.cbShowArchived)).setOnCheckedChangeListener((b, checked) -> load());
     }
 
@@ -73,7 +72,7 @@ public class MyProductsActivity extends AppCompatActivity {
     private void bind(LinearLayout list, Product p) {
         View row = Ui.inflate(list, R.layout.item_my_product);
         Ui.photo(row, p.getPhotoUrls(), p.getCategory());
-        Ui.set(row, R.id.tvName, p.getName());
+        Ui.set(row, R.id.tvName, p.getName() + (p.getPackContents() == null ? "" : " (" + p.getPackContents() + ")"));
         String price = getString(R.string.my_products_coop_price, Ui.price(p.getPriceCentavos(), p.getUnit()));
         if (p.getBulkPriceCentavos() != null) {
             price += getString(R.string.my_products_bulk_suffix, Ui.money(p.getBulkPriceCentavos()),
@@ -85,7 +84,9 @@ public class MyProductsActivity extends AppCompatActivity {
             stock += getString(R.string.my_products_on_hold, Ui.qty(p.getReservedHundredths(), p.getUnit()));
         }
         Ui.set(row, R.id.tvStock, stock);
-        Ui.set(row, R.id.tvHarvest, getString(R.string.common_harvested_on, Ui.isoDay(p.getHarvestDate())));
+        Ui.set(row, R.id.tvHarvest, p.getSellByDate() != null
+                ? getString(R.string.my_products_sell_by, Ui.isoDay(p.getSellByDate()))
+                : getString(R.string.common_harvested_on, Ui.isoDay(p.getHarvestDate())));
         TextView status = row.findViewById(R.id.tvStatus);
         if (p.getStatus() == ProductStatus.ARCHIVED) {
             status.setText(R.string.my_products_archived);
