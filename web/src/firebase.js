@@ -1,8 +1,7 @@
 // Connects to the same Firebase project as the Android app.
 //
 // On Firebase Hosting the config comes from the reserved URL /__/firebase/init.json, so nothing has
-// to be pasted. For `npm run dev` on your computer, put the web app's config in
-// src/firebase-config.js (Firebase console → Project settings → Your apps → Web app).
+// to be pasted. On GitHub Pages and for `npm run dev`, it comes from src/firebase-config.js.
 // Set VITE_USE_EMULATOR=1 to use the local emulators instead (see web/README.md).
 import { initializeApp, deleteApp } from 'firebase/app';
 import {
@@ -16,6 +15,7 @@ const useEmulator = import.meta.env.VITE_USE_EMULATOR === '1';
 
 async function loadConfig() {
   if (useEmulator) return { apiKey: 'demo-key', authDomain: 'localhost', projectId: localConfig.projectId || 'aniprince', appId: 'demo' };
+  if (localConfig.apiKey && localConfig.appId) return localConfig;
   try {
     const res = await fetch('/__/firebase/init.json', { cache: 'no-store' });
     if (res.ok) return await res.json();
@@ -23,7 +23,7 @@ async function loadConfig() {
     // Not on Firebase Hosting.
   }
   if (!localConfig.apiKey || !localConfig.appId) {
-    throw new Error('Firebase is not configured. Deploy to Firebase Hosting, or fill in web/src/firebase-config.js.');
+    throw new Error('Firebase is not configured. Set the FIREBASE_API_KEY and FIREBASE_APP_ID repository variables (GitHub Pages), deploy to Firebase Hosting, or fill in web/src/firebase-config.js.');
   }
   return localConfig;
 }

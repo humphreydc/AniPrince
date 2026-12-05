@@ -3,7 +3,7 @@ import { dateTime, orderLines, peso, qtyText, shortDay, percent, PAYMENT_STATUS,
 import { escapeHtml as e, printHtml } from './dom.js';
 import { store } from '../store.js';
 
-const logo = () => `${location.origin}/logo.png`;
+const logo = () => new URL('logo.png', document.baseURI).href;
 
 function header(title, no) {
   const s = store.settings;

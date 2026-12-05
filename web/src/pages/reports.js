@@ -88,7 +88,7 @@ export function render(root, ctx) {
       const { jsPDF } = await import('jspdf');
       const { autoTable } = await import('jspdf-autotable');
       const pdf = new jsPDF({ unit: 'pt', format: 'a4' });
-      const logo = await fetch('/logo.png').then((x) => x.blob()).then((b) => new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(b); })).catch(() => null);
+      const logo = await fetch('logo.png').then((x) => x.blob()).then((b) => new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(b); })).catch(() => null);
       if (logo) pdf.addImage(logo, 'PNG', 40, 30, 44, 36);
       pdf.setFontSize(16); pdf.setTextColor(21, 77, 42);
       pdf.text('AniPrince Farmers\' Association', 92, 46);

@@ -52,7 +52,7 @@ async function boot() {
   try {
     fb = await initFirebase();
   } catch (e) {
-    clear(appEl, h('div', { class: 'boot' }, h('img', { src: '/logo.png', width: 88, height: 72, alt: '' }),
+    clear(appEl, h('div', { class: 'boot' }, h('img', { src: 'logo.png', width: 88, height: 72, alt: '' }),
       h('p', { class: 'banner error' }, e.message)));
     return;
   }
@@ -118,7 +118,7 @@ function showLogin(fb, { error, uid } = {}) {
     msg.textContent = 'If that email has an account, a password reset link is on its way.';
   } }, 'Forgot password?'));
   clear(appEl, h('div', { class: 'login' },
-    h('div', { class: 'hero' }, h('div', h('img', { src: '/logo.png', alt: 'AniPrince' }),
+    h('div', { class: 'hero' }, h('div', h('img', { src: 'logo.png', alt: 'AniPrince' }),
       h('h1', 'AniPrince Association'), h('p', 'Intake, listings, orders, payments and farmer payouts, in one place. Everything you do here shows up in the AniPrince app right away.')),
     h('p', { class: 'small', style: 'color:#cfe3d3' }, `Project: ${fb.projectId}`)),
     h('div', { class: 'panel' }, form)));
@@ -131,7 +131,7 @@ function showPasswordChange(fb, user) {
   const msg = h('div', { class: 'banner info' }, 'You signed in with a temporary password. Choose your own to continue.');
   const submit = h('button', { type: 'submit' }, 'Save password');
   clear(appEl, h('div', { class: 'login' },
-    h('div', { class: 'hero' }, h('div', h('img', { src: '/logo.png', alt: 'AniPrince' }), h('h1', `Welcome, ${ctx.me.name}`))),
+    h('div', { class: 'hero' }, h('div', h('img', { src: 'logo.png', alt: 'AniPrince' }), h('h1', `Welcome, ${ctx.me.name}`))),
     h('div', { class: 'panel' }, h('form', {
       onsubmit: async (e) => {
         e.preventDefault();
@@ -167,13 +167,13 @@ function startApp() {
   contentEl = h('main', { class: 'content', id: 'content' });
   shellEl = h('div', { class: 'shell' },
     h('aside', { class: 'sidebar' },
-      h('div', { class: 'brand' }, h('img', { src: '/logo.png', alt: '' }), h('div', h('b', 'AniPrince'), h('span', 'Association website'))),
+      h('div', { class: 'brand' }, h('img', { src: 'logo.png', alt: '' }), h('div', h('b', 'AniPrince'), h('span', 'Association website'))),
       navEl,
       h('div', { class: 'me' }, h('b', ctx.me.name), h('span', `${isAdmin ? 'Admin' : 'Staff'} · ${ctx.me.email ?? ''}`),
         h('button', { class: 'secondary small', onclick: () => signOut(ctx.auth) }, 'Sign out'))),
     h('div', { class: 'main' },
       h('div', { class: 'topbar' }, h('button', { class: 'ghost', style: 'color:#fff', 'aria-label': 'Menu', onclick: () => shellEl.classList.toggle('nav-open') }, icon('menu')),
-        h('img', { src: '/logo.png', alt: '' }), h('b', 'AniPrince')),
+        h('img', { src: 'logo.png', alt: '' }), h('b', 'AniPrince')),
       contentEl));
   clear(appEl, shellEl);
   drawNav();
