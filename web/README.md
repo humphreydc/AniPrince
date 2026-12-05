@@ -48,16 +48,15 @@ The workflow `.github/workflows/website-pages.yml` builds `web/` on every push t
 branch and publishes it to the `gh-pages` branch. The site is then at
 **https://humphreydc.github.io/AniPrince/**. One-time setup:
 
-1. **Firebase console → Project settings → General → Your apps → Add app → Web (`</>`)** (skip if
-   you already did it for Firebase Hosting). Copy `apiKey` and `appId` from its config.
-2. **GitHub → repository Settings → Secrets and variables → Actions → Variables → New repository
-   variable**: `FIREBASE_API_KEY` and `FIREBASE_APP_ID` with those values. They are not secrets.
-3. **GitHub → Actions → Website to GitHub Pages → Run workflow** (branch `website`).
-4. **GitHub → Settings → Pages → Source: Deploy from a branch → `gh-pages`, `/ (root)` → Save.**
-5. **Firebase console → Authentication → Settings → Authorized domains → Add domain →
+1. **GitHub → Settings → Pages → Source: Deploy from a branch → `gh-pages`, `/ (root)` → Save.**
+2. **Firebase console → Authentication → Settings → Authorized domains → Add domain →
    `humphreydc.github.io`**, so sign-in works there.
-6. The rules are not deployed by GitHub. Deploy them once with the Firebase CLI from this branch:
+3. The rules are not deployed by GitHub. Deploy them once with the Firebase CLI from this branch:
    `firebase deploy --only firestore:rules`.
+
+The Firebase web app config (`apiKey`, `appId`) is in `web/src/firebase-config.js`. The repository
+variables `FIREBASE_API_KEY` and `FIREBASE_APP_ID` override it if set. To republish by hand:
+**Actions → Website to GitHub Pages → Run workflow**.
 
 ## 2. Create the first admin (one time)
 
@@ -89,9 +88,7 @@ npm install
 npm run dev          # http://localhost:5173
 ```
 
-For `npm run dev` against the real project, paste the web app's `apiKey` and `appId` into
-`src/firebase-config.js` (Project settings → Your apps → Web app → Config). These values are not
-secrets.
+`npm run dev` uses the real project with the config in `src/firebase-config.js`.
 
 To try it without touching real data, use the emulators:
 
