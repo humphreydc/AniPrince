@@ -41,6 +41,24 @@ the free Spark plan.
 7. Sync Gradle in Android Studio and run the app.
 8. Optional, but needed for **Continue with Google** and nice for **Forgot password**: see below.
 
+### Firebase web app (the association website)
+
+The website uses this registered web app. The same values are in `web/src/firebase-config.js` on
+the `website` branch. They are not secrets: `firebase/firestore.rules` controls access.
+
+```js
+apiKey: "AIzaSyBYUsfCKkq_ItwkxxNqhR7VkprKidn8J0I",
+authDomain: "aniprince.firebaseapp.com",
+projectId: "aniprince",
+storageBucket: "aniprince.firebasestorage.app",
+messagingSenderId: "113191553425",
+appId: "1:113191553425:web:ad426ff0138c9d5b87f230"
+```
+
+The website is published at https://humphreydc.github.io/AniPrince/ (GitHub Pages, from the
+`website` branch) and can also go on Firebase Hosting (https://aniprince.web.app). For GitHub
+Pages, add `humphreydc.github.io` under **Authentication → Settings → Authorized domains**.
+
 ### Google sign-in and password reset
 
 **Continue with Google** (login and register screens). Until these steps are done the button
