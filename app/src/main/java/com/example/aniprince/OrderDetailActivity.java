@@ -230,6 +230,7 @@ public class OrderDetailActivity extends AppCompatActivity {
             image.setImageBitmap(qr);
             image.setAdjustViewBounds(true);
             image.setBackgroundResource(R.drawable.bg_card);
+            image.setElevation(getResources().getDimension(R.dimen.card_elevation));
             image.setPadding(Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 8));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.dp(this, 240), LinearLayout.LayoutParams.WRAP_CONTENT);
             lp.gravity = android.view.Gravity.CENTER_HORIZONTAL;

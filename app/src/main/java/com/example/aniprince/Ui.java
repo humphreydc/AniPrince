@@ -308,6 +308,8 @@ final class Ui {
         ImageView image = row.findViewById(R.id.ivPhoto);
         TextView emoji = row.findViewById(R.id.tvEmoji);
         emoji.setText(emoji(category));
+        // Clip the photo to the rounded thumbnail tile behind it.
+        if (image.getParent() instanceof View tile) tile.setClipToOutline(true);
         if (photoUrls != null && !photoUrls.isEmpty()) {
             image.setVisibility(View.VISIBLE);
             Glide.with(image).load(photoUrls.get(0)).centerCrop().into(image);

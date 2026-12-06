@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- White navigation bar with dark buttons, so the bottom of every screen matches the white app
+         bar above it. Needs Android 8.1 (API 27) for dark navigation-bar buttons. -->
+    <style name="Theme.AniPrince" parent="Base.Theme.AniPrince">
+        <item name="android:navigationBarColor">@color/surface</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/cream"
+    android:background="@color/page"
     android:orientation="vertical"
     tools:context=".CheckoutActivity">
 
@@ -40,6 +40,9 @@
                 android:layout_height="wrap_content"
                 android:checkedButton="@+id/rbPickup"
                 android:background="@drawable/bg_card"
+                android:elevation="@dimen/card_elevation"
+                android:outlineAmbientShadowColor="@color/shadow_ambient"
+                android:outlineSpotShadowColor="@color/shadow_spot"
                 android:padding="12dp"
                 android:layout_marginBottom="6dp">
 
@@ -67,6 +70,7 @@
 
             <LinearLayout
                 android:id="@+id/llAddressSection"
+                android:clipChildren="false"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
@@ -84,6 +88,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_card"
+                    android:elevation="@dimen/card_elevation"
+                    android:outlineAmbientShadowColor="@color/shadow_ambient"
+                    android:outlineSpotShadowColor="@color/shadow_spot"
                     android:padding="12dp" />
 
                 <TextView
@@ -122,6 +129,9 @@
                 android:layout_height="wrap_content"
                 android:checkedButton="@+id/rbCash"
                 android:background="@drawable/bg_card"
+                android:elevation="@dimen/card_elevation"
+                android:outlineAmbientShadowColor="@color/shadow_ambient"
+                android:outlineSpotShadowColor="@color/shadow_spot"
                 android:padding="12dp"
                 android:layout_marginBottom="6dp">
 
@@ -181,6 +191,9 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:background="@drawable/bg_card"
+                android:elevation="@dimen/card_elevation"
+                android:outlineAmbientShadowColor="@color/shadow_ambient"
+                android:outlineSpotShadowColor="@color/shadow_spot"
                 android:padding="12dp" />
 
             <TextView

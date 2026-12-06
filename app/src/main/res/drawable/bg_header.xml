@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Green header on the home screens; rounded bottom edge echoes the welcome screen's sheet. -->
+<!-- Green header on the home screens: a gentle leaf gradient for depth, rounded bottom edge. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/leaf" />
-    <corners android:bottomLeftRadius="24dp" android:bottomRightRadius="24dp" />
+    <gradient android:angle="315" android:startColor="@color/leaf_dark" android:endColor="@color/leaf" />
+    <corners android:bottomLeftRadius="28dp" android:bottomRightRadius="28dp" />
 </shape>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Bottom bar: white with a hairline on top instead of a heavy shadow. -->
+<!-- Bottom bar: white, lifted by android:elevation="@dimen/nav_elevation" so it casts a soft
+     shadow up over the page, with a hairline on top for older phones that draw lighter shadows. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item><shape android:shape="rectangle"><solid android:color="@color/line_soft" /></shape></item>
     <item android:top="1dp"><shape android:shape="rectangle"><solid android:color="@color/surface" /></shape></item>

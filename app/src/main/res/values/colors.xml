@@ -1,41 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   AniPrince palette, used on every screen.
-  A deep leaf green for trust and "fresh produce", a warm cream page like market paper bags, and a
-  harvest-gold accent. Ink on cream and white on leaf keep contrast high so screens read well
-  outdoors in sunlight. Use these names in layouts and code; avoid raw hex values.
+  Pure white pages with crisp white cards lifted by soft shadows, a deep leaf green for trust and
+  "fresh produce", and a harvest-gold accent. Greys are neutral with a faint green cast so they sit
+  well next to the brand green. Use these names in layouts and code; avoid raw hex values.
 -->
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
     <!-- Brand -->
-    <color name="leaf">#FF1F6B3A</color>
-    <color name="leaf_dark">#FF154D2A</color>
-    <color name="leaf_disabled">#FF9DBBA5</color>
-    <color name="leaf_tint">#FFE7F1E8</color>
+    <color name="leaf">#FF1B6B3A</color>
+    <color name="leaf_dark">#FF124A28</color>
+    <color name="leaf_deep">#FF0D3B20</color>
+    <color name="leaf_disabled">#FFA9C4B2</color>
+    <color name="leaf_tint">#FFEAF4EC</color>
     <color name="gold">#FFE0A526</color>
     <color name="gold_ink">#FF8A5A00</color>
-    <color name="gold_tint">#FFFBF0D5</color>
+    <color name="gold_tint">#FFFDF4DE</color>
 
     <!-- Surfaces -->
-    <color name="cream">#FFFBF7EF</color>
-    <color name="sand">#FFF3EBDC</color>
+    <!-- App icon background only (the launcher keeps its warm brand tile). -->
+    <color name="brand_cream">#FFFBF7EF</color>
+    <color name="page">#FFFFFFFF</color>
+    <color name="sand">#FFF4F6F5</color>
     <color name="surface">#FFFFFFFF</color>
-    <color name="line">#FFDDD5C4</color>
-    <color name="line_soft">#FFECE5D6</color>
+    <color name="line">#FFDCE1DE</color>
+    <color name="line_soft">#FFECEFED</color>
+
+    <!-- Shadows (Android 9+ tints elevation shadows with these; older versions use black) -->
+    <color name="shadow_ambient">#FF0F2417</color>
+    <color name="shadow_spot">#FF0F2417</color>
 
     <!-- Text -->
-    <color name="ink">#FF1F2A22</color>
-    <color name="muted">#FF5E685F</color>
-    <color name="hint">#FF9AA19A</color>
+    <color name="ink">#FF15201A</color>
+    <color name="muted">#FF5C6761</color>
+    <color name="hint">#FF98A19C</color>
     <color name="on_leaf_muted">#FFCFE3D3</color>
-    <color name="nav_inactive">#FF8A928B</color>
+    <color name="nav_inactive">#FF8C9590</color>
 
     <!-- Status -->
     <color name="danger">#FFB3261E</color>
-    <color name="danger_tint">#FFFBE6E4</color>
+    <color name="danger_tint">#FFFCEBE9</color>
     <color name="info">#FF2C5D8A</color>
-    <color name="info_tint">#FFE4EDF6</color>
+    <color name="info_tint">#FFE8F0F8</color>
     <color name="scrim_light">#33FFFFFF</color>
 </resources>

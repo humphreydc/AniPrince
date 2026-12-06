@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Welcome screen. Design choices:
-  - Green "field" header with the logo on a cream circle, so the brand is the first thing seen.
-  - A cream sheet rises over it, like a market stall awning, holding three plain-language
+  - Green "field" header with the logo on a white circle, so the brand is the first thing seen.
+  - A white sheet rises over it, like a market stall awning, holding three plain-language
     reasons to use the co-op market (where it comes from, price, how it arrives).
   - One strong primary action (create an account) and a quieter outline action (log in).
   - A small tip tells co-op farmers to log in with the account the co-op made for them,

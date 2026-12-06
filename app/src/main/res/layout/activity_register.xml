@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Register (customers only). Design choices:
-  - Same cream page, labels-above-fields and green focus outline as Login, so the two feel like one flow.
+  - Same white page, labels-above-fields and green focus outline as Login, so the two feel like one flow.
   - No "I am a customer / farmer / business" picker: everyone who signs up here is a customer.
     Co-op farmers get their account from the co-op, and the tip card tells them to log in instead.
   - Fields are in the order people know them (name, email, mobile, password), with example
@@ -15,7 +15,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/cream"
+    android:background="@color/page"
     android:fillViewport="true"
     android:scrollbars="none"
     tools:context=".RegisterActivity">

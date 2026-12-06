@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Profile avatar: harvest-gold ring around a cream disc with the person's initials. -->
+<!-- Profile avatar: harvest-gold ring around a soft gold disc with the person's initials. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
     <solid android:color="@color/gold_tint" />
     <stroke android:width="3dp" android:color="@color/gold" />

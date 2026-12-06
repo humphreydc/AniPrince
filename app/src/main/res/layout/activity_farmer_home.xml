@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/cream"
+    android:background="@color/page"
     android:orientation="vertical"
     tools:context=".FarmerHomeActivity">
 
@@ -15,6 +15,9 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:background="@drawable/bg_header"
+        android:elevation="6dp"
+        android:outlineAmbientShadowColor="@color/shadow_ambient"
+        android:outlineSpotShadowColor="@color/shadow_spot"
         android:gravity="center_vertical"
         android:paddingStart="20dp"
         android:paddingEnd="20dp"
@@ -72,6 +75,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal">
+                android:clipChildren="false"
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -79,6 +83,9 @@
                     android:orientation="vertical"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card"
+                    android:elevation="@dimen/card_elevation"
+                    android:outlineAmbientShadowColor="@color/shadow_ambient"
+                    android:outlineSpotShadowColor="@color/shadow_spot"
                     android:padding="12dp"
                     android:layout_margin="4dp">
 
@@ -106,6 +113,9 @@
                     android:orientation="vertical"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card"
+                    android:elevation="@dimen/card_elevation"
+                    android:outlineAmbientShadowColor="@color/shadow_ambient"
+                    android:outlineSpotShadowColor="@color/shadow_spot"
                     android:padding="12dp"
                     android:layout_margin="4dp">
 
@@ -133,6 +143,9 @@
                     android:orientation="vertical"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card"
+                    android:elevation="@dimen/card_elevation"
+                    android:outlineAmbientShadowColor="@color/shadow_ambient"
+                    android:outlineSpotShadowColor="@color/shadow_spot"
                     android:padding="12dp"
                     android:layout_margin="4dp">
 
@@ -161,6 +174,9 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:background="@drawable/bg_card"
+                android:elevation="@dimen/card_elevation"
+                android:outlineAmbientShadowColor="@color/shadow_ambient"
+                android:outlineSpotShadowColor="@color/shadow_spot"
                 android:padding="16dp"
                 android:layout_marginBottom="12dp"
                 android:layout_marginTop="12dp"
@@ -204,7 +220,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
+                android:clipChildren="false"
                 android:background="@drawable/bg_card"
+                android:elevation="@dimen/card_elevation"
+                android:outlineAmbientShadowColor="@color/shadow_ambient"
+                android:outlineSpotShadowColor="@color/shadow_spot"
                 android:padding="8dp">
 
                 <LinearLayout
@@ -302,8 +322,12 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
+                android:clipChildren="false"
                 android:layout_marginTop="8dp"
                 android:background="@drawable/bg_card"
+                android:elevation="@dimen/card_elevation"
+                android:outlineAmbientShadowColor="@color/shadow_ambient"
+                android:outlineSpotShadowColor="@color/shadow_spot"
                 android:padding="8dp">
 
                 <LinearLayout
