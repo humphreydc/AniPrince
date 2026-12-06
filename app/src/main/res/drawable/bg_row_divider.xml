@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hairline above a row that sits inside a card (rows after the first), instead of a nested card. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:gravity="top" android:height="1dp">
+        <shape android:shape="rectangle"><solid android:color="@color/line_soft" /></shape>
+    </item>
+</layer-list>

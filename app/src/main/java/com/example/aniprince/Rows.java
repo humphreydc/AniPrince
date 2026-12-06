@@ -54,7 +54,31 @@ final class Rows {
         sub.setText(subtitle == null ? "" : subtitle);
         sub.setVisibility(subtitle == null || subtitle.isEmpty() ? View.GONE : View.VISIBLE);
         Ui.set(row, R.id.tvRowMeta, meta == null ? "" : meta);
+        if (insideCard(parent)) {
+            // Already inside a card: plain rows split by hairlines, not cards within a card.
+            int v = Ui.dp(parent.getContext(), 10);
+            int h = Ui.dp(parent.getContext(), 4);
+            boolean first = parent.indexOfChild(row) == 0;
+            row.setBackgroundResource(first ? 0 : R.drawable.bg_row_divider);
+            row.setElevation(0);
+            row.setPadding(h, v, h, v);
+            ViewGroup.LayoutParams lp = row.getLayoutParams();
+            if (lp instanceof ViewGroup.MarginLayoutParams m) {
+                m.bottomMargin = 0;
+                row.setLayoutParams(m);
+            }
+        }
         return row;
+    }
+
+    /** True when a parent up the tree is a lifted card (cards are the only raised views on a page). */
+    private static boolean insideCard(View v) {
+        for (View p = v; p != null; p = p.getParent() instanceof View parent ? parent : null) {
+            if (p.getElevation() > 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     static String summary(Order o) {
