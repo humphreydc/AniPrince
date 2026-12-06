@@ -127,7 +127,7 @@ public class OrderDetailActivity extends AppCompatActivity {
                 String detail = Ui.qty(l.getQuantityHundredths(), l.getUnit()) + " × " + Ui.money(l.getUnitPriceCentavos())
                         + (l.getPriceTier() != null && l.getPriceTier().name().equals("BULK") ? getString(R.string.checkout_bulk_tag) : "");
                 String from = l.getFarmName() == null ? "" : "\n" + l.getFarmName();
-                Rows.row(items, Ui.emoji(l.getCategory()) + "  " + l.getProductName()
+                Rows.row(items, l.getProductName()
                                 + (l.getPackContents() == null ? "" : " (" + l.getPackContents() + ")"),
                         detail + from, Ui.money(l.getLineTotalCentavos()));
             }
@@ -144,7 +144,10 @@ public class OrderDetailActivity extends AppCompatActivity {
         history.removeAllViews();
         for (StatusChange c : o.getStatusHistory()) {
             String why = c.getReason() != null ? c.getReason() : c.getNote();
-            Rows.row(history, "● " + Ui.status(c.getTo()), who(c) + (why == null ? "" : " · " + why), Ui.date(c.getAt()));
+            View row = Rows.row(history, Ui.status(c.getTo()), who(c) + (why == null ? "" : " · " + why), Ui.date(c.getAt()));
+            TextView step = row.findViewById(R.id.tvRowTitle);
+            step.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_status_dot, 0, 0, 0);
+            step.setCompoundDrawablePadding(Ui.dp(this, 8));
         }
 
         LinearLayout actions = findViewById(R.id.llActions);
