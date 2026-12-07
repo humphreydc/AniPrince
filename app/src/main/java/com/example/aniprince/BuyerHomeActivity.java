@@ -68,7 +68,7 @@ public class BuyerHomeActivity extends AppCompatActivity {
                 return;
             }
             for (Product p : t.getResult()) {
-                if (!p.getFarmerId().equals(user.uid())) {
+                if (!user.uid().equals(p.getFarmerId())) {
                     Rows.product(this, list, p);
                 }
             }

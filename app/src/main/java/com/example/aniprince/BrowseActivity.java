@@ -98,7 +98,7 @@ public class BrowseActivity extends AppCompatActivity {
         unitChips.add(allChip);
 
         for (Unit u : Unit.values()) {
-            TextView chip = createUnitChip(u.name(), u);
+            TextView chip = createUnitChip(Ui.unitLabel(u), u);
             container.addView(chip);
             unitChips.add(chip);
         }

@@ -98,7 +98,7 @@ public class ProductDetailActivity extends AppCompatActivity {
             Ui.set(root, R.id.tvDescription, (p.getDescription() == null ? "" : p.getDescription())
                     + (savings == null ? "" : (p.getDescription() == null ? "" : "\n\n") + savings));
             Ui.set(root, R.id.tvUnit, Ui.unitLabel(p.getUnit()));
-            boolean canBuy = user.role().isBuyer() && !p.getFarmerId().equals(user.uid())
+            boolean canBuy = user.role().isBuyer() && !user.uid().equals(p.getFarmerId())
                     && p.getStatus() == ProductStatus.ACTIVE && p.isInStock();
             findViewById(R.id.llBuy).setVisibility(canBuy ? View.VISIBLE : View.GONE);
             ((EditText) findViewById(R.id.etQty)).setText(Qty.format(p.getMinOrderHundredths()));

@@ -1,7 +1,7 @@
 // One-off cleanup after the old GCash QR checkout was removed (2026-12-07).
-// The app no longer knows the GCASH payment method or the FOR_VERIFICATION status, so orders and
-// transaction records that still carry them would fail to load. This turns them into cash orders
-// and removes the old GCash QR settings. GCash through HitPay is not touched.
+// The app still loads orders with the old GCASH method or FOR_VERIFICATION status (it keeps them as
+// legacy values), but they can no longer be paid or verified anywhere. This turns them into cash
+// orders and removes the old GCash QR settings. GCash through HitPay is not touched.
 //
 //   cd server && npm install
 //   FIREBASE_SERVICE_ACCOUNT="$(cat path/to/service-account.json)" node scripts/remove-old-gcash.mjs          (shows what would change)

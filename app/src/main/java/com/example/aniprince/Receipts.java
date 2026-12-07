@@ -53,7 +53,8 @@ final class Receipts {
         if (o.getRefundReceiptNo() != null) {
             b.append("\nREFUND RECEIPT ").append(o.getRefundReceiptNo()).append('\n')
                     .append("Refunded ").append(Ui.money(o.getTotalCentavos())).append(" by ")
-                    .append("CASH".equals(o.getRefundMethod()) ? "cash" : "HitPay");
+                    .append("CASH".equals(o.getRefundMethod()) ? "cash"
+                            : "GCASH".equals(o.getRefundMethod()) ? "GCash" : "HitPay");
             if (o.getRefundReference() != null) {
                 b.append(" (").append(o.getRefundReference()).append(')');
             }

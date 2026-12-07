@@ -68,10 +68,11 @@ public class FarmerHomeActivity extends AppCompatActivity {
     private void load(AuthUser user) {
         View root = findViewById(R.id.main);
         auth.me(user).addOnSuccessListener(this, profile -> {
-            String first = profile.getFullName().split(" ")[0];
+            String full = profile.getFullName() == null ? "" : profile.getFullName().trim();
+            String first = full.isEmpty() ? "" : full.split("\\s+")[0];
             Ui.set(root, R.id.tvGreeting, getString(R.string.common_greeting, first));
             Ui.set(root, R.id.tvFarmName, profile.getFarmProfile() == null
-                    ? profile.getFullName() : profile.getFarmProfile().getFarmName());
+                    ? full : profile.getFarmProfile().getFarmName());
         });
 
         products.listMine(user).addOnCompleteListener(this, t -> {

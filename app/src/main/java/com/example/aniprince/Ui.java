@@ -231,6 +231,9 @@ final class Ui {
     }
 
     static String status(OrderStatus s) {
+        if (s == null) {
+            return "";
+        }
         return switch (s) {
             case PENDING -> "Pending";
             case ACCEPTED -> "Accepted";
@@ -243,6 +246,9 @@ final class Ui {
     }
 
     static int statusBackground(OrderStatus s) {
+        if (s == null) {
+            return R.drawable.bg_status_pending;
+        }
         return switch (s) {
             case PENDING -> R.drawable.bg_status_pending;
             case ACCEPTED, OUT_FOR_DELIVERY, READY_FOR_PICKUP -> R.drawable.bg_status_preparing;
@@ -260,8 +266,12 @@ final class Ui {
     }
 
     static String paymentStatus(PaymentStatus s) {
+        if (s == null) {
+            return "";
+        }
         return switch (s) {
             case UNPAID -> "Not paid yet";
+            case FOR_VERIFICATION -> "Waiting for the association to check the old GCash payment";
             case PAID -> "Paid";
             case REFUND_PENDING -> "Refund due to the buyer";
             case REFUNDED -> "Refunded";
