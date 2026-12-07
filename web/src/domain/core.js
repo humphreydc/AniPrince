@@ -39,7 +39,7 @@ export const PAYMENT_STATUS = {
   REFUNDED: 'Refunded',
 };
 
-export const PAYMENT_METHOD = { GCASH: 'GCash', CASH: 'Cash' };
+export const PAYMENT_METHOD = { HITPAY: 'Online (HitPay)', GCASH: 'GCash', CASH: 'Cash' };
 export const FULFILLMENT = { DELIVERY: 'Delivery', PICKUP: 'Pickup' };
 
 export const DEFAULT_SETTINGS = {

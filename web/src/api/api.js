@@ -378,7 +378,8 @@ export function makeApi(F, db, getMe) {
       if ((to === 'REJECTED' || to === 'CANCELLED') && !why) fail('Give a reason. The buyer will see it.');
       if (why && why.length > 300) fail('Keep the reason under 300 characters.');
       if (to === 'COMPLETED' && o.paymentStatus !== 'PAID') {
-        fail(o.paymentMethod === 'CASH' ? 'Mark the cash as received first.' : 'Confirm the GCash payment first.');
+        fail(o.paymentMethod === 'CASH' ? 'Mark the cash as received first.'
+          : o.paymentMethod === 'HITPAY' ? 'The online payment is not confirmed by HitPay yet.' : 'Confirm the GCash payment first.');
       }
       const effect = stockEffect(o.status, to);
       const lines = orderLines(o);
@@ -519,7 +520,7 @@ export function makeApi(F, db, getMe) {
   function cashReceived(orderId) {
     const m = me();
     return paymentChange(orderId, (o) => {
-      if (o.paymentMethod !== 'CASH') fail('This order is paid by GCash.');
+      if (o.paymentMethod !== 'CASH') fail('This order is paid online, not in cash.');
       if (o.paymentStatus !== 'UNPAID') fail('This order is not waiting for cash.');
       if (['REJECTED', 'CANCELLED', 'PENDING'].includes(o.status)) fail('Accept the order before taking cash.');
     }, {

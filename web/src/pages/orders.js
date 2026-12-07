@@ -15,7 +15,7 @@ export function render(root) {
   const tabs = h('div', { class: 'tabs' });
   const filterBar = h('div', { class: 'filters' });
   const table = dataTable({
-    search: { placeholder: 'Order no., buyer or GCash ref.', text: (o) => `${o.orderNo} ${o.orderReceiptNo ?? ''} ${o.buyerName} ${o.businessName ?? ''} ${o.gcashReference ?? ''} ${o.buyerPhone ?? ''}` },
+    search: { placeholder: 'Order no., buyer or payment ref.', text: (o) => `${o.orderNo} ${o.orderReceiptNo ?? ''} ${o.buyerName} ${o.businessName ?? ''} ${o.gcashReference ?? ''} ${o.paymentReference ?? ''} ${o.buyerPhone ?? ''}` },
     empty: 'No orders here.',
     onRow: (o) => { location.hash = `#/order/${o.id}`; },
     sort: { key: 'placed', dir: -1 },
@@ -53,7 +53,7 @@ export function render(root) {
   const dateIn = (key) => h('input', { type: 'date', value: f[key], 'aria-label': key === 'from' ? 'From date' : 'To date', onchange: (e) => { f[key] = e.target.value; draw(); } });
   clear(filterBar,
     select([{ value: '', label: 'Any payment status' }, ...Object.entries(PAYMENT_STATUS).map(([value, label]) => ({ value, label }))], f.payment, { onchange: (e) => { f.payment = e.target.value; draw(); } }),
-    select([{ value: '', label: 'GCash or cash' }, { value: 'GCASH', label: 'GCash' }, { value: 'CASH', label: 'Cash' }], f.method, { onchange: (e) => { f.method = e.target.value; draw(); } }),
+    select([{ value: '', label: 'Any payment' }, { value: 'HITPAY', label: 'Online (HitPay)' }, { value: 'GCASH', label: 'GCash (old)' }, { value: 'CASH', label: 'Cash' }], f.method, { onchange: (e) => { f.method = e.target.value; draw(); } }),
     select([{ value: '', label: 'Delivery or pickup' }, { value: 'DELIVERY', label: 'Delivery' }, { value: 'PICKUP', label: 'Pickup' }], f.fulfillment, { onchange: (e) => { f.fulfillment = e.target.value; draw(); } }),
     dateIn('from'), h('span', { class: 'muted' }, 'to'), dateIn('to'));
 

@@ -46,7 +46,8 @@ export function printOrderReceipt(o) {
 }
 
 export function printPaymentReceipt(o) {
-  const how = o.paymentMethod === 'GCASH' ? `GCash ref. ${o.gcashReference ?? ''}` : 'Cash';
+  const how = o.paymentMethod === 'GCASH' ? `GCash ref. ${o.gcashReference ?? ''}`
+    : o.paymentMethod === 'HITPAY' ? `HitPay ref. ${o.paymentReference ?? ''}` : 'Cash';
   printHtml(`Payment receipt ${o.paymentReceiptNo}`,
     `${header('PAYMENT RECEIPT', o.paymentReceiptNo)}${buyerBlock(o)}${itemsTable(o)}
     <h2>Payment</h2><div class="kv"><span>Amount paid</span><span><b>${peso(o.totalCentavos)}</b></span>

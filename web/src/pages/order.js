@@ -47,7 +47,7 @@ function actionsCard(ctx, o) {
           onConfirm: (reason) => ctx.api.changeStatus(o.id, m.to, reason), success: `Order ${STATUS[m.to].toLowerCase()}.`,
         });
       } else if (m.needsPaid && o.paymentStatus !== 'PAID') {
-        confirmDialog({ title: 'Payment needed first', message: o.paymentMethod === 'CASH' ? 'Mark the cash as received before completing the order.' : 'Confirm the GCash payment before completing the order.', confirm: 'OK' });
+        confirmDialog({ title: 'Payment needed first', message: o.paymentMethod === 'CASH' ? 'Mark the cash as received before completing the order.' : (o.paymentMethod === 'HITPAY' ? 'This order is paid online. It becomes paid once HitPay confirms the payment.' : 'Confirm the GCash payment before completing the order.'), confirm: 'OK' });
       } else {
         run(b, () => ctx.api.changeStatus(o.id, m.to), `Order ${STATUS[m.to].toLowerCase()}.`).catch(() => {});
       }
@@ -146,6 +146,7 @@ function paymentCard(ctx, o) {
       h('dt', 'Method'), h('dd', methodText(o.paymentMethod)),
       h('dt', 'Status'), h('dd', paymentBadge(o.paymentStatus)),
       o.gcashReference ? [h('dt', 'GCash reference'), h('dd', { class: 'mono' }, o.gcashReference)] : null,
+      o.paymentMethod === 'HITPAY' && o.paymentReference ? [h('dt', 'HitPay payment'), h('dd', { class: 'mono' }, o.paymentReference)] : null,
       o.paymentNote ? [h('dt', 'Note'), h('dd', o.paymentNote)] : null,
       o.paymentReceiptNo ? [h('dt', 'Payment receipt'), h('dd', `${o.paymentReceiptNo} · ${dateTime(o.paidAt)} · ${o.paidByName ?? ''}`)] : null,
       o.refundReceiptNo ? [h('dt', 'Refund'), h('dd', `${o.refundReceiptNo} · ${methodText(o.refundMethod)} ${o.refundReference} · ${dateTime(o.refundedAt)} · ${o.refundedByName ?? ''}`)] : null));
