@@ -316,15 +316,15 @@ export function printHtml(title, bodyHtml) {
   if (!w) { toast('Allow pop-ups for this site to print.', 'error'); return; }
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title>
   <style>
-    body{font-family:"Segoe UI",system-ui,Arial,sans-serif;color:#1f2a22;margin:32px;font-size:13px}
-    header{display:flex;gap:14px;align-items:center;border-bottom:3px solid #1f6b3a;padding-bottom:12px;margin-bottom:16px}
+    body{font-family:"Segoe UI",system-ui,Arial,sans-serif;color:#15201a;margin:32px;font-size:13px}
+    header{display:flex;gap:14px;align-items:center;border-bottom:3px solid #1b6b3a;padding-bottom:12px;margin-bottom:16px}
     header img{width:64px;height:52px;object-fit:contain}
-    h1{font-size:20px;margin:0;color:#154d2a} h2{font-size:15px;margin:18px 0 6px}
-    table{width:100%;border-collapse:collapse;margin-top:8px} th,td{padding:6px 8px;border-bottom:1px solid #e6dfcf;text-align:left}
-    th{font-size:11px;text-transform:uppercase;color:#5e685f} .num{text-align:right;white-space:nowrap}
-    .kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px} .kv span:nth-child(odd){color:#5e685f}
-    .total td{font-weight:700;font-size:14px;border-top:2px solid #1f6b3a} .muted{color:#5e685f}
-    footer{margin-top:28px;color:#5e685f;font-size:11px;border-top:1px solid #e6dfcf;padding-top:8px}
+    h1{font-size:20px;margin:0;color:#124a28} h2{font-size:15px;margin:18px 0 6px}
+    table{width:100%;border-collapse:collapse;margin-top:8px} th,td{padding:6px 8px;border-bottom:1px solid #dce1de;text-align:left}
+    th{font-size:11px;text-transform:uppercase;color:#5c6761} .num{text-align:right;white-space:nowrap}
+    .kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px} .kv span:nth-child(odd){color:#5c6761}
+    .total td{font-weight:700;font-size:14px;border-top:2px solid #1b6b3a} .muted{color:#5c6761}
+    footer{margin-top:28px;color:#5c6761;font-size:11px;border-top:1px solid #dce1de;padding-top:8px}
     @media print{button{display:none} body{margin:12mm}}
   </style></head><body>${bodyHtml}
   <p><button onclick="window.print()">Print</button></p></body></html>`);
