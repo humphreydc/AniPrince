@@ -521,5 +521,5 @@
 
     <!-- Address of the HitPay payment server (server/ in the repo, deployed on Vercel).
          Not a secret: the HitPay keys stay on the server. -->
-    <string name="hitpay_server_url" translatable="false">https://aniprince-hitpay.vercel.app</string>
+    <string name="hitpay_server_url" translatable="false">https://aniprince-server.vercel.app</string>
 </resources>
