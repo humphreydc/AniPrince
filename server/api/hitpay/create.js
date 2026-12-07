@@ -1,7 +1,9 @@
 // POST /api/hitpay/create  { orderId }  (Authorization: Bearer <Firebase ID token>)
-// Makes (or reuses) the HitPay payment request for one of the buyer's HITPAY orders: { url }.
+// Returns { url } of the order's HitPay checkout page. One payment request per order: if one is
+// open it is reused, and if HitPay already took the money the order is marked paid and no page is
+// given, so a buyer can never pay twice.
 import * as hitpay from '../../lib/hitpay.js';
-import { buyerOrder, callHitpay, handle, HttpError, json, mode } from '../../lib/payments.js';
+import { buyerOrder, callHitpay, fetchRequest, handle, HttpError, json, mode, recordPayment } from '../../lib/payments.js';
 
 export async function POST(request) {
   return handle(async () => {
@@ -10,10 +12,16 @@ export async function POST(request) {
     if (problem) {
       throw new HttpError(409, problem);
     }
-    // Reuse the open request, so tapping Pay twice can't make two payments for one order.
     if (order.hitpayRequestId && order.hitpayUrl && order.hitpayMode === mode()
         && order.hitpayAmountCentavos === order.totalCentavos) {
-      return json(200, { url: order.hitpayUrl, mode: mode() });
+      const existing = await fetchRequest(order.hitpayRequestId);
+      if (hitpay.isPaid(existing)) {
+        await recordPayment(orderId, existing);
+        throw new HttpError(409, 'This order is already paid.');
+      }
+      if (!hitpay.isDead(existing)) {
+        return json(200, { url: order.hitpayUrl, mode: mode() });
+      }
     }
     const pr = await callHitpay('POST', '/payment-requests', hitpay.paymentRequestFields(order, orderId, user.email));
     if (!pr.id || !pr.url) {

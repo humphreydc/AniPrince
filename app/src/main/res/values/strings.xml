@@ -343,7 +343,9 @@
     <string name="order_hitpay_steps">Tap the button to open HitPay\'s secure page and pay with GCash, QR Ph, a card or another option. Come back to the app when you are done.</string>
     <string name="order_hitpay_sandbox">Test mode: HitPay sandbox. No real money moves; use HitPay\'s test card or test payment methods.</string>
     <string name="order_action_pay_hitpay">Pay %1$s online</string>
-    <string name="order_action_check_payment">I have paid: check my payment</string>
+    <string name="order_hitpay_checking">Checking your payment…</string>
+    <string name="order_hitpay_waiting">Waiting for HitPay…</string>
+    <string name="order_action_continue_hitpay">Continue payment %1$s</string>
     <string name="order_hitpay_paid">Payment received. Thank you!</string>
     <string name="order_hitpay_no_browser">No browser found to open the payment page.</string>
     <string name="order_hitpay_not_yet">HitPay hasn\'t confirmed the payment yet. If you just paid, wait a moment and check again.</string>

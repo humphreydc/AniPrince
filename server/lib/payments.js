@@ -63,6 +63,11 @@ export async function callHitpay(method, path, form) {
   return JSON.parse(text);
 }
 
+/** The payment request as HitPay has it now (never trust a webhook body for money). */
+export async function fetchRequest(requestId) {
+  return callHitpay('GET', `/payment-requests/${encodeURIComponent(requestId)}`);
+}
+
 /** The signed-in buyer (Firebase ID token in "Authorization: Bearer ...") and their order. */
 export async function buyerOrder(request) {
   if (request.method !== 'POST') {
@@ -105,7 +110,7 @@ export async function recordPayment(orderId, pr) {
     const outcome = hitpay.paymentOutcome(order, orderId, pr);
     if (outcome.action === 'ignore') {
       console.log('HitPay payment not recorded', orderId, outcome.reason);
-      return { paymentStatus: order ? order.paymentStatus : null };
+      return { paymentStatus: order ? order.paymentStatus : null, reason: outcome.reason };
     }
     const paymentId = hitpay.paymentIdOf(pr);
     const status = outcome.action === 'paid' ? 'PAID' : 'REFUND_PENDING';

@@ -64,7 +64,11 @@ test('a completed payment marks the order paid, once', () => {
   assert.deepEqual(h.paymentOutcome(order, 'abc123', pr), { action: 'paid' });
   assert.equal(h.paymentOutcome({ ...order, paymentStatus: 'PAID' }, 'abc123', pr).action, 'ignore');
   assert.equal(h.paymentOutcome({ ...order, status: 'CANCELLED' }, 'abc123', pr).action, 'refund');
-  assert.equal(h.paymentOutcome(order, 'abc123', { ...pr, status: 'pending' }).action, 'ignore');
+  assert.equal(h.paymentOutcome(order, 'abc123', { ...pr, status: 'pending', payments: [] }).action, 'ignore');
+  assert.equal(h.paymentOutcome(order, 'abc123', { ...pr, status: 'pending' }).action, 'paid', 'a succeeded payment counts');
+  assert.equal(h.paymentOutcome(order, 'abc123', { ...pr, status: 'COMPLETED', payments: [] }).action, 'paid');
+  assert.equal(h.isDead({ status: 'expired' }), true);
+  assert.equal(h.isDead({ status: 'pending' }), false);
   assert.equal(h.paymentOutcome(order, 'other', pr).action, 'ignore');
   assert.equal(h.paymentOutcome(order, 'abc123', { ...pr, amount: '1.00' }).action, 'ignore');
   assert.equal(h.paymentOutcome(order, 'abc123', { ...pr, currency: 'SGD' }).action, 'ignore');

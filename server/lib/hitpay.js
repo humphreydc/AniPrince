@@ -103,9 +103,22 @@ export function paymentRequestFields(order, orderId, email) {
  *   { action: 'paid' }             mark the order paid
  *   { action: 'refund' }           money came in for an order that was already closed: refund it
  */
+const SUCCEEDED = ['succeeded', 'succeeded_manually'];
+
+/** HitPay took the money: the request is completed, or one of its payments succeeded. */
+export function isPaid(pr) {
+  return Boolean(pr) && (String(pr.status).toLowerCase() === 'completed'
+    || (pr.payments || []).some((p) => p && SUCCEEDED.includes(String(p.status).toLowerCase())));
+}
+
+/** A request that can no longer be paid, so a new one is needed. */
+export function isDead(pr) {
+  return Boolean(pr) && ['expired', 'canceled', 'cancelled', 'failed', 'inactive'].includes(String(pr.status).toLowerCase());
+}
+
 export function paymentOutcome(order, orderId, pr) {
   if (!order) return { action: 'ignore', reason: 'no such order' };
-  if (!pr || pr.status !== 'completed') return { action: 'ignore', reason: `payment request is ${pr && pr.status}` };
+  if (!isPaid(pr)) return { action: 'ignore', reason: `HitPay says the payment is ${pr && pr.status}` };
   if (pr.reference_number !== orderId) return { action: 'ignore', reason: 'reference does not match the order' };
   if (order.paymentMethod !== 'HITPAY') return { action: 'ignore', reason: 'order is not a HitPay order' };
   if (order.hitpayRequestId && pr.id !== order.hitpayRequestId) {
@@ -119,7 +132,7 @@ export function paymentOutcome(order, orderId, pr) {
 }
 
 export function paymentIdOf(pr) {
-  const done = (pr.payments || []).find((p) => p && p.status === 'succeeded') || (pr.payments || [])[0];
+  const done = (pr.payments || []).find((p) => p && SUCCEEDED.includes(String(p.status).toLowerCase())) || (pr.payments || [])[0];
   return done && done.id ? String(done.id) : null;
 }
 
