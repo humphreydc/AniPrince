@@ -83,7 +83,12 @@ public class HitPayRepository {
                 json = new JSONObject();
             }
             if (status >= 400) {
-                String message = json.optString("error", "Online payment is not available right now. Please try again.");
+                String message = json.optString("error", "");
+                if (message.isEmpty()) {
+                    // Not our server's answer: wrong hitpay_server_url (404), or the server crashed (500).
+                    message = "Online payment is not available right now (server answered HTTP " + status
+                            + (status == 404 ? ": check the payment server address" : "") + "). Please try again.";
+                }
                 throw new AppException(status == 401 ? ErrorCode.UNAUTHENTICATED : ErrorCode.PAYMENT_STATE, message);
             }
             return json;

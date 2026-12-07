@@ -35,6 +35,10 @@ environment variables. Never put them in the app, in this repo, or in a chat.
 6. **Rules.** Deploy the Firestore rules (they accept `HITPAY` and `CASH` orders):
    from the `website` branch, `firebase deploy --only firestore:rules`.
 
+**Check the setup:** open `https://<your-vercel-address>/api/hitpay/status` in a browser. It shows
+which settings are present (never their values) and `"ready": true` when Firebase and HitPay both
+accept them. After changing any environment variable on Vercel, **Redeploy**, or the old values stay.
+
 Test by placing an order with **Pay online**, paying with HitPay's sandbox test methods, and coming
 back to the app. The order shows **Paid** with a receipt. Even without the webhook, the app's
 "check my payment" asks HitPay directly, so step 4 can come later.

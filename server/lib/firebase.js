@@ -1,20 +1,35 @@
 // Firebase Admin, signed in with the service account key stored in the Vercel environment
 // variable FIREBASE_SERVICE_ACCOUNT (the downloaded JSON file's contents, or the same base64-encoded).
+// Started on first use, so a missing or broken key comes back as a clear error, not a crash.
 import { cert, getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 
+export class SetupError extends Error {}
+
 function serviceAccount() {
   const raw = (process.env.FIREBASE_SERVICE_ACCOUNT || '').trim();
   if (!raw) {
-    throw new Error('FIREBASE_SERVICE_ACCOUNT is not set');
+    throw new SetupError('FIREBASE_SERVICE_ACCOUNT is not set on the server');
   }
-  const json = raw.startsWith('{') ? raw : Buffer.from(raw, 'base64').toString('utf8');
-  return JSON.parse(json);
+  try {
+    const json = raw.startsWith('{') ? raw : Buffer.from(raw, 'base64').toString('utf8');
+    const account = JSON.parse(json);
+    if (!account.private_key || !account.client_email) throw new Error('missing fields');
+    return account;
+  } catch (e) {
+    throw new SetupError('FIREBASE_SERVICE_ACCOUNT is not the service account JSON file (paste the whole file)');
+  }
 }
 
-const app = getApps()[0] || initializeApp({ credential: cert(serviceAccount()) });
+let app;
+function firebase() {
+  if (!app) {
+    app = getApps()[0] || initializeApp({ credential: cert(serviceAccount()) });
+  }
+  return app;
+}
 
-export const db = getFirestore(app);
-export const auth = getAuth(app);
+export const db = () => getFirestore(firebase());
+export const auth = () => getAuth(firebase());
 export { FieldValue };
