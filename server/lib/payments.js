@@ -14,7 +14,7 @@ export class HttpError extends Error {
 }
 
 export function mode() {
-  return (process.env.HITPAY_MODE || 'sandbox').trim();
+  return (process.env.HITPAY_MODE || 'sandbox').trim().toLowerCase();
 }
 
 export function json(status, body) {
