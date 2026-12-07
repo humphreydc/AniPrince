@@ -109,7 +109,7 @@ function showLogin(fb, { error, uid } = {}) {
       }
     },
   },
-  h('div', h('h1', 'Staff sign-in'), h('p', { class: 'muted' }, 'For association staff and admins.')),
+  h('div', { class: 'login-head' }, h('h1', 'Staff sign-in'), h('p', { class: 'muted' }, 'For association staff and admins.')),
   msg, field('Email', email), field('Password', password), submit,
   h('button', { type: 'button', class: 'link', onclick: async () => {
     if (!email.value.trim()) { msg.className = 'banner info'; msg.textContent = 'Type your email first, then tap Forgot password.'; return; }
@@ -119,8 +119,7 @@ function showLogin(fb, { error, uid } = {}) {
   } }, 'Forgot password?'));
   clear(appEl, h('div', { class: 'login' },
     h('div', { class: 'hero' }, h('div', h('img', { src: 'logo.png', alt: 'AniPrince' }),
-      h('h1', 'AniPrince Association'), h('p', 'Intake, listings, orders, payments and farmer payouts, in one place. Everything you do here shows up in the AniPrince app right away.')),
-    h('p', { class: 'small', style: 'color:#cfe3d3' }, `Project: ${fb.projectId}`)),
+      h('h1', 'AniPrince Association'), h('p', 'Intake, listings, orders, payments and farmer payouts, in one place. Everything you do here shows up in the AniPrince app right away.'))),
     h('div', { class: 'panel' }, form)));
   setTimeout(() => email.focus(), 30);
 }
