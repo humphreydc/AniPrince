@@ -52,17 +52,17 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.LongSupplier;
-import java.util.regex.Pattern;
 
 /**
- * Checkout, cancel, GCash references and the staff Pickup screen, run on the phone as Firestore
+ * Checkout, cancel and the staff Pickup screen, run on the phone as Firestore
  * transactions. Each transaction reads what it needs, then writes the order, the product stock,
  * the stock log, the receipt counter and the transaction record together, or nothing.
  * firestore.rules re-check every one of those writes, so a modified app still cannot change a
  * price, skip a stock update, reuse a receipt number or move an order it does not own.
  *
- * <p>Buyers check out, cancel while the order is pending or accepted, and send their GCash
- * reference. Association staff accept, prepare, dispatch and verify payments on the website; in
+ * <p>Buyers check out, and cancel while the order is pending or accepted; online
+ * (HitPay) payments are recorded by the HitPay server. Association staff accept, prepare and
+ * dispatch on the website; in
  * the app they only mark cash received and collected at pickup.
  *
  * <p>Keep in step with firebase/rules-tests/buyer.js and web/src/api/api.js.
@@ -70,7 +70,6 @@ import java.util.regex.Pattern;
 public class OrderRepository {
 
     private static final int MAX_LIST = 100;
-    private static final Pattern GCASH_REF = Pattern.compile("^[0-9A-Za-z ]{6,30}$");
 
     private final FirebaseFirestore db;
     private final LongSupplier clock;
@@ -86,17 +85,9 @@ public class OrderRepository {
 
     // ------------------------------------------------------------------------------- settings
 
-    /** settings/main: delivery, fee, pickup address and hours, GCash name and number. */
+    /** settings/main: delivery, fee, pickup address and hours. */
     public Task<Settings> settings() {
         return Fs.background(() -> Settings.from(Fs.await(settingsRef().get())));
-    }
-
-    /** The association's GCash QR as a data URL ("data:image/png;base64,..."), or null. */
-    public Task<String> gcashQr() {
-        return Fs.background(() -> {
-            DocumentSnapshot d = Fs.await(db.collection(Fs.SETTINGS).document("gcashQr").get());
-            return d.exists() ? d.getString("dataUrl") : null;
-        });
     }
 
     // ------------------------------------------------------------------------------- checkout
@@ -252,7 +243,6 @@ public class OrderRepository {
             o.put("shareRateBps", settings.shareRateBps());
             o.put("paymentMethod", cmd.paymentMethod().name());
             o.put("paymentStatus", PaymentStatus.UNPAID.name());
-            o.put("gcashReference", null);
             o.put("buyerNote", note);
             List<Object> history = new ArrayList<>();
             history.add(Records.historyEntry(null, OrderStatus.PENDING.name(), buyer.uid(), buyerName, "BUYER", null));
@@ -382,7 +372,7 @@ public class OrderRepository {
                         order.getOrderNo(), reason, buyer.uid()));
             }
             PaymentStatus pay = order.getPaymentStatus();
-            if (pay == PaymentStatus.PAID || pay == PaymentStatus.FOR_VERIFICATION) {
+            if (pay == PaymentStatus.PAID) {
                 pay = PaymentStatus.REFUND_PENDING;
             }
             String role = overdueLimit == null ? "BUYER" : "SYSTEM";
@@ -404,46 +394,6 @@ public class OrderRepository {
             order.setCancelReason(reason);
             order.setPaymentStatus(pay);
             return order;
-        });
-    }
-
-    /** After paying with the association's GCash QR, the buyer types the reference; staff then check it. */
-    public Task<Order> submitGcashReference(AuthUser user, String orderId, String reference) {
-        return Fs.background(() -> {
-            AuthUser buyer = user.requireBuyer();
-            String ref = Fs.required(reference, 30, "GCash reference").replaceAll("\\s+", " ");
-            if (!GCASH_REF.matcher(ref).matches()) {
-                throw AppException.invalid("Enter the reference number from your GCash receipt (letters and numbers, at least 6)");
-            }
-            return Fs.await(db.runTransaction((Transaction.Function<Order>) tx -> {
-                DocumentReference docRef = db.collection(Fs.ORDERS).document(orderId);
-                Order order = tx.get(docRef).toObject(Order.class);
-                if (order == null) {
-                    throw AppException.notFound("Order");
-                }
-                if (!buyer.uid().equals(order.getBuyerId())) {
-                    throw AppException.forbidden("This order belongs to someone else");
-                }
-                if (order.getPaymentMethod() != PaymentMethod.GCASH) {
-                    throw new AppException(ErrorCode.PAYMENT_STATE, "This order is paid in cash");
-                }
-                if (order.getStatus().isFinal()) {
-                    throw new AppException(ErrorCode.PAYMENT_STATE, "This order is already closed");
-                }
-                if (order.getPaymentStatus() != PaymentStatus.UNPAID
-                        && order.getPaymentStatus() != PaymentStatus.FOR_VERIFICATION) {
-                    throw new AppException(ErrorCode.PAYMENT_STATE, "This order is already paid");
-                }
-                Map<String, Object> fields = new HashMap<>();
-                fields.put("paymentStatus", PaymentStatus.FOR_VERIFICATION.name());
-                fields.put("gcashReference", ref);
-                fields.put("updatedBy", buyer.uid());
-                fields.put("updatedAt", FieldValue.serverTimestamp());
-                tx.update(docRef, fields);
-                order.setPaymentStatus(PaymentStatus.FOR_VERIFICATION);
-                order.setGcashReference(ref);
-                return order;
-            }));
         });
     }
 

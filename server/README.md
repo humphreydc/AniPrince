@@ -32,7 +32,7 @@ environment variables. Never put them in the app, in this repo, or in a chat.
    Copy the endpoint's **salt** into Vercel as `HITPAY_WEBHOOK_SALT`, then **Redeploy** on Vercel.
 5. **App.** If your Vercel address is not `https://aniprince-hitpay.vercel.app`, change
    `hitpay_server_url` at the bottom of `app/src/main/res/values/strings.xml`, then rebuild the app.
-6. **Rules.** Deploy the Firestore rules (they now accept `HITPAY` orders instead of `GCASH`):
+6. **Rules.** Deploy the Firestore rules (they accept `HITPAY` and `CASH` orders):
    from the `website` branch, `firebase deploy --only firestore:rules`.
 
 Test by placing an order with **Pay online**, paying with HitPay's sandbox test methods, and coming

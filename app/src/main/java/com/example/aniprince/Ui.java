@@ -124,7 +124,7 @@ final class Ui {
                 .show();
     }
 
-    /** Asks for one line of text, e.g. a rejection reason or a GCash reference. */
+    /** Asks for one line of text, e.g. a rejection reason. */
     static void askText(Activity a, String title, String hint, Consumer<String> done) {
         EditText input = new EditText(a);
         input.setHint(hint);
@@ -262,7 +262,6 @@ final class Ui {
     static String paymentStatus(PaymentStatus s) {
         return switch (s) {
             case UNPAID -> "Not paid yet";
-            case FOR_VERIFICATION -> "Reference sent, waiting for the association to confirm";
             case PAID -> "Paid";
             case REFUND_PENDING -> "Refund due to the buyer";
             case REFUNDED -> "Refunded";

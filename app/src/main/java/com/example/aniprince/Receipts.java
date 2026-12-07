@@ -43,7 +43,7 @@ final class Receipts {
             b.append("\nPAYMENT RECEIPT ").append(o.getPaymentReceiptNo()).append('\n')
                     .append("Received ").append(Ui.money(o.getTotalCentavos())).append(" by ")
                     .append(Ui.payment(o.getPaymentMethod()));
-            String ref = o.getGcashReference() != null ? o.getGcashReference() : o.getPaymentReference();
+            String ref = o.getPaymentReference();
             if (ref != null) {
                 b.append(" (ref ").append(ref).append(')');
             }
@@ -53,7 +53,7 @@ final class Receipts {
         if (o.getRefundReceiptNo() != null) {
             b.append("\nREFUND RECEIPT ").append(o.getRefundReceiptNo()).append('\n')
                     .append("Refunded ").append(Ui.money(o.getTotalCentavos())).append(" by ")
-                    .append("GCASH".equals(o.getRefundMethod()) ? "GCash" : "cash");
+                    .append("CASH".equals(o.getRefundMethod()) ? "cash" : "HitPay");
             if (o.getRefundReference() != null) {
                 b.append(" (").append(o.getRefundReference()).append(')');
             }

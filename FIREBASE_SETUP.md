@@ -4,7 +4,7 @@ AniPrince is a centralized co-op market. Farmers bring their goods to the associ
 them at the agreed price, buyers order in the Android app, and staff hand the goods over and pay
 the farmers every week.
 
-- **Buyers** (customers) use the Android app: browse, cart, checkout, pay by GCash QR or cash,
+- **Buyers** (customers) use the Android app: browse, cart, checkout, pay online through HitPay (GCash, QR Ph, card) or cash,
   track the order, see receipts, cancel while it is pending or accepted.
 - **Farmers** use the Android app read-only: products, sales, unsold goods, payouts with slips,
   market prices, notifications. They never see buyers' details.
@@ -115,8 +115,8 @@ password, then they log in in the app. The message never says whether an email h
 | Buyer | Home, Browse | Search, categories, in-stock products with farm, pack contents, price and bulk price |
 | Buyer | Product | Photos, pack contents, from which farm, sell-by date, savings against the market price, bulk price at the minimum quantity, whole units only |
 | Buyer | Cart | Up to 8 different products, warnings for sold-out or archived items |
-| Buyer | Checkout | Pickup (address and hours from Settings) or delivery (only when Settings turn it on, with its fee); GCash or cash; note; **one order per cart** |
-| Buyer | Order details | Receipt number, items, totals, tracking history (including Ready for pickup and Out for delivery); GCash QR with amount and **Send reference**; cancel with a reason while pending or accepted; **View receipts** (order, payment, refund) |
+| Buyer | Checkout | Pickup (address and hours from Settings) or delivery (only when Settings turn it on, with its fee); online (HitPay) or cash; note; **one order per cart** |
+| Buyer | Order details | Receipt number, items, totals, tracking history (including Ready for pickup and Out for delivery); **Pay online** (opens HitPay) and **check my payment**; cancel with a reason while pending or accepted; **View receipts** (order, payment, refund) |
 | Farmer | Dashboard | Today's earnings, pending payout, this week's chart, low stock, best sellers |
 | Farmer | My products, Sales, Unsold goods | Listings with pack and sell-by date; sales by day / week / month with PDF; goods returned or spoiled |
 | Farmer | Payouts | Paid and pending; tap a slip for its lines, association share, adjustments and who released it |
@@ -143,11 +143,11 @@ multiples of 100.
 | Collection | What it holds | Who writes it |
 |---|---|---|
 | `users/{uid}` | role (`CUSTOMER`, `FARMER`, `STAFF`, `ADMIN`), name, phone, `active`, business name, farm and payout details | customers create their own; staff create the rest on the website |
-| `settings/main`, `settings/gcashQr` | share %, delivery on/off and fee, pickup address and hours, GCash account and QR, pending time limit | admins |
+| `settings/main` | share %, delivery on/off and fee, pickup address and hours, pending time limit | admins |
 | `counters/{PREFIX-YYYYMMDD}` | daily receipt counters: `OR` order, `PR` payment, `RF` refund, `PS` payout slip | whoever issues the receipt |
 | `products/{id}` | listing, price, bulk price, pack contents, stock, sell-by date | staff; a buyer's order only moves stock |
 | `carts/{uid}/items/{productId}` | product and quantity | the buyer |
-| `orders/{id}` | one order per checkout, up to 8 lines with prices frozen, status history | buyer at checkout, cancel and GCash reference; staff for the rest |
+| `orders/{id}` | one order per checkout, up to 8 lines with prices frozen, status history | buyer at checkout and cancel; HitPay server marks online payments paid; staff for the rest |
 | `transactions/{orderId}-{TYPE}` | immutable record of each order event | written with the change |
 | `stockMovements/{id}` | every stock change (reserve, release, sale, intake, return, spoil) | written with the change |
 | `farmerSales/{orderId}_{productId}` | one sold line for a farmer with the association share, no buyer details | staff, when an order is completed |
@@ -175,7 +175,8 @@ Stock (the reservation policy):
 
 ## 7. Online payment (HitPay)
 
-Buyers pay online through HitPay (GCash, QR Ph, cards) or in cash. The GCash QR plus typed
-reference is no longer offered; older GCASH orders still show and can be checked on the website.
+Buyers pay online through HitPay (GCash, QR Ph, cards) or in cash. The old GCash QR with a typed
+reference was removed completely. If Firestore still has orders from that method, run
+`server/scripts/remove-old-gcash.mjs` once (see the comment at its top); it turns them into cash orders.
 HitPay's keys stay on a small free server on Vercel (`server/`), which marks orders paid when
 HitPay confirms. Setup steps: [server/README.md](server/README.md). It starts in sandbox (test) mode.

@@ -59,7 +59,6 @@ public class Order {
     private String businessName;
     private String pickupAddress;
     private long shareRateBps;
-    private String gcashReference;
     private String paymentNote;
     private String paymentReceiptNo;
     private Timestamp paidAt;
@@ -376,14 +375,6 @@ public class Order {
 
     public void setShareRateBps(long shareRateBps) {
         this.shareRateBps = shareRateBps;
-    }
-
-    public String getGcashReference() {
-        return gcashReference;
-    }
-
-    public void setGcashReference(String gcashReference) {
-        this.gcashReference = gcashReference;
     }
 
     public String getPaymentNote() {

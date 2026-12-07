@@ -3,14 +3,10 @@ package com.example.aniprince;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Bundle;
-import android.util.Base64;
 import android.view.View;
 import android.widget.Button;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.appcompat.app.AlertDialog;
@@ -34,7 +30,7 @@ import java.util.function.Supplier;
 
 /**
  * One order with its tracking history and receipts. Buyers cancel while it is pending or accepted
- * and pay by GCash with the association's QR; staff (from the Pickup screen) record cash received
+ * and pay online through HitPay; staff (from the Pickup screen) record cash received
  * and hand the order over. Everything else happens on the association's website. Farmers never see
  * orders, which hold the buyer's name and address.
  */
@@ -49,7 +45,6 @@ public class OrderDetailActivity extends AppCompatActivity {
     private boolean awaitingPayment;
     private AuthUser user;
     private Settings settings;
-    private String qrDataUrl;
 
     static void open(Activity from, String orderId) {
         open(from, orderId, false);
@@ -73,17 +68,10 @@ public class OrderDetailActivity extends AppCompatActivity {
                 return;
             }
             user = u;
-            // Settings give the pending time limit and the GCash name and number; the QR is its own document.
+            // Settings give the pending time limit.
             orders.settings().addOnCompleteListener(this, t -> {
                 settings = t.isSuccessful() ? t.getResult() : null;
-                if (u.role().isBuyer()) {
-                    orders.gcashQr().addOnCompleteListener(this, q -> {
-                        qrDataUrl = q.isSuccessful() ? q.getResult() : null;
-                        load();
-                    });
-                } else {
-                    load();
-                }
+                load();
             });
         });
     }
@@ -165,7 +153,7 @@ public class OrderDetailActivity extends AppCompatActivity {
         Ui.set(root, R.id.tvSubtotal, Ui.money(o.getSubtotalCentavos()));
         Ui.set(root, R.id.tvDeliveryFee, Ui.money(o.getDeliveryFeeCentavos()));
         Ui.set(root, R.id.tvTotal, Ui.money(o.getTotalCentavos()));
-        String ref = o.getGcashReference() != null ? o.getGcashReference() : o.getPaymentReference();
+        String ref = o.getPaymentReference();
         Ui.set(root, R.id.tvPayment, Ui.payment(o.getPaymentMethod()) + (ref == null ? "" : " · ref " + ref));
         Ui.set(root, R.id.tvPaymentStatus, Ui.paymentStatus(o.getPaymentStatus())
                 + (o.getPaymentReceiptNo() == null ? "" : " · " + o.getPaymentReceiptNo()));
@@ -229,11 +217,6 @@ public class OrderDetailActivity extends AppCompatActivity {
             default -> {
                 // closed: nothing to do
             }
-        }
-        boolean gcashDue = o.getPaymentMethod() == PaymentMethod.GCASH && !o.getStatus().isFinal()
-                && (o.getPaymentStatus() == PaymentStatus.UNPAID || o.getPaymentStatus() == PaymentStatus.FOR_VERIFICATION);
-        if (gcashDue) {
-            gcashSection(o, actions);
         }
         if (o.getPaymentMethod() == PaymentMethod.HITPAY && !o.getStatus().isFinal()
                 && o.getPaymentStatus() == PaymentStatus.UNPAID) {
@@ -303,62 +286,6 @@ public class OrderDetailActivity extends AppCompatActivity {
         });
     }
 
-    /** The association's GCash QR and the exact amount, then the reference number. */
-    private void gcashSection(Order o, LinearLayout actions) {
-        TextView title = new TextView(this);
-        title.setText(getString(R.string.order_gcash_title, Ui.money(o.getTotalCentavos())));
-        title.setTextSize(16);
-        title.setTextColor(getColor(R.color.ink));
-        title.setTypeface(null, android.graphics.Typeface.BOLD);
-        title.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 6));
-        actions.addView(title);
-        if (o.getPaymentStatus() == PaymentStatus.FOR_VERIFICATION && o.getGcashReference() != null) {
-            hint(actions, getString(R.string.order_gcash_waiting, o.getGcashReference()));
-        } else if (o.getPaymentNote() != null) {
-            hint(actions, getString(R.string.order_gcash_not_found, o.getPaymentNote()));
-        }
-        String account = settings == null ? "" : ((settings.gcashAccountName() == null ? "" : settings.gcashAccountName())
-                + (settings.gcashNumber() == null ? "" : " " + settings.gcashNumber())).trim();
-        Bitmap qr = decode(qrDataUrl);
-        if (qr != null) {
-            ImageView image = new ImageView(this);
-            image.setImageBitmap(qr);
-            image.setAdjustViewBounds(true);
-            image.setBackgroundResource(R.drawable.bg_card);
-            image.setElevation(getResources().getDimension(R.dimen.card_elevation));
-            image.setPadding(Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 8));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.dp(this, 240), LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp.gravity = android.view.Gravity.CENTER_HORIZONTAL;
-            lp.bottomMargin = Ui.dp(this, 8);
-            actions.addView(image, lp);
-            hint(actions, getString(R.string.order_gcash_steps, account, Ui.money(o.getTotalCentavos())));
-        } else {
-            hint(actions, getString(R.string.order_gcash_no_qr, account, Ui.money(o.getTotalCentavos())));
-        }
-        Button pay = button(actions, getString(o.getPaymentStatus() == PaymentStatus.UNPAID
-                ? R.string.order_action_send_reference : R.string.order_action_resend_reference), false);
-        pay.setOnClickListener(v -> Ui.askText(this, getString(R.string.order_reference_title,
-                        Ui.payment(o.getPaymentMethod()), Ui.money(o.getTotalCentavos())),
-                getString(R.string.order_reference_hint),
-                ref -> run(pay, () -> orders.submitGcashReference(user, o.getId(), ref))));
-    }
-
-    private static Bitmap decode(String dataUrl) {
-        if (dataUrl == null) {
-            return null;
-        }
-        int comma = dataUrl.indexOf(',');
-        if (!dataUrl.startsWith("data:image/") || comma < 0) {
-            return null;
-        }
-        try {
-            byte[] bytes = Base64.decode(dataUrl.substring(comma + 1), Base64.DEFAULT);
-            return BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
-        } catch (IllegalArgumentException e) {
-            return null;
-        }
-    }
-
     /** Staff at the pickup counter: take the cash, then hand the order over. */
     private void staffActions(Order o, LinearLayout actions) {
         String name = user.displayName() == null ? "Staff" : user.displayName();
@@ -372,7 +299,7 @@ public class OrderDetailActivity extends AppCompatActivity {
         }
         if (o.getStatus() == OrderStatus.READY_FOR_PICKUP) {
             if (o.getPaymentStatus() != PaymentStatus.PAID && o.getPaymentMethod() != PaymentMethod.CASH) {
-                hint(actions, getString(R.string.order_hint_staff_gcash));
+                hint(actions, getString(R.string.order_hint_staff_online));
             }
             Button done = button(actions, getString(R.string.order_action_collected), false);
             done.setEnabled(o.getPaymentStatus() == PaymentStatus.PAID);

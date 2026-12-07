@@ -22,7 +22,7 @@ import java.util.Locale;
 /**
  * The one screen association staff use in the app: orders ready for pickup, searchable by order
  * number or buyer name. Opening one gives Cash received and Collected, and each tap records who
- * did it. Everything else (accepting, preparing, GCash checks, payouts) is on the website.
+ * did it. Everything else (accepting, preparing, refunds, payouts) is on the website.
  */
 public class PickupActivity extends AppCompatActivity {
 
