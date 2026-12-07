@@ -1,15 +1,17 @@
 // Settings (ADMIN only, spec section 11). One document, settings/main, that the app reads at checkout.
 import { collection, getDocs, query, where } from 'firebase/firestore';
-import { h, clear, pageHead, field, run, toast, errorText, compressImage, dataTable } from '../ui/dom.js';
+import { h, clear, pageHead, field, run, toast, errorText, dataTable } from '../ui/dom.js';
 import { store, on } from '../store.js';
 import { centavosToInput, toCentavos, dateTime, percent } from '../domain/core.js';
 
 export function render(root, ctx) {
   const formBox = h('div');
-  const qrBox = h('div', { class: 'card card-pad' });
+  const payBox = h('div', { class: 'card card-pad stack' },
+    h('h2', 'Online payment'),
+    h('p', { class: 'muted' }, 'Buyers pay online through HitPay (GCash, QR Ph, cards) or in cash. HitPay confirms each online payment and the order becomes Paid by itself, with a payment receipt. There is no QR to upload. The HitPay keys are set on the payment server, not here.'));
   const logBox = h('div', { class: 'card' });
   root.append(pageHead('Settings', 'Association-wide values. The app reads them at checkout, so changes apply to new orders right away. Orders already placed keep their share rate and delivery fee.'),
-    formBox, h('div', { style: 'height:18px' }), qrBox, h('div', { style: 'height:18px' }), logBox);
+    formBox, h('div', { style: 'height:18px' }), payBox, h('div', { style: 'height:18px' }), logBox);
 
   function drawForm() {
     const s = store.settings;
@@ -19,8 +21,6 @@ export function render(root, ctx) {
     const area = h('input', { value: s.deliveryArea ?? '', maxlength: 200, placeholder: 'Within Malolos only' });
     const pickup = h('input', { value: s.pickupAddress ?? '', maxlength: 300, placeholder: 'Association hall, Brgy. …' });
     const hours = h('input', { value: s.pickupHours ?? '', maxlength: 200, placeholder: 'Mon–Sat, 7 AM to 5 PM' });
-    const gName = h('input', { value: s.gcashAccountName ?? '', maxlength: 100 });
-    const gNum = h('input', { value: s.gcashNumber ?? '', maxlength: 20, placeholder: '09171234567' });
     const pending = h('input', { type: 'number', min: 1, max: 168, value: s.pendingLimitHours });
     const near = h('input', { type: 'number', min: 0, max: 30, value: s.nearSellByDays });
     const low = h('input', { type: 'number', min: 0, value: s.lowStockUnits });
@@ -37,7 +37,8 @@ export function render(root, ctx) {
           shareRateBps: Math.round(pct * 100), deliveryEnabled: delivery.checked,
           deliveryFeeCentavos: toCentavos(fee.value || '0', 'Delivery fee', { allowZero: true }),
           deliveryArea: area.value.trim(), pickupAddress: pickup.value.trim(), pickupHours: hours.value.trim(),
-          gcashAccountName: gName.value.trim(), gcashNumber: gNum.value.trim(), pendingLimitHours: hrs,
+          // GCash name and number are no longer asked for (HitPay replaced the GCash QR); kept as they were
+          gcashAccountName: s.gcashAccountName ?? '', gcashNumber: s.gcashNumber ?? '', pendingLimitHours: hrs,
           nearSellByDays: Math.max(0, Math.min(30, Math.round(Number(near.value) || 0))), lowStockUnits: Math.max(0, Math.round(Number(low.value) || 0)),
         };
         if (!values.pickupAddress) throw new Error('Enter the pickup address; it is shown at checkout and on receipts.');
@@ -52,33 +53,10 @@ export function render(root, ctx) {
     h('label', { class: 'check' }, delivery, h('span', h('b', 'Offer delivery'), h('span', { class: 'muted' }, ' — pickup is always offered'))),
     h('div', { class: 'form-grid' }, field('Delivery fee per order (₱)', fee, 'Flat fee; it goes to the association, not the farmers'), field('Delivery area', area, 'Shown at checkout'),
       field('Pickup address', pickup), field('Pickup hours', hours)),
-    h('h2', 'GCash'),
-    h('div', { class: 'form-grid' }, field('GCash account name', gName), field('GCash number', gNum)),
     h('h2', 'Limits'),
     h('div', { class: 'form-grid' }, field('Pending time limit (hours)', pending, 'Unaccepted orders are cancelled after this'),
       field('Near-sell-by warning (days)', near), field('Low-stock level (units)', low)),
     h('div', { class: 'form-actions' }, h('span', { class: 'muted small grow' }, s.saved ? `Last saved ${dateTime(s.updatedAt)} by ${s.updatedByName ?? ''}` : ''), save)));
-  }
-
-  function drawQr() {
-    const img = h('img', { class: 'qr-preview', alt: 'GCash QR', src: store.gcashQr?.dataUrl || undefined });
-    const input = h('input', { type: 'file', accept: 'image/*' });
-    const up = h('button', { type: 'button' }, 'Upload QR');
-    const rm = h('button', { type: 'button', class: 'danger' }, 'Remove');
-    up.addEventListener('click', () => {
-      const f = input.files?.[0];
-      if (!f) { toast('Choose the QR image first.', 'error'); return; }
-      run(up, async () => {
-        let data;
-        try { data = await compressImage(f, { maxSide: 700, maxChars: 550000, keepPng: true }); } catch { data = await compressImage(f, { maxSide: 700, maxChars: 550000 }); }
-        await ctx.api.saveGcashQr(data);
-      }, 'QR saved. Buyers see it at checkout.').catch(() => {});
-    });
-    rm.addEventListener('click', () => run(rm, () => ctx.api.saveGcashQr(null), 'QR removed.').catch(() => {}));
-    clear(qrBox, h('div', { class: 'grid grid-2' },
-      h('div', { class: 'stack' }, h('h2', 'GCash QR code'), h('p', { class: 'muted' }, 'Buyers who pay by GCash see this QR and the exact amount in the app, then type their GCash reference number.'),
-        field('QR image', input), h('div', { class: 'row' }, up, rm)),
-      h('div', store.gcashQr?.dataUrl ? img : h('p', { class: 'muted' }, 'No QR uploaded yet.'))));
   }
 
   async function loadLog() {
@@ -98,8 +76,7 @@ export function render(root, ctx) {
   const fmt = (v) => (v == null || v === '' ? '—' : String(v));
 
   drawForm();
-  drawQr();
   loadLog();
-  const offs = [on('settings', () => { if (!formBox.contains(document.activeElement)) drawForm(); }), on('gcashQr', drawQr)];
+  const offs = [on('settings', () => { if (!formBox.contains(document.activeElement)) drawForm(); })];
   return () => offs.forEach((o) => o());
 }

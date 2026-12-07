@@ -59,7 +59,7 @@ function content(ctx) {
     h('div', { class: 'tiles' },
       tile({ label: 'Orders to accept', value: pending.length, href: '#/orders', kind: pending.length ? 'warn' : 'quiet',
         sub: oldest ? `Oldest ${ago(oldest.placedAt)}${oldestLeft != null && oldestLeft < 4 ? ` · ${Math.max(0, oldestLeft).toFixed(1)} h left` : ''}` : 'All caught up' }),
-      tile({ label: 'GCash references to verify', value: verify.length, href: '#/payments', kind: verify.length ? 'warn' : 'quiet' }),
+      verify.length ? tile({ label: 'Old GCash references to verify', value: verify.length, href: '#/payments', kind: 'warn' }) : null,
       tile({ label: 'Pickups ready, not collected', value: pickups.length, href: '#/orders', kind: pickupsLate.length ? 'alert' : (pickups.length ? '' : 'quiet'),
         sub: pickupsLate.length ? `${pickupsLate.length} waiting more than a day` : null }),
       tile({ label: 'Cash deliveries not handed in', value: cashOut.length, href: '#/payments', kind: cashOut.length ? 'warn' : 'quiet' }),
