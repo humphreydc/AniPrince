@@ -252,7 +252,7 @@ export function statusBadge(status) {
 }
 
 export function paymentBadge(ps) {
-  const cls = { UNPAID: 'b-gray', FOR_VERIFICATION: 'b-gold', PAID: 'b-green', REFUND_PENDING: 'b-red', REFUNDED: 'b-blue' }[ps] ?? 'b-gray';
+  const cls = { UNPAID: 'b-gray', PAID: 'b-green', REFUND_PENDING: 'b-red', REFUNDED: 'b-blue' }[ps] ?? 'b-gray';
   return h('span', { class: `badge ${cls}` }, PAYMENT_STATUS[ps] ?? ps);
 }
 

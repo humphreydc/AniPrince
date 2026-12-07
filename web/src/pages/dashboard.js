@@ -28,7 +28,6 @@ function content(ctx) {
   const orders = store.orders;
   const pending = orders.filter((o) => o.status === 'PENDING');
   const oldest = pending.reduce((a, o) => (!a || toDate(o.placedAt) < toDate(a.placedAt) ? o : a), null);
-  const verify = orders.filter((o) => o.paymentStatus === 'FOR_VERIFICATION');
   const pickups = orders.filter((o) => o.status === 'READY_FOR_PICKUP');
   const cashOut = orders.filter((o) => o.status === 'OUT_FOR_DELIVERY' && o.paymentMethod === 'CASH' && o.paymentStatus === 'UNPAID');
   const refunds = orders.filter((o) => o.paymentStatus === 'REFUND_PENDING');
@@ -59,7 +58,6 @@ function content(ctx) {
     h('div', { class: 'tiles' },
       tile({ label: 'Orders to accept', value: pending.length, href: '#/orders', kind: pending.length ? 'warn' : 'quiet',
         sub: oldest ? `Oldest ${ago(oldest.placedAt)}${oldestLeft != null && oldestLeft < 4 ? ` · ${Math.max(0, oldestLeft).toFixed(1)} h left` : ''}` : 'All caught up' }),
-      verify.length ? tile({ label: 'Old GCash references to verify', value: verify.length, href: '#/payments', kind: 'warn' }) : null,
       tile({ label: 'Pickups ready, not collected', value: pickups.length, href: '#/orders', kind: pickupsLate.length ? 'alert' : (pickups.length ? '' : 'quiet'),
         sub: pickupsLate.length ? `${pickupsLate.length} waiting more than a day` : null }),
       tile({ label: 'Cash deliveries not handed in', value: cashOut.length, href: '#/payments', kind: cashOut.length ? 'warn' : 'quiet' }),

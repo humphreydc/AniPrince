@@ -15,7 +15,7 @@ export function render(root) {
   const tabs = h('div', { class: 'tabs' });
   const filterBar = h('div', { class: 'filters' });
   const table = dataTable({
-    search: { placeholder: 'Order no., buyer or payment ref.', text: (o) => `${o.orderNo} ${o.orderReceiptNo ?? ''} ${o.buyerName} ${o.businessName ?? ''} ${o.gcashReference ?? ''} ${o.paymentReference ?? ''} ${o.buyerPhone ?? ''}` },
+    search: { placeholder: 'Order no., buyer or payment ref.', text: (o) => `${o.orderNo} ${o.orderReceiptNo ?? ''} ${o.buyerName} ${o.businessName ?? ''} ${o.paymentReference ?? ''} ${o.buyerPhone ?? ''}` },
     empty: 'No orders here.',
     onRow: (o) => { location.hash = `#/order/${o.id}`; },
     sort: { key: 'placed', dir: -1 },
@@ -53,7 +53,7 @@ export function render(root) {
   const dateIn = (key) => h('input', { type: 'date', value: f[key], 'aria-label': key === 'from' ? 'From date' : 'To date', onchange: (e) => { f[key] = e.target.value; draw(); } });
   clear(filterBar,
     select([{ value: '', label: 'Any payment status' }, ...Object.entries(PAYMENT_STATUS).map(([value, label]) => ({ value, label }))], f.payment, { onchange: (e) => { f.payment = e.target.value; draw(); } }),
-    select([{ value: '', label: 'Any payment' }, { value: 'HITPAY', label: 'Online (HitPay)' }, { value: 'GCASH', label: 'GCash (old)' }, { value: 'CASH', label: 'Cash' }], f.method, { onchange: (e) => { f.method = e.target.value; draw(); } }),
+    select([{ value: '', label: 'Any payment' }, { value: 'HITPAY', label: 'Online (HitPay)' }, { value: 'CASH', label: 'Cash' }], f.method, { onchange: (e) => { f.method = e.target.value; draw(); } }),
     select([{ value: '', label: 'Delivery or pickup' }, { value: 'DELIVERY', label: 'Delivery' }, { value: 'PICKUP', label: 'Pickup' }], f.fulfillment, { onchange: (e) => { f.fulfillment = e.target.value; draw(); } }),
     dateIn('from'), h('span', { class: 'muted' }, 'to'), dateIn('to'));
 
@@ -65,7 +65,7 @@ export function render(root) {
       { label: 'Business', value: (o) => o.businessName ?? '' }, { label: 'Phone', value: (o) => o.buyerPhone ?? '' },
       { label: 'Fulfillment', value: (o) => fulfillmentText(o.fulfillment) }, { label: 'Status', value: (o) => STATUS[o.status] },
       { label: 'Payment method', value: (o) => methodText(o.paymentMethod) }, { label: 'Payment status', value: (o) => PAYMENT_STATUS[o.paymentStatus] },
-      { label: 'GCash ref.', value: (o) => o.gcashReference ?? '' },
+      { label: 'Payment ref.', value: (o) => o.paymentReference ?? '' },
       { label: 'Items', value: (o) => orderLines(o).map((l) => `${units(l.quantityHundredths)} x ${l.productName}`).join('; ') },
       { label: 'Subtotal', value: (o) => (o.subtotalCentavos / 100).toFixed(2) }, { label: 'Delivery fee', value: (o) => (o.deliveryFeeCentavos / 100).toFixed(2) },
       { label: 'Total', value: (o) => (o.totalCentavos / 100).toFixed(2) },

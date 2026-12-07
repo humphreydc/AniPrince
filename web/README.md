@@ -7,16 +7,16 @@ from the website and the app alike.
 
 | Page | What staff do there |
 |---|---|
-| Dashboard | Today's work: orders to accept, GCash to verify, pickups, refunds, near sell-by, low stock, payouts due |
+| Dashboard | Today's work: orders to accept, pickups, refunds, near sell-by, low stock, payouts due |
 | Orders, order detail | Accept, reject, ready for pickup, out for delivery, delivered/collected, cancel; notes; print receipts |
-| Payments | Verify GCash references, record cash, record refunds |
+| Payments | Online (HitPay) orders waiting for payment, record cash, record refunds |
 | Intake | Record goods a farmer brings in, with the agreed price (creates or restocks a listing) |
 | Products | Edit listings, photos, price changes (with the farmer's agreement), stock adjustments |
 | Unsold goods | Near and past sell-by stock: return to farmer, mark spoiled |
 | Payouts | Weekly payouts per farmer (Monday–Sunday, Philippine time), slips PS-YYYYMMDD-0001 |
 | Farmers, Customers | Create farmer accounts, edit, deactivate; customer history |
 | Reports | Sales, products, farmers, orders, payments, payouts, stock, market prices; CSV and PDF |
-| Settings (admin) | Association share %, delivery on/off and fee, pickup address and hours, GCash name, number and QR, limits |
+| Settings (admin) | Association share %, delivery on/off and fee, pickup address and hours, limits |
 | Staff (admin) | Staff and admin accounts, roles, audit log |
 
 ## 1. Put it online (Firebase Hosting)

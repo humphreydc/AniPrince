@@ -215,8 +215,6 @@ service cloud.firestore {
         && shortText(d.get('deliveryArea', null), 200)
         && shortText(d.get('pickupAddress', null), 300)
         && shortText(d.get('pickupHours', null), 200)
-        && shortText(d.get('gcashAccountName', null), 100)
-        && shortText(d.get('gcashNumber', null), 20)
         && d.pendingLimitHours is int && d.pendingLimitHours >= 1 && d.pendingLimitHours <= 168
         && d.nearSellByDays is int && d.nearSellByDays >= 0 && d.nearSellByDays <= 30
         && d.lowStockUnits is int && d.lowStockUnits >= 0
@@ -228,13 +226,7 @@ service cloud.firestore {
     match /settings/{name} {
       allow read: if signedIn();
       allow create, update: if isAdmin() && (
-        (name == 'main' && validSettings(request.resource.data))
-        || (name == 'gcashQr'
-            && (request.resource.data.dataUrl == null
-                || (request.resource.data.dataUrl is string
-                    && request.resource.data.dataUrl.matches('^data:image/(png|jpeg|webp);base64,.*')
-                    && request.resource.data.dataUrl.size() < 600000))
-            && stamped(request.resource.data, 'updatedBy', 'updatedAt')));
+        name == 'main' && validSettings(request.resource.data));
       allow delete: if false;
     }
 
@@ -515,11 +507,9 @@ service cloud.firestore {
         && requiredText(o.buyerName, 150)
         && o.status == 'PENDING'
         && o.paymentStatus == 'UNPAID'
-        // GCASH (the association's QR plus a typed reference) is no longer offered; older GCASH
-        // orders still go through the checks below. HITPAY orders are marked paid only by the HitPay
-        // server (server/ on main), which writes with the Admin SDK after HitPay confirms the payment.
+        // HITPAY orders are marked paid only by the HitPay server (server/ on main), which writes
+        // with the Admin SDK after HitPay confirms the payment.
         && o.paymentMethod in ['HITPAY', 'CASH']
-        && o.get('gcashReference', null) == null
         && o.fulfillment in ['DELIVERY', 'PICKUP']
         && (o.fulfillment == 'PICKUP' || (s.deliveryEnabled == true && o.deliveryAddress is map))
         && o.deliveryFeeCentavos == (o.fulfillment == 'DELIVERY' ? s.deliveryFeeCentavos : 0)
@@ -597,11 +587,11 @@ service cloud.firestore {
     }
 
     // What a status change does to the payment status: a cancelled or rejected order that was paid
-    // (or whose GCash payment is being checked) waits for a refund. Completed orders must be paid.
+    // waits for a refund. Completed orders must be paid.
     function paymentFollows(o, n) {
-      return (n.status in ['REJECTED', 'CANCELLED'] && o.paymentStatus in ['PAID', 'FOR_VERIFICATION']
+      return (n.status in ['REJECTED', 'CANCELLED'] && o.paymentStatus == 'PAID'
                 && n.paymentStatus == 'REFUND_PENDING')
-        || (n.status in ['REJECTED', 'CANCELLED'] && !(o.paymentStatus in ['PAID', 'FOR_VERIFICATION'])
+        || (n.status in ['REJECTED', 'CANCELLED'] && o.paymentStatus != 'PAID'
                 && n.paymentStatus == o.paymentStatus)
         || (n.status == 'COMPLETED' && o.paymentStatus == 'PAID' && n.paymentStatus == 'PAID')
         || (n.status in ['ACCEPTED', 'OUT_FOR_DELIVERY', 'READY_FOR_PICKUP'] && n.paymentStatus == o.paymentStatus);
@@ -634,20 +624,13 @@ service cloud.firestore {
     // Payment changes staff make (spec section 7).
     function validStaffPayment(orderId, o, n) {
       return n.paymentStatus == o.paymentStatus
-        // GCash reference checked and found: paid, with a payment receipt
-        || (o.paymentStatus == 'FOR_VERIFICATION' && n.paymentStatus == 'PAID' && o.paymentMethod == 'GCASH'
-            && issued(n.paymentReceiptNo) && n.paymentReceiptNo.matches('^PR-.*')
-            && n.paidBy == uid() && n.paidAt == request.time)
-        // reference not found: back to unpaid so the buyer can send it again
-        || (o.paymentStatus == 'FOR_VERIFICATION' && n.paymentStatus == 'UNPAID' && o.paymentMethod == 'GCASH'
-            && requiredText(n.paymentNote, 300))
         // cash handed in at pickup or by the delivery person
         || (o.paymentStatus == 'UNPAID' && n.paymentStatus == 'PAID' && o.paymentMethod == 'CASH'
             && issued(n.paymentReceiptNo) && n.paymentReceiptNo.matches('^PR-.*')
             && n.paidBy == uid() && n.paidAt == request.time)
         // money returned to the buyer
         || (o.paymentStatus == 'REFUND_PENDING' && n.paymentStatus == 'REFUNDED'
-            && requiredText(n.refundReference, 60) && n.refundMethod in ['GCASH', 'CASH']
+            && requiredText(n.refundReference, 60) && n.refundMethod in ['HITPAY', 'CASH']
             && issued(n.refundReceiptNo) && n.refundReceiptNo.matches('^RF-.*')
             && n.refundedBy == uid() && n.refundedAt == request.time
             && existsAfter(path('transactions', orderId + '-REFUND')));
@@ -690,25 +673,16 @@ service cloud.firestore {
         && itemsOk(o, n);
     }
 
-    // The buyer cancels (while PENDING or ACCEPTED), or sends / re-sends a GCash reference.
+    // The buyer cancels (while PENDING or ACCEPTED).
     function validBuyerOrderUpdate(orderId) {
       let o = resource.data;
       let n = request.resource.data;
       return isBuyer() && o.buyerId == uid()
         && n.updatedBy == uid() && n.updatedAt == request.time
-        && (
-          (n.diff(o).affectedKeys().hasOnly(['status', 'statusHistory', 'closedAt', 'cancelReason',
+        && n.diff(o).affectedKeys().hasOnly(['status', 'statusHistory', 'closedAt', 'cancelReason',
                                             'paymentStatus', 'updatedAt', 'updatedBy'])
-            && n.status == 'CANCELLED'
-            && validStatusChange(orderId, false))
-          || (n.diff(o).affectedKeys().hasOnly(['paymentStatus', 'gcashReference', 'paymentNote',
-                                               'updatedAt', 'updatedBy'])
-            && n.status == o.status && isOpen(o)
-            && o.paymentMethod == 'GCASH'
-            && o.paymentStatus in ['UNPAID', 'FOR_VERIFICATION']
-            && n.paymentStatus == 'FOR_VERIFICATION'
-            && n.gcashReference is string && n.gcashReference.matches('^[0-9A-Za-z ]{6,30}$'))
-        );
+        && n.status == 'CANCELLED'
+        && validStatusChange(orderId, false);
     }
 
     match /orders/{orderId} {

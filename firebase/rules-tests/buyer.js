@@ -51,7 +51,7 @@ export async function placeOrder(db, uid, cart, { fulfillment = 'DELIVERY', paym
       status: 'PENDING', fulfillment, deliveryAddress: fulfillment === 'DELIVERY' ? { street: '12 Rizal St', municipality: 'Malolos' } : null,
       pickupAddress: s.pickupAddress, items, productIds: cart.map((c) => c.productId), itemCount: cart.length,
       subtotalCentavos: subtotal, deliveryFeeCentavos: fee, totalCentavos: subtotal + fee, shareRateBps: s.shareRateBps,
-      paymentMethod, paymentStatus: 'UNPAID', gcashReference: null, buyerNote: null,
+      paymentMethod, paymentStatus: 'UNPAID', buyerNote: null,
       statusHistory: [{ from: null, to: 'PENDING', at: Timestamp.now(), by: uid, byName: me.fullName, role: 'BUYER', reason: null }],
       placedAt: serverTimestamp(), updatedAt: serverTimestamp(), updatedBy: uid,
     };
@@ -106,22 +106,13 @@ export async function buyerCancel(db, uid, orderId, reason) {
         type: effect === 'RELEASE' ? 'RELEASE' : 'RETURN_TO_STOCK', quantityHundredths: q, orderId, reason,
         by: uid, at: serverTimestamp() });
     }
-    const paymentStatus = ['PAID', 'FOR_VERIFICATION'].includes(o.paymentStatus) ? 'REFUND_PENDING' : o.paymentStatus;
+    const paymentStatus = o.paymentStatus === 'PAID' ? 'REFUND_PENDING' : o.paymentStatus;
     tx.update(oRef, { status: 'CANCELLED', cancelReason: reason, closedAt: serverTimestamp(), paymentStatus,
       statusHistory: [...o.statusHistory, { from: o.status, to: 'CANCELLED', at: Timestamp.now(), by: uid, byName: o.buyerName, role: 'BUYER', reason }],
       updatedBy: uid, updatedAt: serverTimestamp() });
     tx.set(doc(db, 'transactions', `${orderId}-ORDER_CANCELLED`), { type: 'ORDER_CANCELLED', orderId, orderNo: o.orderNo,
       buyerId: o.buyerId, amountCentavos: o.totalCentavos, paymentMethod: o.paymentMethod, orderStatusAfter: 'CANCELLED',
       paymentStatusAfter: paymentStatus, by: uid, role: 'BUYER', note: reason, createdAt: serverTimestamp() });
-  });
-}
-
-/** The buyer types the GCash reference number after paying with the association's QR. */
-export async function submitGcash(db, uid, orderId, reference) {
-  return runTransaction(db, async (tx) => {
-    const oRef = doc(db, 'orders', orderId);
-    await tx.get(oRef);
-    tx.update(oRef, { paymentStatus: 'FOR_VERIFICATION', gcashReference: reference, updatedBy: uid, updatedAt: serverTimestamp() });
   });
 }
 

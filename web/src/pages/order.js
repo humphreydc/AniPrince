@@ -47,7 +47,7 @@ function actionsCard(ctx, o) {
           onConfirm: (reason) => ctx.api.changeStatus(o.id, m.to, reason), success: `Order ${STATUS[m.to].toLowerCase()}.`,
         });
       } else if (m.needsPaid && o.paymentStatus !== 'PAID') {
-        confirmDialog({ title: 'Payment needed first', message: o.paymentMethod === 'CASH' ? 'Mark the cash as received before completing the order.' : (o.paymentMethod === 'HITPAY' ? 'This order is paid online. It becomes paid once HitPay confirms the payment.' : 'Confirm the GCash payment before completing the order.'), confirm: 'OK' });
+        confirmDialog({ title: 'Payment needed first', message: o.paymentMethod === 'CASH' ? 'Mark the cash as received before completing the order.' : 'This order is paid online. It becomes paid once HitPay confirms the payment.', confirm: 'OK' });
       } else {
         run(b, () => ctx.api.changeStatus(o.id, m.to), `Order ${STATUS[m.to].toLowerCase()}.`).catch(() => {});
       }
@@ -67,21 +67,6 @@ function actionsCard(ctx, o) {
 
 export function paymentActions(ctx, o) {
   const out = [];
-  if (o.paymentMethod === 'GCASH' && o.paymentStatus === 'FOR_VERIFICATION') {
-    const ok = h('button', { class: 'gold' }, 'Mark as paid');
-    ok.addEventListener('click', () => confirmDialog({
-      title: 'Mark GCash payment as paid', confirm: 'Mark as paid',
-      message: `Check that reference ${o.gcashReference} for ${peso(o.totalCentavos)} appears in the association's GCash history.`,
-      onConfirm: () => ctx.api.markGcashPaid(o.id), success: 'Payment confirmed. The buyer gets a payment receipt.',
-    }));
-    const no = h('button', { class: 'danger' }, 'Reference not found');
-    no.addEventListener('click', () => promptDialog({
-      title: 'Reference not found', label: 'Note for the buyer', value: 'No payment with this reference in our GCash history', danger: true, confirm: 'Send back',
-      message: 'The order goes back to Unpaid and the buyer is asked to enter the reference again.',
-      onConfirm: (note) => ctx.api.gcashNotFound(o.id, note), success: 'The buyer was asked to re-enter the reference.',
-    }));
-    out.push(ok, no);
-  }
   if (o.paymentMethod === 'CASH' && o.paymentStatus === 'UNPAID' && ['ACCEPTED', 'OUT_FOR_DELIVERY', 'READY_FOR_PICKUP'].includes(o.status)) {
     const cash = h('button', { class: 'gold' }, 'Cash received');
     cash.addEventListener('click', () => confirmDialog({
@@ -100,9 +85,10 @@ export function paymentActions(ctx, o) {
 }
 
 export function refundDialog(ctx, o) {
-  const method = select([{ value: 'GCASH', label: 'GCash' }, { value: 'CASH', label: 'Cash' }], o.paymentMethod === 'CASH' ? 'CASH' : 'GCASH');
-  const ref = h('input', { maxlength: 60, placeholder: 'GCash reference of the refund' });
-  method.addEventListener('change', () => { ref.placeholder = method.value === 'CASH' ? 'Name of the person who received the cash (or "cash")' : 'GCash reference of the refund'; });
+  const method = select([{ value: 'HITPAY', label: 'HitPay (refund in the HitPay dashboard)' }, { value: 'CASH', label: 'Cash' }], o.paymentMethod === 'CASH' ? 'CASH' : 'HITPAY');
+  const hitpayHint = 'HitPay refund reference';
+  const ref = h('input', { maxlength: 60, placeholder: o.paymentMethod === 'CASH' ? 'Name of the person who received the cash (or "cash")' : hitpayHint });
+  method.addEventListener('change', () => { ref.placeholder = method.value === 'CASH' ? 'Name of the person who received the cash (or "cash")' : hitpayHint; });
   openModal({
     title: `Record refund for ${o.orderNo}`,
     body: [h('p', { class: 'muted' }, `Return ${peso(o.totalCentavos)} to ${o.buyerName}, then record it here. A refund receipt is issued.`),
@@ -145,7 +131,6 @@ function paymentCard(ctx, o) {
     h('dl', { class: 'kv' },
       h('dt', 'Method'), h('dd', methodText(o.paymentMethod)),
       h('dt', 'Status'), h('dd', paymentBadge(o.paymentStatus)),
-      o.gcashReference ? [h('dt', 'GCash reference'), h('dd', { class: 'mono' }, o.gcashReference)] : null,
       o.paymentMethod === 'HITPAY' && o.paymentReference ? [h('dt', 'HitPay payment'), h('dd', { class: 'mono' }, o.paymentReference)] : null,
       o.paymentNote ? [h('dt', 'Note'), h('dd', o.paymentNote)] : null,
       o.paymentReceiptNo ? [h('dt', 'Payment receipt'), h('dd', `${o.paymentReceiptNo} · ${dateTime(o.paidAt)} · ${o.paidByName ?? ''}`)] : null,

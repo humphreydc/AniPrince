@@ -27,7 +27,7 @@ const NAV = [
   { path: 'dashboard', label: 'Dashboard', icon: 'dashboard', page: dashboard },
   { path: 'orders', label: 'Orders', icon: 'orders', page: orders, count: () => store.orders.filter((o) => o.status === 'PENDING').length },
   { path: 'payments', label: 'Payments', icon: 'payments', page: payments,
-    count: () => store.orders.filter((o) => o.paymentStatus === 'FOR_VERIFICATION' || o.paymentStatus === 'REFUND_PENDING').length },
+    count: () => store.orders.filter((o) => o.paymentStatus === 'REFUND_PENDING').length },
   { group: 'Goods' },
   { path: 'intake', label: 'Intake', icon: 'intake', page: intake },
   { path: 'products', label: 'Products', icon: 'products', page: products },

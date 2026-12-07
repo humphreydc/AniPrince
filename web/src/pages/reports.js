@@ -224,13 +224,13 @@ const BUILD = {
 
   payments({ orders }) {
     const paid = orders.filter((o) => ['PAID', 'REFUND_PENDING', 'REFUNDED'].includes(o.paymentStatus) && o.paymentReceiptNo);
-    const g = paid.filter((o) => o.paymentMethod === 'GCASH');
+    const g = paid.filter((o) => o.paymentMethod === 'HITPAY');
     const c = paid.filter((o) => o.paymentMethod === 'CASH');
-    const pend = orders.filter((o) => o.paymentStatus === 'FOR_VERIFICATION');
+    const pend = orders.filter((o) => o.paymentMethod === 'HITPAY' && o.paymentStatus === 'UNPAID' && !['REJECTED', 'CANCELLED', 'COMPLETED'].includes(o.status));
     const ref = orders.filter((o) => ['REFUND_PENDING', 'REFUNDED'].includes(o.paymentStatus));
     return {
-      summary: [['Paid by GCash', `${peso(sum(g, (o) => o.totalCentavos))} (${g.length})`], ['Paid in cash', `${peso(sum(c, (o) => o.totalCentavos))} (${c.length})`],
-        ['Pending verification', pend.length], ['Refunds', `${peso(sum(ref, (o) => o.totalCentavos))} (${ref.length})`]],
+      summary: [['Paid online (HitPay)', `${peso(sum(g, (o) => o.totalCentavos))} (${g.length})`], ['Paid in cash', `${peso(sum(c, (o) => o.totalCentavos))} (${c.length})`],
+        ['Online, not paid yet', pend.length], ['Refunds', `${peso(sum(ref, (o) => o.totalCentavos))} (${ref.length})`]],
       tables: [{ title: 'Refunds', rows: ref, columns: [{ label: 'Order', value: (o) => o.orderNo }, { label: 'Amount', num: true, value: (o) => peso(o.totalCentavos) },
         { label: 'Status', value: (o) => (o.paymentStatus === 'REFUNDED' ? `Refunded ${o.refundReceiptNo ?? ''}` : 'Pending') }, { label: 'Reason', value: (o) => o.cancelReason ?? o.rejectReason ?? '' }] }],
     };

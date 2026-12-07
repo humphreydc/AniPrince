@@ -1,13 +1,13 @@
 // Emulator tests for ../firestore.rules.
 // Staff writes run the website's own code (web/src/api/api.js). Buyer writes mirror the Android
-// app's OrderRepository (checkout, cancel, GCash reference) in buyer.js.
+// app's OrderRepository (checkout, cancel) in buyer.js.
 // Run: cd firebase/rules-tests && npm install && npm test   (needs Java for the emulator)
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import * as F from 'firebase/firestore';
 import { makeApi } from '../../web/src/api/api.js';
-import { placeOrder, buyerCancel, submitGcash, collectAtPickup } from './buyer.js';
+import { placeOrder, buyerCancel, collectAtPickup } from './buyer.js';
 
 const { doc, getDoc, getDocs, setDoc, updateDoc, writeBatch, serverTimestamp, Timestamp, collection, query, where, limit } = F;
 
@@ -45,8 +45,7 @@ beforeEach(async () => {
     await setDoc(doc(db, 'users', GONE), { ...base, role: 'CUSTOMER', fullName: 'Gone', phone: '09181114444', active: false });
     await setDoc(doc(db, 'settings', 'main'), {
       shareRateBps: 800, deliveryEnabled: true, deliveryFeeCentavos: 5000, deliveryArea: 'Within Malolos only',
-      pickupAddress: 'Co-op hall', pickupHours: '7 AM to 5 PM', gcashAccountName: 'Coop', gcashNumber: '09170000000',
-      pendingLimitHours: 24, nearSellByDays: 2, lowStockUnits: 5, lastAuditId: 'seed', updatedBy: ADMIN, updatedAt: t,
+      pickupAddress: 'Co-op hall', pickupHours: '7 AM to 5 PM', pendingLimitHours: 24, nearSellByDays: 2, lowStockUnits: 5, lastAuditId: 'seed', updatedBy: ADMIN, updatedAt: t,
     });
   });
 });
@@ -391,13 +390,6 @@ describe('order processing by staff', () => {
     assert.equal((await peek(`orders/${orderId}`)).status, 'COMPLETED');
   });
 
-  // An order placed by an older app build, before GCash QR was replaced by HitPay.
-  async function legacyGcashOrder() {
-    const { orderId } = await pendingOrder({ paymentMethod: 'CASH' });
-    await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), `orders/${orderId}`), { paymentMethod: 'GCASH' }));
-    return { orderId };
-  }
-
   // What the HitPay server does (Admin SDK, no rules) once HitPay confirms the payment.
   async function hitpayPaid(orderId) {
     await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), `orders/${orderId}`), {
@@ -405,34 +397,21 @@ describe('order processing by staff', () => {
       paidAt: serverTimestamp(), hitpayRequestId: 'pr1', paymentReference: 'pay1' }));
   }
 
-  it('takes HitPay or cash orders, not new GCash QR orders', async () => {
-    await assert.rejects(pendingOrder({ paymentMethod: 'GCASH' }));
+  it('takes HitPay or cash orders only', async () => {
+    await assert.rejects(pendingOrder({ paymentMethod: 'MAYA' }));
     const { orderId } = await pendingOrder({ paymentMethod: 'HITPAY' });
     assert.equal((await peek(`orders/${orderId}`)).paymentMethod, 'HITPAY');
   });
 
   it('lets only the HitPay server mark a HitPay order paid', async () => {
     const { orderId } = await pendingOrder({ paymentMethod: 'HITPAY' });
-    await assertFails(submitGcash(as(BUYER), BUYER, orderId, '1234567890123'));
+    await assertFails(updateDoc(doc(as(BUYER), `orders/${orderId}`), { paymentReference: 'x', updatedBy: BUYER, updatedAt: serverTimestamp() }));
     await assertFails(updateDoc(doc(as(BUYER), `orders/${orderId}`), { paymentStatus: 'PAID', updatedBy: BUYER, updatedAt: serverTimestamp() }));
     await assertFails(updateDoc(doc(as(BUYER), `orders/${orderId}`), { hitpayRequestId: 'x', updatedBy: BUYER, updatedAt: serverTimestamp() }));
-    await assert.rejects(api(STAFF).markGcashPaid(orderId));
     await assert.rejects(api(STAFF).cashReceived(orderId));
     await hitpayPaid(orderId);
     await api(STAFF).changeStatus(orderId, 'ACCEPTED');
     assert.equal((await peek(`orders/${orderId}`)).paymentStatus, 'PAID');
-  });
-
-  it('still checks the GCash reference of an older GCash order', async () => {
-    const { orderId } = await legacyGcashOrder();
-    await assertFails(submitGcash(as(BUYER2), BUYER2, orderId, '1234567890123'));
-    await assertSucceeds(submitGcash(as(BUYER), BUYER, orderId, '1234567890123'));
-    await assertSucceeds(api(STAFF).gcashNotFound(orderId, 'No payment with this reference'));
-    assert.equal((await peek(`orders/${orderId}`)).paymentStatus, 'UNPAID');
-    await submitGcash(as(BUYER), BUYER, orderId, '9876543210987');
-    await assertSucceeds(api(STAFF).markGcashPaid(orderId));
-    const o = await peek(`orders/${orderId}`);
-    assert.deepEqual([o.paymentStatus, o.paidBy], ['PAID', STAFF]);
   });
 
   it('makes a cancelled paid order refund pending, then refunded with a receipt', async () => {
@@ -441,7 +420,7 @@ describe('order processing by staff', () => {
     await api(STAFF).changeStatus(orderId, 'ACCEPTED');
     await assertSucceeds(buyerCancel(as(BUYER), BUYER, orderId, 'Changed my mind'));
     assert.equal((await peek(`orders/${orderId}`)).paymentStatus, 'REFUND_PENDING');
-    await assertSucceeds(api(STAFF).recordRefund(orderId, { method: 'GCASH', reference: '5550001112223' }));
+    await assertSucceeds(api(STAFF).recordRefund(orderId, { method: 'HITPAY', reference: '5550001112223' }));
     const o = await peek(`orders/${orderId}`);
     assert.equal(o.paymentStatus, 'REFUNDED');
     assert.match(o.refundReceiptNo, /^RF-/);

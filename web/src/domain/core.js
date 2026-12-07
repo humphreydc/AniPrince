@@ -33,13 +33,12 @@ export const STATUS = {
 
 export const PAYMENT_STATUS = {
   UNPAID: 'Unpaid',
-  FOR_VERIFICATION: 'For verification',
   PAID: 'Paid',
   REFUND_PENDING: 'Refund pending',
   REFUNDED: 'Refunded',
 };
 
-export const PAYMENT_METHOD = { HITPAY: 'Online (HitPay)', GCASH: 'GCash', CASH: 'Cash' };
+export const PAYMENT_METHOD = { HITPAY: 'Online (HitPay)', CASH: 'Cash' };
 export const FULFILLMENT = { DELIVERY: 'Delivery', PICKUP: 'Pickup' };
 
 export const DEFAULT_SETTINGS = {
@@ -49,8 +48,6 @@ export const DEFAULT_SETTINGS = {
   deliveryArea: '',
   pickupAddress: '',
   pickupHours: '',
-  gcashAccountName: '',
-  gcashNumber: '',
   pendingLimitHours: 24,
   nearSellByDays: 2,
   lowStockUnits: 5,

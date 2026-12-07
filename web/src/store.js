@@ -8,7 +8,6 @@ const ORDER_WINDOW = 1000; // newest orders kept live; older ones are loaded on 
 
 export const store = {
   settings: { ...DEFAULT_SETTINGS, saved: false },
-  gcashQr: null,
   products: [],
   orders: [],
   users: [],
@@ -54,7 +53,6 @@ export function startStore(db) {
   stopStore();
   watch('settings', doc(db, 'settings', 'main'),
     (s) => (s.exists() ? { ...DEFAULT_SETTINGS, ...s.data(), saved: true } : { ...DEFAULT_SETTINGS, saved: false }));
-  watch('gcashQr', doc(db, 'settings', 'gcashQr'), (s) => (s.exists() ? s.data() : null));
   watch('products', collection(db, 'products'), rows);
   watch('orders', query(collection(db, 'orders'), orderBy('placedAt', 'desc'), limit(ORDER_WINDOW)), rows);
   watch('users', collection(db, 'users'), rows);

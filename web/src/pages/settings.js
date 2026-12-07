@@ -8,7 +8,7 @@ export function render(root, ctx) {
   const formBox = h('div');
   const payBox = h('div', { class: 'card card-pad stack' },
     h('h2', 'Online payment'),
-    h('p', { class: 'muted' }, 'Buyers pay online through HitPay (GCash, QR Ph, cards) or in cash. HitPay confirms each online payment and the order becomes Paid by itself, with a payment receipt. There is no QR to upload. The HitPay keys are set on the payment server, not here.'));
+    h('p', { class: 'muted' }, 'Buyers pay online through HitPay (GCash, QR Ph, cards) or in cash. HitPay confirms each online payment and the order becomes Paid by itself, with a payment receipt. The HitPay keys are set on the payment server, not here.'));
   const logBox = h('div', { class: 'card' });
   root.append(pageHead('Settings', 'Association-wide values. The app reads them at checkout, so changes apply to new orders right away. Orders already placed keep their share rate and delivery fee.'),
     formBox, h('div', { style: 'height:18px' }), payBox, h('div', { style: 'height:18px' }), logBox);
@@ -37,8 +37,7 @@ export function render(root, ctx) {
           shareRateBps: Math.round(pct * 100), deliveryEnabled: delivery.checked,
           deliveryFeeCentavos: toCentavos(fee.value || '0', 'Delivery fee', { allowZero: true }),
           deliveryArea: area.value.trim(), pickupAddress: pickup.value.trim(), pickupHours: hours.value.trim(),
-          // GCash name and number are no longer asked for (HitPay replaced the GCash QR); kept as they were
-          gcashAccountName: s.gcashAccountName ?? '', gcashNumber: s.gcashNumber ?? '', pendingLimitHours: hrs,
+          pendingLimitHours: hrs,
           nearSellByDays: Math.max(0, Math.min(30, Math.round(Number(near.value) || 0))), lowStockUnits: Math.max(0, Math.round(Number(low.value) || 0)),
         };
         if (!values.pickupAddress) throw new Error('Enter the pickup address; it is shown at checkout and on receipts.');

@@ -110,13 +110,6 @@ export function makeApi(F, db, getMe) {
     await b.commit();
   }
 
-  async function saveGcashQr(dataUrl) {
-    const b = F.writeBatch(db);
-    b.set(ref('settings', 'gcashQr'), { dataUrl, updatedBy: me().uid, updatedAt: now() });
-    audit(b, dataUrl ? 'GCASH_QR_UPLOADED' : 'GCASH_QR_REMOVED', 'settings/gcashQr');
-    await b.commit();
-  }
-
   // ---------------------------------------------------------------- accounts
 
   /** Writes the profile of an account whose Firebase Auth user was just created. */
@@ -379,7 +372,7 @@ export function makeApi(F, db, getMe) {
       if (why && why.length > 300) fail('Keep the reason under 300 characters.');
       if (to === 'COMPLETED' && o.paymentStatus !== 'PAID') {
         fail(o.paymentMethod === 'CASH' ? 'Mark the cash as received first.'
-          : o.paymentMethod === 'HITPAY' ? 'The online payment is not confirmed by HitPay yet.' : 'Confirm the GCash payment first.');
+          : 'The online payment is not confirmed by HitPay yet.');
       }
       const effect = stockEffect(o.status, to);
       const lines = orderLines(o);
@@ -401,7 +394,7 @@ export function makeApi(F, db, getMe) {
         movement(tx, p, l.productId, after.movement, l.quantityHundredths, after, { orderId, orderNo: o.orderNo, reason: why });
       }
       let paymentStatus = o.paymentStatus;
-      if ((to === 'REJECTED' || to === 'CANCELLED') && ['PAID', 'FOR_VERIFICATION'].includes(o.paymentStatus)) {
+      if ((to === 'REJECTED' || to === 'CANCELLED') && o.paymentStatus === 'PAID') {
         paymentStatus = 'REFUND_PENDING';
       }
       const entry = {
@@ -489,33 +482,6 @@ export function makeApi(F, db, getMe) {
     });
   }
 
-  /** GCash reference found in the association's GCash history. Issues the payment receipt. */
-  function markGcashPaid(orderId) {
-    const m = me();
-    return paymentChange(orderId, (o) => {
-      if (o.paymentMethod !== 'GCASH' || o.paymentStatus !== 'FOR_VERIFICATION') fail('This order has no GCash reference waiting to be checked.');
-    }, {
-      counter: 'PR', txn: 'PAYMENT_RECEIVED', action: 'PAYMENT_CONFIRMED',
-      fields: (o, no) => ({ paymentStatus: 'PAID', paymentReceiptNo: no, paidAt: now(), paidBy: m.uid, paidByName: m.name }),
-      note: (o) => `GCash ${o.gcashReference}`,
-      title: (o) => `Payment received for ${o.orderNo}`,
-      message: (o, f) => `We confirmed your GCash payment. Receipt ${f.paymentReceiptNo}.`,
-    });
-  }
-
-  /** Reference not found: back to Unpaid, and the buyer is asked to enter it again. */
-  function gcashNotFound(orderId, note) {
-    if (!note?.trim()) fail('Say what was wrong, for example "No payment with this reference".');
-    return paymentChange(orderId, (o) => {
-      if (o.paymentMethod !== 'GCASH' || o.paymentStatus !== 'FOR_VERIFICATION') fail('This order has no GCash reference waiting to be checked.');
-    }, {
-      action: 'PAYMENT_REFERENCE_NOT_FOUND',
-      fields: () => ({ paymentStatus: 'UNPAID', paymentNote: note.trim().slice(0, 300) }),
-      title: (o) => `Check your GCash reference for ${o.orderNo}`,
-      message: () => `We couldn't find your GCash payment: ${note.trim()}. Please enter the reference again in the app.`,
-    });
-  }
-
   /** Cash handed over at pickup, or handed in by whoever delivered. Issues the payment receipt. */
   function cashReceived(orderId) {
     const m = me();
@@ -535,9 +501,9 @@ export function makeApi(F, db, getMe) {
   /** Money returned to the buyer of a cancelled or rejected order. Issues the refund receipt. */
   function recordRefund(orderId, { method, reference }) {
     const m = me();
-    if (!['GCASH', 'CASH'].includes(method)) fail('Choose how the money was returned.');
+    if (!['HITPAY', 'CASH'].includes(method)) fail('Choose how the money was returned.');
     const ref_ = method === 'CASH' ? (reference?.trim() || 'cash') : reference?.trim();
-    if (!ref_) fail('Enter the GCash reference of the refund.');
+    if (!ref_) fail('Enter the HitPay refund reference.');
     if (ref_.length > 60) fail('Keep the reference under 60 characters.');
     return paymentChange(orderId, (o) => {
       if (o.paymentStatus !== 'REFUND_PENDING') fail('This order has no refund waiting.');
@@ -547,9 +513,9 @@ export function makeApi(F, db, getMe) {
         paymentStatus: 'REFUNDED', refundReceiptNo: no, refundMethod: method, refundReference: ref_,
         refundedAt: now(), refundedBy: m.uid, refundedByName: m.name,
       }),
-      note: () => `${method === 'CASH' ? 'Cash' : 'GCash'} ${ref_}`,
+      note: () => `${method === 'CASH' ? 'Cash' : 'HitPay'} ${ref_}`,
       title: (o) => `Refund for ${o.orderNo}`,
-      message: (o, f) => `We returned your payment by ${method === 'CASH' ? 'cash' : 'GCash'}. Refund receipt ${f.refundReceiptNo}.`,
+      message: (o, f) => `We returned your payment ${method === 'CASH' ? 'in cash' : 'through HitPay'}. Refund receipt ${f.refundReceiptNo}.`,
     });
   }
 
@@ -606,11 +572,11 @@ export function makeApi(F, db, getMe) {
   }
 
   return {
-    getSettings, saveSettings, saveGcashQr,
+    getSettings, saveSettings,
     createProfile, updateProfile, setActive, setStaffRole, farmerBlockers,
     recordIntake, editListing, changePrice, changeStock, savePhoto,
     changeStatus, expireOverdue, addNote,
-    markGcashPaid, gcashNotFound, cashReceived, recordRefund,
+    cashReceived, recordRefund,
     releasePayout, suggestedSellBy,
   };
 }
