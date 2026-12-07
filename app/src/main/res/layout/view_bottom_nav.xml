@@ -3,7 +3,10 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
-    android:background="@drawable/bg_nav">
+    android:background="@drawable/bg_nav"
+    android:elevation="@dimen/nav_elevation"
+    android:outlineAmbientShadowColor="@color/shadow_ambient"
+    android:outlineSpotShadowColor="@color/shadow_spot">
 
     <LinearLayout
         android:id="@+id/navTab1"
@@ -15,13 +18,17 @@
         android:clickable="true"
         android:focusable="true"
         android:background="?attr/selectableItemBackground"
-        android:paddingTop="10dp"
+        android:paddingTop="8dp"
         android:paddingBottom="10dp">
 
         <ImageView
             android:id="@+id/navIcon1"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:layout_width="56dp"
+            android:layout_height="30dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="3dp"
+            android:paddingBottom="3dp"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_home" />
 
@@ -32,7 +39,7 @@
             android:text=""
             android:textColor="@color/nav_inactive"
             android:textSize="11sp"
-            android:layout_marginTop="2dp" />
+            android:layout_marginTop="4dp" />
     </LinearLayout>
 
     <LinearLayout
@@ -45,13 +52,17 @@
         android:clickable="true"
         android:focusable="true"
         android:background="?attr/selectableItemBackground"
-        android:paddingTop="10dp"
+        android:paddingTop="8dp"
         android:paddingBottom="10dp">
 
         <ImageView
             android:id="@+id/navIcon2"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:layout_width="56dp"
+            android:layout_height="30dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="3dp"
+            android:paddingBottom="3dp"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_home" />
 
@@ -62,7 +73,7 @@
             android:text=""
             android:textColor="@color/nav_inactive"
             android:textSize="11sp"
-            android:layout_marginTop="2dp" />
+            android:layout_marginTop="4dp" />
     </LinearLayout>
 
     <LinearLayout
@@ -75,13 +86,17 @@
         android:clickable="true"
         android:focusable="true"
         android:background="?attr/selectableItemBackground"
-        android:paddingTop="10dp"
+        android:paddingTop="8dp"
         android:paddingBottom="10dp">
 
         <ImageView
             android:id="@+id/navIcon3"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:layout_width="56dp"
+            android:layout_height="30dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="3dp"
+            android:paddingBottom="3dp"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_home" />
 
@@ -92,7 +107,7 @@
             android:text=""
             android:textColor="@color/nav_inactive"
             android:textSize="11sp"
-            android:layout_marginTop="2dp" />
+            android:layout_marginTop="4dp" />
     </LinearLayout>
 
     <LinearLayout
@@ -105,13 +120,17 @@
         android:clickable="true"
         android:focusable="true"
         android:background="?attr/selectableItemBackground"
-        android:paddingTop="10dp"
+        android:paddingTop="8dp"
         android:paddingBottom="10dp">
 
         <ImageView
             android:id="@+id/navIcon4"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:layout_width="56dp"
+            android:layout_height="30dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="3dp"
+            android:paddingBottom="3dp"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_home" />
 
@@ -122,6 +141,6 @@
             android:text=""
             android:textColor="@color/nav_inactive"
             android:textSize="11sp"
-            android:layout_marginTop="2dp" />
+            android:layout_marginTop="4dp" />
     </LinearLayout>
 </LinearLayout>

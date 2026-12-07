@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Login. Design choices:
-  - Calm cream page with one clear heading instead of a big green banner, so the form is the focus.
+  - Calm white page with one clear heading instead of a big green banner, so the form is the focus.
   - Labels sit above each field (they stay visible while typing, unlike hints), and the field gets
     a green outline when focused.
   - "Show" on the password field so people on small phones can check what they typed.
@@ -16,7 +16,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/cream"
+    android:background="@color/page"
     android:fillViewport="true"
     android:scrollbars="none"
     tools:context=".LoginActivity">

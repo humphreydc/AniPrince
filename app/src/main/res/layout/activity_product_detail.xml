@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/cream"
+    android:background="@color/page"
     android:orientation="vertical"
     tools:context=".ProductDetailActivity">
 
@@ -91,6 +91,9 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:background="@drawable/bg_card"
+                android:elevation="@dimen/card_elevation"
+                android:outlineAmbientShadowColor="@color/shadow_ambient"
+                android:outlineSpotShadowColor="@color/shadow_spot"
                 android:padding="16dp"
                 android:layout_marginBottom="12dp"
                 android:layout_marginTop="12dp">

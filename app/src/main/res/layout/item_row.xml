@@ -4,6 +4,9 @@
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:background="@drawable/bg_card"
+    android:elevation="@dimen/card_elevation"
+    android:outlineAmbientShadowColor="@color/shadow_ambient"
+    android:outlineSpotShadowColor="@color/shadow_spot"
     android:padding="12dp"
     android:layout_marginBottom="8dp"
     android:gravity="center_vertical">

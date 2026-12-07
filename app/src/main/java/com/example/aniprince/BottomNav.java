@@ -53,6 +53,7 @@ final class BottomNav {
             TextView label = activity.findViewById(LABELS[i]);
             icon.setImageResource(item.icon());
             icon.setColorFilter(selected ? active : inactive);
+            icon.setBackgroundResource(selected ? R.drawable.bg_nav_indicator : 0);
             label.setText(item.label());
             label.setTextColor(selected ? active : inactive);
             label.setTypeface(null, selected ? Typeface.BOLD : Typeface.NORMAL);

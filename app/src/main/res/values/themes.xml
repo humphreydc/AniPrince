@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--
-      App-wide theme. Every screen, dialog and control picks up the leaf / cream / gold palette from
+      App-wide theme. Every screen, dialog and control picks up the leaf / white / gold palette from
       here, so layouts only need to set what is special about them.
     -->
-    <style name="Theme.AniPrince" parent="Theme.AppCompat.Light.NoActionBar">
+    <style name="Base.Theme.AniPrince" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="colorPrimary">@color/leaf</item>
         <item name="colorPrimaryDark">@color/leaf_dark</item>
         <item name="colorAccent">@color/leaf</item>
         <item name="colorControlNormal">@color/muted</item>
         <item name="colorControlActivated">@color/leaf</item>
         <item name="colorControlHighlight">#1F1F6B3A</item>
-        <item name="android:windowBackground">@color/cream</item>
+        <item name="android:windowBackground">@color/page</item>
         <item name="android:statusBarColor">@color/leaf_dark</item>
         <item name="android:textColorPrimary">@color/ink</item>
         <item name="android:textColorSecondary">@color/muted</item>
@@ -25,6 +25,9 @@
         <item name="alertDialogTheme">@style/ThemeOverlay.AniPrince.Dialog</item>
         <item name="android:datePickerDialogTheme">@style/ThemeOverlay.AniPrince.DatePicker</item>
     </style>
+
+    <!-- Android 8.1+ overrides this to get a white navigation bar with dark buttons (values-v27). -->
+    <style name="Theme.AniPrince" parent="Base.Theme.AniPrince" />
 
     <!-- ===================================================================== controls -->
 
@@ -66,7 +69,7 @@
 
     <!-- ===================================================================== dialogs -->
 
-    <!-- Cream, rounded dialogs with leaf text buttons, matching the sign-in screens. -->
+    <!-- White, rounded dialogs with leaf text buttons, matching the sign-in screens. -->
     <style name="ThemeOverlay.AniPrince.Dialog" parent="ThemeOverlay.AppCompat.Dialog.Alert">
         <item name="colorAccent">@color/leaf</item>
         <item name="colorControlActivated">@color/leaf</item>
@@ -97,15 +100,17 @@
     <!-- Screen heading inside a green header or top bar. -->
     <style name="Text.AniPrince.HeaderTitle">
         <item name="android:textColor">@color/white</item>
-        <item name="android:textSize">22sp</item>
+        <item name="android:textSize">23sp</item>
         <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">-0.01</item>
     </style>
 
-    <!-- Section heading on the cream page ("Quick actions", "Categories", ...). -->
+    <!-- Section heading on the white page ("Quick actions", "Categories", ...). -->
     <style name="Text.AniPrince.Section">
         <item name="android:textColor">@color/ink</item>
-        <item name="android:textSize">17sp</item>
+        <item name="android:textSize">18sp</item>
         <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">-0.01</item>
     </style>
 
     <!-- Small caps-style label above a value inside a card. -->

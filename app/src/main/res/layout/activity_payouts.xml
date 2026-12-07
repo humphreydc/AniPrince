@@ -4,7 +4,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/cream"
+    android:background="@color/page"
     android:orientation="vertical"
     tools:context=".PayoutsActivity">
 
@@ -29,6 +29,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal">
+                android:clipChildren="false"
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -36,6 +37,9 @@
                     android:orientation="vertical"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card"
+                    android:elevation="@dimen/card_elevation"
+                    android:outlineAmbientShadowColor="@color/shadow_ambient"
+                    android:outlineSpotShadowColor="@color/shadow_spot"
                     android:padding="12dp"
                     android:layout_margin="4dp">
 
@@ -63,6 +67,9 @@
                     android:orientation="vertical"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card"
+                    android:elevation="@dimen/card_elevation"
+                    android:outlineAmbientShadowColor="@color/shadow_ambient"
+                    android:outlineSpotShadowColor="@color/shadow_spot"
                     android:padding="12dp"
                     android:layout_margin="4dp">
 

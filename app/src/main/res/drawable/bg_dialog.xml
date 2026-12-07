@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Rounded cream sheet behind every dialog. -->
+<!-- Rounded white sheet behind every dialog (the window adds its own shadow). -->
 <inset xmlns:android="http://schemas.android.com/apk/res/android" android:inset="16dp">
     <shape android:shape="rectangle">
-        <solid android:color="@color/cream" />
-        <corners android:radius="20dp" />
+        <solid android:color="@color/surface" />
+        <corners android:radius="24dp" />
     </shape>
 </inset>
