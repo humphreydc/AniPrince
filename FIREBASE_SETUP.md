@@ -172,3 +172,10 @@ Stock (the reservation policy):
   the website open. A scheduled Cloud Function would make it exact, but needs the Blaze plan.
 - **Orders made before this update** have lines without `farmerId`, so buyers cannot cancel them
   under the new rules. Staff handle those on the website or in the Firebase Console.
+
+## 7. Online payment (HitPay)
+
+Buyers pay online through HitPay (GCash, QR Ph, cards) or in cash. The GCash QR plus typed
+reference is no longer offered; older GCASH orders still show and can be checked on the website.
+HitPay's keys stay on a small free server on Vercel (`server/`), which marks orders paid when
+HitPay confirms. Setup steps: [server/README.md](server/README.md). It starts in sandbox (test) mode.

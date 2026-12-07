@@ -40,6 +40,8 @@ public class Order {
     private PaymentMethod paymentMethod;
     private PaymentStatus paymentStatus;
     private String paymentReference;
+    /** Set by the HitPay server: "sandbox" or "live". */
+    private String hitpayMode;
     private String buyerNote;
     private String rejectReason;
     private String cancelReason;
@@ -246,6 +248,14 @@ public class Order {
 
     public void setPaymentReference(String paymentReference) {
         this.paymentReference = paymentReference;
+    }
+
+    public String getHitpayMode() {
+        return hitpayMode;
+    }
+
+    public void setHitpayMode(String hitpayMode) {
+        this.hitpayMode = hitpayMode;
     }
 
     public String getBuyerNote() {

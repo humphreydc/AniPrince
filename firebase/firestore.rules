@@ -4,12 +4,13 @@ rules_version = '2';
 //
 //   ADMIN / STAFF  work on the co-op website (web/). Every write they make goes through these rules,
 //                  carries by/updatedBy = their uid and the server time, and is logged.
-//   CUSTOMER       uses the Android app: browses, orders, pays (GCash reference or cash), cancels.
+//   CUSTOMER       uses the Android app: browses, orders, pays (online through HitPay, or cash), cancels.
 //                  BUSINESS_BUYER is an old role that is still treated as a customer.
 //   FARMER         uses the Android app read-only: own products, stock log, sales lines, payouts.
 //
-// There is no server (Spark plan, no Cloud Functions), so these rules are what keep stock and
-// money right. The important checks:
+// There are no Cloud Functions (Spark plan), so these rules are what keep stock and money right.
+// The one server is the small HitPay server (server/ on main, on Vercel); it only records online
+// payments HitPay has confirmed. The important checks:
 //   - an order's prices, line totals, delivery fee and share rate must match the products and
 //     settings/main in the same commit, and its stock must be reserved in that same commit;
 //   - an order can only move along the allowed status path, by the allowed role, and every status
@@ -514,7 +515,10 @@ service cloud.firestore {
         && requiredText(o.buyerName, 150)
         && o.status == 'PENDING'
         && o.paymentStatus == 'UNPAID'
-        && o.paymentMethod in ['GCASH', 'CASH']
+        // GCASH (the association's QR plus a typed reference) is no longer offered; older GCASH
+        // orders still go through the checks below. HITPAY orders are marked paid only by the HitPay
+        // server (server/ on main), which writes with the Admin SDK after HitPay confirms the payment.
+        && o.paymentMethod in ['HITPAY', 'CASH']
         && o.get('gcashReference', null) == null
         && o.fulfillment in ['DELIVERY', 'PICKUP']
         && (o.fulfillment == 'PICKUP' || (s.deliveryEnabled == true && o.deliveryAddress is map))

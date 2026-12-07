@@ -115,7 +115,7 @@ public class OrderRepository {
             throw AppException.invalid("Choose delivery or pickup");
         }
         if (cmd.paymentMethod() == null || !cmd.paymentMethod().isOffered()) {
-            throw AppException.invalid("Choose GCash or cash");
+            throw AppException.invalid("Choose online payment or cash");
         }
         String note = Fs.clean(cmd.note(), 300);
         Set<String> selected = cmd.productIds() == null || cmd.productIds().isEmpty()
@@ -474,7 +474,7 @@ public class OrderRepository {
                 }
                 if (order.getPaymentMethod() != PaymentMethod.CASH) {
                     throw new AppException(ErrorCode.PAYMENT_STATE,
-                            "This order is paid by GCash. Check the reference on the website.");
+                            "This order is paid online, not in cash.");
                 }
                 if (order.getPaymentStatus() != PaymentStatus.UNPAID) {
                     throw new AppException(ErrorCode.PAYMENT_STATE, "This order is already paid");
@@ -530,7 +530,7 @@ public class OrderRepository {
                 if (order.getPaymentStatus() != PaymentStatus.PAID) {
                     throw new AppException(ErrorCode.PAYMENT_STATE, order.getPaymentMethod() == PaymentMethod.CASH
                             ? "Tap Cash received first"
-                            : "The GCash payment isn't confirmed yet. Check it on the website first.");
+                            : "The online payment isn't confirmed yet.");
                 }
                 String day = DocumentNumbers.isoDay(now);
                 String week = DocumentNumbers.weekStart(now);

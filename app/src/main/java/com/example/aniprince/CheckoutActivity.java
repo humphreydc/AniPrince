@@ -143,8 +143,8 @@ public class CheckoutActivity extends AppCompatActivity {
     }
 
     private void showPayment() {
-        ((TextView) findViewById(R.id.tvPaymentInfo)).setText(payment() == PaymentMethod.GCASH
-                ? R.string.checkout_gcash_info : R.string.checkout_cash_info);
+        ((TextView) findViewById(R.id.tvPaymentInfo)).setText(payment() == PaymentMethod.HITPAY
+                ? R.string.checkout_hitpay_info : R.string.checkout_cash_info);
     }
 
     private FulfillmentMethod fulfillment() {
@@ -154,7 +154,7 @@ public class CheckoutActivity extends AppCompatActivity {
 
     private PaymentMethod payment() {
         int id = ((RadioGroup) findViewById(R.id.rgPayment)).getCheckedRadioButtonId();
-        return id == R.id.rbGcash ? PaymentMethod.GCASH : PaymentMethod.CASH;
+        return id == R.id.rbHitpay ? PaymentMethod.HITPAY : PaymentMethod.CASH;
     }
 
     private String selectedAddress() {
@@ -231,15 +231,16 @@ public class CheckoutActivity extends AppCompatActivity {
             StringBuilder msg = new StringBuilder(o.orderNo()).append("\n\n")
                     .append(getString(R.string.checkout_placed_total, o.orderReceiptNo(), Ui.money(o.totalCentavos()),
                             settings == null ? 24 : (int) settings.pendingLimitHours()));
-            if (method == PaymentMethod.GCASH) {
-                msg.append("\n\n").append(getString(R.string.checkout_epay_note, Ui.money(o.totalCentavos())));
+            boolean online = method == PaymentMethod.HITPAY;
+            if (online) {
+                msg.append("\n\n").append(getString(R.string.checkout_hitpay_note, Ui.money(o.totalCentavos())));
             }
             new AlertDialog.Builder(this)
                     .setTitle(R.string.checkout_placed_title)
                     .setMessage(msg.toString())
                     .setCancelable(false)
-                    .setPositiveButton(R.string.checkout_view_order, (d, w) -> {
-                        OrderDetailActivity.open(this, o.orderId());
+                    .setPositiveButton(online ? R.string.checkout_pay_now : R.string.checkout_view_order, (d, w) -> {
+                        OrderDetailActivity.open(this, o.orderId(), online);
                         finish();
                     })
                     .show();

@@ -1,0 +1,15 @@
+{
+  "name": "aniprince-hitpay",
+  "private": true,
+  "description": "HitPay checkout for the AniPrince app, deployed on Vercel: creates payment requests and records payments from HitPay's webhook.",
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.5.1"
+  }
+}

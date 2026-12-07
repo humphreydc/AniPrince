@@ -1,0 +1,50 @@
+# AniPrince HitPay server (Vercel)
+
+Online payment for the app. When a buyer picks **Pay online** at checkout, the app asks this
+server for a HitPay checkout page, the buyer pays there (GCash, QR Ph, card and more), and HitPay
+tells this server, which marks the order **PAID** with a payment receipt (`PR-…`).
+
+The HitPay API key, the webhook salt and the Firebase service account key live only in Vercel's
+environment variables. Never put them in the app, in this repo, or in a chat.
+
+| Endpoint | Who calls it | What it does |
+| --- | --- | --- |
+| `POST /api/hitpay/create` | the app (buyer's Firebase ID token) | makes or reuses the order's HitPay payment request, returns `{ url }` |
+| `POST /api/hitpay/check` | the app, when the buyer returns | asks HitPay if it is paid and records it |
+| `POST /api/hitpay/webhook` | HitPay | `payment_request.completed`, signature checked with the salt |
+
+## Set up (sandbox, one time)
+
+1. **HitPay sandbox account.** Sign up at HitPay's sandbox dashboard (`https://dashboard.sandbox.hit-pay.com`).
+   Copy the API key from **Settings > API Keys**.
+2. **Firebase service account.** Firebase console > Project settings > **Service accounts** >
+   **Generate new private key**. A JSON file downloads. Keep it private and do not commit it.
+3. **Vercel project.** On vercel.com: **Add New > Project**, import `humphreydc/AniPrince`, pick
+   branch `main`, set **Root Directory** to `server`, and add these **Environment Variables**:
+   - `HITPAY_API_KEY`: the sandbox API key
+   - `HITPAY_MODE`: `sandbox`
+   - `FIREBASE_SERVICE_ACCOUNT`: the whole contents of the JSON file from step 2
+   - `HITPAY_WEBHOOK_SALT`: leave for step 4
+
+   Deploy, and note the address, e.g. `https://aniprince-hitpay.vercel.app`.
+4. **Webhook.** In the HitPay sandbox dashboard: **Developers > Webhook Endpoints > New Webhook**,
+   URL `https://<your-vercel-address>/api/hitpay/webhook`, event `payment_request.completed`.
+   Copy the endpoint's **salt** into Vercel as `HITPAY_WEBHOOK_SALT`, then **Redeploy** on Vercel.
+5. **App.** If your Vercel address is not `https://aniprince-hitpay.vercel.app`, change
+   `hitpay_server_url` at the bottom of `app/src/main/res/values/strings.xml`, then rebuild the app.
+6. **Rules.** Deploy the Firestore rules (they now accept `HITPAY` orders instead of `GCASH`):
+   from the `website` branch, `firebase deploy --only firestore:rules`.
+
+Test by placing an order with **Pay online**, paying with HitPay's sandbox test methods, and coming
+back to the app. The order shows **Paid** with a receipt. Even without the webhook, the app's
+"check my payment" asks HitPay directly, so step 4 can come later.
+
+## Going live later
+
+Use a live HitPay account's API key and webhook salt, set `HITPAY_MODE` to `live`, and redeploy.
+
+## Tests
+
+```
+cd server && npm install && npm test
+```

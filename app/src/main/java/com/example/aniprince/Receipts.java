@@ -43,8 +43,9 @@ final class Receipts {
             b.append("\nPAYMENT RECEIPT ").append(o.getPaymentReceiptNo()).append('\n')
                     .append("Received ").append(Ui.money(o.getTotalCentavos())).append(" by ")
                     .append(Ui.payment(o.getPaymentMethod()));
-            if (o.getGcashReference() != null) {
-                b.append(" (ref ").append(o.getGcashReference()).append(')');
+            String ref = o.getGcashReference() != null ? o.getGcashReference() : o.getPaymentReference();
+            if (ref != null) {
+                b.append(" (ref ").append(ref).append(')');
             }
             b.append('\n').append(Ui.date(o.getPaidAt()))
                     .append(o.getPaidByName() == null ? "" : " · " + o.getPaidByName()).append('\n');

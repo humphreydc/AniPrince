@@ -1,9 +1,11 @@
 package com.example.aniprince;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.Base64;
 import android.view.View;
@@ -25,6 +27,7 @@ import com.example.aniprince.data.model.PaymentStatus;
 import com.example.aniprince.data.model.Role;
 import com.example.aniprince.data.model.Settings;
 import com.example.aniprince.data.model.StatusChange;
+import com.example.aniprince.data.repo.HitPayRepository;
 import com.example.aniprince.data.repo.OrderRepository;
 import com.google.android.gms.tasks.Task;
 import java.util.function.Supplier;
@@ -38,14 +41,24 @@ import java.util.function.Supplier;
 public class OrderDetailActivity extends AppCompatActivity {
 
     private static final String EXTRA_ID = "orderId";
+    private static final String EXTRA_PAY = "payNow";
 
     private final OrderRepository orders = new OrderRepository();
+    private HitPayRepository hitpay;
+    /** The buyer went to HitPay's page; check the payment when they come back. */
+    private boolean awaitingPayment;
     private AuthUser user;
     private Settings settings;
     private String qrDataUrl;
 
     static void open(Activity from, String orderId) {
-        from.startActivity(new Intent(from, OrderDetailActivity.class).putExtra(EXTRA_ID, orderId));
+        open(from, orderId, false);
+    }
+
+    /** @param payNow open HitPay's checkout page straight away (right after placing an online order) */
+    static void open(Activity from, String orderId, boolean payNow) {
+        from.startActivity(new Intent(from, OrderDetailActivity.class).putExtra(EXTRA_ID, orderId)
+                .putExtra(EXTRA_PAY, payNow));
     }
 
     @Override
@@ -53,6 +66,7 @@ public class OrderDetailActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_order_detail);
         Ui.topBar(this, getString(R.string.order_detail_title));
+        hitpay = new HitPayRepository(getString(R.string.hitpay_server_url));
         Session.require(this, u -> {
             if (u.role() == Role.FARMER) {
                 finish();
@@ -72,6 +86,22 @@ public class OrderDetailActivity extends AppCompatActivity {
                 }
             });
         });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (awaitingPayment && user != null) {
+            awaitingPayment = false;
+            String id = getIntent().getStringExtra(EXTRA_ID);
+            // Back from HitPay: ask whether it went through (the webhook may also have recorded it).
+            hitpay.check(id).addOnCompleteListener(this, t -> {
+                if (t.isSuccessful() && "PAID".equals(t.getResult())) {
+                    Ui.toast(this, getString(R.string.order_hitpay_paid));
+                }
+                load();
+            });
+        }
     }
 
     private void load() {
@@ -202,10 +232,72 @@ public class OrderDetailActivity extends AppCompatActivity {
         if (gcashDue) {
             gcashSection(o, actions);
         }
+        if (o.getPaymentMethod() == PaymentMethod.HITPAY && !o.getStatus().isFinal()
+                && o.getPaymentStatus() == PaymentStatus.UNPAID) {
+            hitpaySection(o, actions);
+        }
         if (OrderTransitions.buyerCanCancel(o.getStatus())) {
             reasonAction(actions, getString(R.string.order_action_cancel), getString(R.string.order_reason_cancel_buyer),
                     reason -> orders.cancel(user, id, reason));
         }
+    }
+
+    /** Online payment: open HitPay's checkout page; the server marks the order paid. */
+    private void hitpaySection(Order o, LinearLayout actions) {
+        TextView title = new TextView(this);
+        title.setText(getString(R.string.order_hitpay_title, Ui.money(o.getTotalCentavos())));
+        title.setTextSize(16);
+        title.setTextColor(getColor(R.color.ink));
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
+        title.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 6));
+        actions.addView(title);
+        hint(actions, getString(R.string.order_hitpay_steps));
+        if (!"live".equals(o.getHitpayMode())) {
+            hint(actions, getString(R.string.order_hitpay_sandbox));
+        }
+        Button pay = button(actions, getString(R.string.order_action_pay_hitpay, Ui.money(o.getTotalCentavos())), false);
+        pay.setOnClickListener(v -> openHitpay(pay, o.getId()));
+        if (o.getHitpayMode() != null) {
+            // A payment page was opened before: let the buyer ask HitPay whether it went through.
+            Button check = button(actions, getString(R.string.order_action_check_payment), false);
+            check.setBackgroundResource(R.drawable.bg_button_outline_green);
+            check.setTextColor(getColor(R.color.leaf));
+            check.setOnClickListener(v -> {
+                check.setEnabled(false);
+                hitpay.check(o.getId()).addOnCompleteListener(this, t -> {
+                    check.setEnabled(true);
+                    if (!t.isSuccessful()) {
+                        Ui.error(this, t.getException());
+                        return;
+                    }
+                    Ui.toast(this, getString("PAID".equals(t.getResult())
+                            ? R.string.order_hitpay_paid : R.string.order_hitpay_not_yet));
+                    load();
+                });
+            });
+        }
+        if (getIntent().getBooleanExtra(EXTRA_PAY, false)) {
+            getIntent().putExtra(EXTRA_PAY, false);   // only once, straight after checkout
+            openHitpay(pay, o.getId());
+        }
+    }
+
+    private void openHitpay(Button pay, String orderId) {
+        pay.setEnabled(false);
+        hitpay.checkoutUrl(orderId).addOnCompleteListener(this, t -> {
+            pay.setEnabled(true);
+            if (!t.isSuccessful()) {
+                Ui.error(this, t.getException());
+                return;
+            }
+            try {
+                awaitingPayment = true;
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(t.getResult().url())));
+            } catch (ActivityNotFoundException e) {
+                awaitingPayment = false;
+                Ui.toast(this, getString(R.string.order_hitpay_no_browser));
+            }
+        });
     }
 
     /** The association's GCash QR and the exact amount, then the reference number. */

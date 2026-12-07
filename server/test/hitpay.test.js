@@ -1,0 +1,75 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as h from '../lib/hitpay.js';
+
+const order = {
+  buyerId: 'u1', buyerName: 'Ana', orderNo: 'ORD-20261207-ABC123', status: 'PENDING',
+  paymentMethod: 'HITPAY', paymentStatus: 'UNPAID', totalCentavos: 12345, hitpayRequestId: 'pr1',
+};
+const pr = { id: 'pr1', status: 'completed', reference_number: 'abc123', amount: '123.45', currency: 'php',
+  payments: [{ id: 'pay1', status: 'succeeded' }] };
+
+test('signature is HMAC-SHA256 of the raw body with the salt', () => {
+  const body = Buffer.from('{"id":"pr1","status":"completed"}');
+  const sig = h.sign(body, 'salt');
+  assert.equal(h.verifySignature(body, sig, 'salt'), true);
+  assert.equal(h.verifySignature(body, sig.toUpperCase(), 'salt'), true);
+  assert.equal(h.verifySignature(body, sig, 'other'), false);
+  assert.equal(h.verifySignature(Buffer.from('{}'), sig, 'salt'), false);
+  assert.equal(h.verifySignature(body, 'abc', 'salt'), false);
+  assert.equal(h.verifySignature(body, undefined, 'salt'), false);
+  assert.equal(h.verifySignature(body, sig, ''), false);
+});
+
+test('amounts convert between centavos and HitPay strings', () => {
+  assert.equal(h.toAmount(12345), '123.45');
+  assert.equal(h.toAmount(5), '0.05');
+  assert.equal(h.toAmount(100000), '1000.00');
+  assert.throws(() => h.toAmount(0));
+  assert.throws(() => h.toAmount(1.5));
+  assert.equal(h.toCentavos('123.45'), 12345);
+  assert.equal(h.toCentavos(123.4), 12340);
+  assert.equal(h.toCentavos('1000'), 100000);
+  assert.equal(h.toCentavos('12.345'), null);
+  assert.equal(h.toCentavos('abc'), null);
+});
+
+test('receipt numbers follow the app (Philippine day)', () => {
+  // 2026-12-06 17:00 UTC is 2026-12-07 01:00 in Manila
+  const id = h.counterId('PR', new Date('2026-12-06T17:00:00Z'));
+  assert.equal(id, 'PR-20261207');
+  assert.equal(h.receiptNo(id, 7), 'PR-20261207-0007');
+  assert.equal(h.transactionNo('ORD-20261207-ABC123', 'PY'), 'TXN-20261207-ABC123-PY');
+});
+
+test('only the buyer can pay an open, unpaid HitPay order', () => {
+  assert.equal(h.payableProblem(order, 'u1'), null);
+  assert.match(h.payableProblem(order, 'u2'), /not your order/);
+  assert.match(h.payableProblem({ ...order, paymentMethod: 'CASH' }, 'u1'), /not paid through HitPay/);
+  assert.match(h.payableProblem({ ...order, paymentStatus: 'PAID' }, 'u1'), /already paid/);
+  assert.match(h.payableProblem({ ...order, status: 'CANCELLED' }, 'u1'), /closed/);
+  assert.match(h.payableProblem(null, 'u1'), /not found/);
+});
+
+test('payment request fields', () => {
+  const f = h.paymentRequestFields(order, 'abc123', 'ana@example.com');
+  assert.equal(f.amount, '123.45');
+  assert.equal(f.currency, 'PHP');
+  assert.equal(f.reference_number, 'abc123');
+  assert.equal(f.email, 'ana@example.com');
+  assert.equal('email' in h.paymentRequestFields(order, 'abc123', undefined), false);
+});
+
+test('a completed payment marks the order paid, once', () => {
+  assert.deepEqual(h.paymentOutcome(order, 'abc123', pr), { action: 'paid' });
+  assert.equal(h.paymentOutcome({ ...order, paymentStatus: 'PAID' }, 'abc123', pr).action, 'ignore');
+  assert.equal(h.paymentOutcome({ ...order, status: 'CANCELLED' }, 'abc123', pr).action, 'refund');
+  assert.equal(h.paymentOutcome(order, 'abc123', { ...pr, status: 'pending' }).action, 'ignore');
+  assert.equal(h.paymentOutcome(order, 'other', pr).action, 'ignore');
+  assert.equal(h.paymentOutcome(order, 'abc123', { ...pr, amount: '1.00' }).action, 'ignore');
+  assert.equal(h.paymentOutcome(order, 'abc123', { ...pr, currency: 'SGD' }).action, 'ignore');
+  assert.equal(h.paymentOutcome(order, 'abc123', { ...pr, id: 'pr2' }).action, 'ignore');
+  assert.equal(h.paymentOutcome({ ...order, paymentMethod: 'CASH' }, 'abc123', pr).action, 'ignore');
+  assert.equal(h.paymentOutcome(null, 'abc123', pr).action, 'ignore');
+  assert.equal(h.paymentIdOf(pr), 'pay1');
+});

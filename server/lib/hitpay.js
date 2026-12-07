@@ -1,0 +1,125 @@
+// Plain helpers for the HitPay checkout, kept free of Firebase so they can be unit tested.
+
+import crypto from 'node:crypto';
+
+const BASE_URLS = {
+  sandbox: 'https://api.sandbox.hit-pay.com/v1',
+  live: 'https://api.hit-pay.com/v1',
+};
+
+const ZONE = 'Asia/Manila';
+
+export function baseUrl(mode) {
+  const url = BASE_URLS[mode];
+  if (!url) {
+    throw new Error(`HITPAY_MODE must be "sandbox" or "live", not "${mode}"`);
+  }
+  return url;
+}
+
+/**
+ * HitPay signs each webhook with HMAC-SHA256 of the raw JSON body, keyed with the webhook
+ * endpoint's salt, sent hex-encoded in the Hitpay-Signature header.
+ */
+export function verifySignature(rawBody, signature, salt) {
+  if (!salt || typeof signature !== 'string' || !/^[0-9a-fA-F]{64}$/.test(signature) || !rawBody) {
+    return false;
+  }
+  const expected = crypto.createHmac('sha256', salt).update(rawBody).digest();
+  return crypto.timingSafeEqual(expected, Buffer.from(signature, 'hex'));
+}
+
+export function sign(rawBody, salt) {
+  return crypto.createHmac('sha256', salt).update(rawBody).digest('hex');
+}
+
+/** 12345 centavos -> "123.45", the amount HitPay expects. */
+export function toAmount(centavos) {
+  if (!Number.isInteger(centavos) || centavos <= 0) {
+    throw new Error('Order total must be a positive whole number of centavos');
+  }
+  return `${Math.floor(centavos / 100)}.${String(centavos % 100).padStart(2, '0')}`;
+}
+
+/** "123.45", 123.45 or "123.4" -> 12345 centavos; null when it is not an amount. */
+export function toCentavos(amount) {
+  const s = String(amount ?? '').trim();
+  const m = s.match(/^(\d+)(?:\.(\d{1,2}))?$/);
+  if (!m) {
+    return null;
+  }
+  return Number(m[1]) * 100 + Number((m[2] ?? '0').padEnd(2, '0'));
+}
+
+export function dayKey(at) {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: ZONE, year: 'numeric', month: '2-digit', day: '2-digit' })
+    .formatToParts(at);
+  const get = (t) => parts.find((p) => p.type === t).value;
+  return `${get('year')}${get('month')}${get('day')}`;
+}
+
+/** Same numbering as the app's DocumentNumbers: counter PR-20261207, receipt PR-20261207-0003. */
+export function counterId(prefix, at) {
+  return `${prefix}-${dayKey(at)}`;
+}
+
+export function receiptNo(counter, n) {
+  return `${counter}-${String(n).padStart(4, '0')}`;
+}
+
+export function transactionNo(orderNo, code) {
+  return `TXN-${orderNo.substring('ORD-'.length)}-${code}`;
+}
+
+const FINAL = ['REJECTED', 'CANCELLED', 'COMPLETED'];
+
+/** Can this buyer start (or resume) a HitPay payment for this order? Returns an error message or null. */
+export function payableProblem(order, uid) {
+  if (!order) return 'Order not found';
+  if (order.buyerId !== uid) return 'This is not your order';
+  if (order.paymentMethod !== 'HITPAY') return 'This order is not paid through HitPay';
+  if (order.paymentStatus !== 'UNPAID') return 'This order is already paid';
+  if (FINAL.includes(order.status)) return 'This order is already closed';
+  return null;
+}
+
+/** The form fields for POST /payment-requests. */
+export function paymentRequestFields(order, orderId, email) {
+  const fields = {
+    amount: toAmount(order.totalCentavos),
+    currency: 'PHP',
+    reference_number: orderId,
+    purpose: `AniPrince order ${order.orderNo || orderId}`,
+    name: (order.buyerName || '').slice(0, 100),
+    allow_repeated_payments: 'false',
+  };
+  if (email) fields.email = email;
+  return fields;
+}
+
+/**
+ * Decides what a completed HitPay payment request means for the order.
+ *   { action: 'ignore', reason }   nothing to do (already recorded, or not this order's payment)
+ *   { action: 'paid' }             mark the order paid
+ *   { action: 'refund' }           money came in for an order that was already closed: refund it
+ */
+export function paymentOutcome(order, orderId, pr) {
+  if (!order) return { action: 'ignore', reason: 'no such order' };
+  if (!pr || pr.status !== 'completed') return { action: 'ignore', reason: `payment request is ${pr && pr.status}` };
+  if (pr.reference_number !== orderId) return { action: 'ignore', reason: 'reference does not match the order' };
+  if (order.paymentMethod !== 'HITPAY') return { action: 'ignore', reason: 'order is not a HitPay order' };
+  if (order.hitpayRequestId && pr.id !== order.hitpayRequestId) {
+    return { action: 'ignore', reason: 'not the payment request saved on the order' };
+  }
+  if (String(pr.currency || '').toUpperCase() !== 'PHP' || toCentavos(pr.amount) !== order.totalCentavos) {
+    return { action: 'ignore', reason: 'amount or currency does not match the order' };
+  }
+  if (order.paymentStatus !== 'UNPAID') return { action: 'ignore', reason: `already ${order.paymentStatus}` };
+  return FINAL.includes(order.status) ? { action: 'refund' } : { action: 'paid' };
+}
+
+export function paymentIdOf(pr) {
+  const done = (pr.payments || []).find((p) => p && p.status === 'succeeded') || (pr.payments || [])[0];
+  return done && done.id ? String(done.id) : null;
+}
+

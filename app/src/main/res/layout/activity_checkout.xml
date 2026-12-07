@@ -132,10 +132,10 @@
                     android:text="@string/checkout_cash_on_delivery" />
 
                 <RadioButton
-                    android:id="@+id/rbGcash"
+                    android:id="@+id/rbHitpay"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/checkout_gcash" />
+                    android:text="@string/checkout_hitpay" />
 
             </RadioGroup>
 

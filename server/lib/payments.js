@@ -1,0 +1,161 @@
+// Shared by the endpoints in api/hitpay: HitPay API calls, the signed-in buyer, and recording a payment.
+//
+// Writes go through the Admin SDK, so firestore.rules do not apply here. This code makes the same
+// checks and the same records the app makes when staff take cash: a payment receipt (PR-...) from the
+// day's counter, a transaction record and a notification for the buyer.
+import { auth, db, FieldValue } from './firebase.js';
+import * as hitpay from './hitpay.js';
+
+export class HttpError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+
+export function mode() {
+  return (process.env.HITPAY_MODE || 'sandbox').trim();
+}
+
+export function json(status, body) {
+  return Response.json(body, { status });
+}
+
+/** Runs an endpoint, turning thrown errors into { error } JSON the app shows. */
+export async function handle(fn) {
+  try {
+    return await fn();
+  } catch (e) {
+    if (e instanceof HttpError) {
+      return json(e.status, { error: e.message });
+    }
+    console.error(e);
+    return json(500, { error: 'Something went wrong. Please try again.' });
+  }
+}
+
+export async function callHitpay(method, path, form) {
+  const key = process.env.HITPAY_API_KEY;
+  if (!key) {
+    throw new Error('HITPAY_API_KEY is not set');
+  }
+  const res = await fetch(hitpay.baseUrl(mode()) + path, {
+    method,
+    headers: {
+      'X-BUSINESS-API-KEY': key,
+      'X-Requested-With': 'XMLHttpRequest',
+      ...(form ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}),
+    },
+    body: form ? new URLSearchParams(form).toString() : undefined,
+  });
+  const text = await res.text();
+  if (!res.ok) {
+    console.error('HitPay API error', path, res.status, text.slice(0, 500));
+    throw new HttpError(502, 'HitPay could not take the payment right now. Please try again.');
+  }
+  return JSON.parse(text);
+}
+
+/** The signed-in buyer (Firebase ID token in "Authorization: Bearer ...") and their order. */
+export async function buyerOrder(request) {
+  if (request.method !== 'POST') {
+    throw new HttpError(405, 'POST only');
+  }
+  const header = request.headers.get('authorization') || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+  let user;
+  try {
+    user = await auth.verifyIdToken(token);
+  } catch (e) {
+    throw new HttpError(401, 'Please sign in again.');
+  }
+  let body;
+  try {
+    body = await request.json();
+  } catch (e) {
+    throw new HttpError(400, 'Missing order');
+  }
+  const orderId = body && body.orderId;
+  if (typeof orderId !== 'string' || !/^[A-Za-z0-9]{1,128}$/.test(orderId)) {
+    throw new HttpError(400, 'Missing order');
+  }
+  const ref = db.collection('orders').doc(orderId);
+  const snap = await ref.get();
+  return { user, orderId, ref, order: snap.exists ? snap.data() : null };
+}
+
+/**
+ * Records a completed payment request on the order, once. Money that arrives after the order was
+ * cancelled or rejected is marked REFUND_PENDING, so staff return it from the website.
+ */
+export async function recordPayment(orderId, pr) {
+  const ref = db.collection('orders').doc(orderId);
+  return db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    const order = snap.exists ? snap.data() : null;
+    const outcome = hitpay.paymentOutcome(order, orderId, pr);
+    if (outcome.action === 'ignore') {
+      console.log('HitPay payment not recorded', orderId, outcome.reason);
+      return { paymentStatus: order ? order.paymentStatus : null };
+    }
+    const paymentId = hitpay.paymentIdOf(pr);
+    const status = outcome.action === 'paid' ? 'PAID' : 'REFUND_PENDING';
+    const fields = {
+      paymentStatus: status,
+      hitpayPaymentId: paymentId,
+      paymentReference: paymentId || pr.id,
+      updatedBy: 'hitpay',
+      updatedAt: FieldValue.serverTimestamp(),
+    };
+    let receipt = null;
+    if (status === 'PAID') {
+      const counterRef = db.collection('counters').doc(hitpay.counterId('PR', new Date()));
+      const counter = await tx.get(counterRef);
+      const next = counter.exists ? counter.get('next') : null;
+      const n = Number.isInteger(next) ? next : 1;
+      receipt = hitpay.receiptNo(counterRef.id, n);
+      tx.set(counterRef, { next: n + 1, updatedAt: FieldValue.serverTimestamp() });
+      Object.assign(fields, {
+        paymentReceiptNo: receipt,
+        paidAt: FieldValue.serverTimestamp(),
+        paidBy: 'hitpay',
+        paidByName: 'HitPay',
+      });
+    } else {
+      fields.paymentNote = 'Paid through HitPay after the order was closed. Refund the buyer.';
+    }
+    tx.update(ref, fields);
+    tx.set(db.collection('transactions').doc(`${orderId}-PAYMENT_RECEIVED`), {
+      txnNo: hitpay.transactionNo(order.orderNo, 'PY'),
+      type: 'PAYMENT_RECEIVED',
+      orderId,
+      orderNo: order.orderNo,
+      buyerId: order.buyerId,
+      amountCentavos: order.totalCentavos,
+      paymentMethod: order.paymentMethod,
+      orderStatusAfter: order.status,
+      paymentStatusAfter: status,
+      by: 'hitpay',
+      byName: 'HitPay',
+      role: 'SYSTEM',
+      note: `HitPay ${paymentId || pr.id}`,
+      createdAt: FieldValue.serverTimestamp(),
+    });
+    const message = status === 'PAID'
+      ? `We received your HitPay payment for order ${order.orderNo}. Receipt ${receipt}.`
+      : `We received your HitPay payment for order ${order.orderNo}, but the order was already closed. We'll refund you.`;
+    tx.set(db.collection('notifications').doc(), {
+      userId: order.buyerId,
+      recipientId: order.buyerId,
+      senderId: 'hitpay',
+      type: 'PAYMENT',
+      title: status === 'PAID' ? 'Payment received' : 'Payment to refund',
+      message,
+      body: message,
+      orderId,
+      read: false,
+      createdAt: FieldValue.serverTimestamp(),
+    });
+    return { paymentStatus: status };
+  });
+}
