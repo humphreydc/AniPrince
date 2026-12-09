@@ -530,7 +530,6 @@
     <string name="donate_overline">FARMER SUPPORT FUND</string>
     <string name="donate_headline">Help local farmers keep growing</string>
     <string name="donate_body">Your gift goes to the AniPrince co-op\'s farmer support fund, which helps our member farmers keep bringing fresh, local food to your table.</string>
-    <string name="donate_given_so_far">You have given %1$s. Thank you!</string>
     <string name="donate_choose_amount">Choose an amount</string>
     <string name="donate_amount_20">₱20</string>
     <string name="donate_amount_50">₱50</string>

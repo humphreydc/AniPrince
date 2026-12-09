@@ -175,21 +175,6 @@
                     android:text="@string/donate_body"
                     android:textColor="@color/on_leaf_muted"
                     android:textSize="14sp" />
-
-                <TextView
-                    android:id="@+id/tvGivenSoFar"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:background="@drawable/bg_pill_on_leaf"
-                    android:paddingStart="12dp"
-                    android:paddingTop="6dp"
-                    android:paddingEnd="12dp"
-                    android:paddingBottom="6dp"
-                    android:text=""
-                    android:textColor="@color/white"
-                    android:textSize="12sp"
-                    android:visibility="gone" />
             </LinearLayout>
             </FrameLayout>
 

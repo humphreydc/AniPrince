@@ -311,11 +311,7 @@ public class DonateActivity extends AppCompatActivity {
     }
 
     private void render(LinearLayout list, List<Donation> all) {
-        long given = 0;
         for (Donation d : all) {
-            if (d.isPaid()) {
-                given += d.getAmountCentavos();
-            }
             boolean paid = d.isPaid();
             boolean test = d.getHitpayMode() != null && !"live".equals(d.getHitpayMode());
             String when = Ui.date(paid && d.getPaidAt() != null ? d.getPaidAt() : d.getCreatedAt());
@@ -331,8 +327,5 @@ public class DonateActivity extends AppCompatActivity {
             }
         }
         Ui.empty(this, list, all.isEmpty());
-        TextView total = findViewById(R.id.tvGivenSoFar);
-        total.setText(getString(R.string.donate_given_so_far, Ui.money(given)));
-        total.setVisibility(given > 0 ? View.VISIBLE : View.GONE);
     }
 }
