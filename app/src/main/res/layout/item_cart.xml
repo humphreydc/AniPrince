@@ -21,14 +21,14 @@
             android:layout_height="56dp"
             android:background="@drawable/bg_thumb">
 
-            <TextView
-                android:id="@+id/tvEmoji"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:text="🥬"
-                android:textColor="@color/ink"
-                android:textSize="28sp"
-                android:gravity="center" />
+            <ImageView
+                android:id="@+id/ivCategory"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_gravity="center"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_cat_vegetables"
+                android:importantForAccessibility="no" />
 
             <ImageView
                 android:id="@+id/ivPhoto"
@@ -68,9 +68,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text=""
-                android:textColor="@color/leaf"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:textColor="@color/leaf_dark"
+                android:textSize="15sp"
+                android:fontFamily="@font/fraunces_semibold" />
         </LinearLayout>
     </LinearLayout>
 

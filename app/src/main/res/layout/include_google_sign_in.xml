@@ -42,7 +42,7 @@
         android:background="@drawable/bg_button_google"
         android:drawableStart="@drawable/ic_google"
         android:drawablePadding="-20dp"
-        android:fontFamily="sans-serif-medium"
+        android:fontFamily="@font/figtree_semibold"
         android:paddingHorizontal="20dp"
         android:text="@string/auth_google"
         android:textAllCaps="false"

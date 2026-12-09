@@ -1,48 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   AniPrince palette, used on every screen.
-  Pure white pages with crisp white cards lifted by soft shadows, a deep leaf green for trust and
-  "fresh produce", and a harvest-gold accent. Greys are neutral with a faint green cast so they sit
-  well next to the brand green. Use these names in layouts and code; avoid raw hex values.
+  Clean white pages and cards, warmed up by an earthy field green (trust, fresh produce), a
+  sun-ripened harvest gold, and warm stone greys instead of cold ones, so the app feels like a
+  friendly co-op office rather than a bank. Keep web/src/styles.css on the `website` branch in sync.
+  Use these names in layouts and code; avoid raw hex values.
 -->
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
     <!-- Brand -->
-    <color name="leaf">#FF1B6B3A</color>
-    <color name="leaf_dark">#FF124A28</color>
-    <color name="leaf_deep">#FF0D3B20</color>
-    <color name="leaf_disabled">#FFA9C4B2</color>
-    <color name="leaf_tint">#FFEAF4EC</color>
-    <color name="gold">#FFE0A526</color>
-    <color name="gold_ink">#FF8A5A00</color>
-    <color name="gold_tint">#FFFDF4DE</color>
+    <color name="leaf">#FF2F6B3B</color>
+    <color name="leaf_dark">#FF23522D</color>
+    <color name="leaf_deep">#FF173A20</color>
+    <color name="leaf_disabled">#FFB3C6AE</color>
+    <color name="leaf_tint">#FFEEF4E8</color>
+    <color name="gold">#FFE2A33B</color>
+    <color name="gold_ink">#FF8C5A14</color>
+    <color name="gold_tint">#FFFCF4E3</color>
 
     <!-- Surfaces -->
     <!-- App icon background only (the launcher keeps its warm brand tile). -->
     <color name="brand_cream">#FFFBF7EF</color>
     <color name="page">#FFFFFFFF</color>
-    <color name="sand">#FFF4F6F5</color>
+    <color name="sand">#FFF7F4EE</color>
     <color name="surface">#FFFFFFFF</color>
-    <color name="line">#FFDCE1DE</color>
-    <color name="line_soft">#FFECEFED</color>
+    <color name="line">#FFE4DFD5</color>
+    <color name="line_soft">#FFEFEBE4</color>
 
     <!-- Shadows (Android 9+ tints elevation shadows with these; older versions use black) -->
-    <color name="shadow_ambient">#FF0F2417</color>
-    <color name="shadow_spot">#FF0F2417</color>
+    <color name="shadow_ambient">#FF2B2214</color>
+    <color name="shadow_spot">#FF2B2214</color>
 
     <!-- Text -->
-    <color name="ink">#FF15201A</color>
-    <color name="muted">#FF5C6761</color>
-    <color name="hint">#FF98A19C</color>
-    <color name="on_leaf_muted">#FFCFE3D3</color>
-    <color name="nav_inactive">#FF8C9590</color>
+    <color name="ink">#FF22261F</color>
+    <color name="muted">#FF66675E</color>
+    <color name="hint">#FFA19F94</color>
+    <color name="on_leaf_muted">#FFD5E4CF</color>
+    <color name="nav_inactive">#FF8E8C82</color>
 
     <!-- Status -->
-    <color name="danger">#FFB3261E</color>
-    <color name="danger_tint">#FFFCEBE9</color>
-    <color name="info">#FF2C5D8A</color>
-    <color name="info_tint">#FFE8F0F8</color>
+    <color name="danger">#FFB3392B</color>
+    <color name="danger_tint">#FFFBECE8</color>
+    <color name="info">#FF2F5F86</color>
+    <color name="info_tint">#FFEAF1F7</color>
+    <!-- Warm accent for care and thanks (donations, "made by local farmers" touches). -->
+    <color name="clay">#FFB8613E</color>
+    <color name="clay_tint">#FFFBEEE7</color>
+    <color name="leaf_pressed">#FFDCE9D3</color>
     <color name="scrim_light">#33FFFFFF</color>
 </resources>

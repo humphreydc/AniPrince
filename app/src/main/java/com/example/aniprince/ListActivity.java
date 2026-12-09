@@ -2,7 +2,6 @@ package com.example.aniprince;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -111,7 +110,7 @@ public class ListActivity extends AppCompatActivity {
             }
             for (Notification n : t.getResult()) {
                 View row = Rows.row(list, n.getTitle(), n.getMessage(), Ui.date(n.getCreatedAt()));
-                ((TextView) row.findViewById(R.id.tvRowTitle)).setTypeface(null, n.isRead() ? Typeface.NORMAL : Typeface.BOLD);
+                Ui.weight(row.findViewById(R.id.tvRowTitle), !n.isRead());
                 row.setOnClickListener(v -> {
                     if (!n.isRead()) {
                         notifications.markRead(user, n.getId());
@@ -188,7 +187,7 @@ public class ListActivity extends AppCompatActivity {
                 if (m.getAsOf() != null) {
                     sub += "\n" + getString(R.string.market_as_of, Ui.isoDay(m.getAsOf()));
                 }
-                Rows.row(list, Ui.emoji(m.getCategory()) + "  " + m.getCommodity(), sub,
+                Rows.row(list, m.getCategory(), m.getCommodity(), sub,
                         getString(R.string.market_coop_price, Ui.money(m.getCoopPriceCentavos()) + unit));
             }
             Ui.empty(this, list, t.getResult().isEmpty());

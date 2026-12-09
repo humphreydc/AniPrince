@@ -2,7 +2,6 @@ package com.example.aniprince;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.graphics.Typeface;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -56,7 +55,7 @@ final class BottomNav {
             icon.setBackgroundResource(selected ? R.drawable.bg_nav_indicator : 0);
             label.setText(item.label());
             label.setTextColor(selected ? active : inactive);
-            label.setTypeface(null, selected ? Typeface.BOLD : Typeface.NORMAL);
+            Ui.weight(label, selected);
             View tab = activity.findViewById(TABS[i]);
             tab.setOnClickListener(v -> {
                 if (!selected) {

@@ -95,7 +95,8 @@ public class ProductDetailActivity extends AppCompatActivity {
                     ? getString(R.string.my_products_sell_by, Ui.isoDay(p.getSellByDate()))
                     : getString(R.string.common_harvested_on, Ui.isoDay(p.getHarvestDate())));
             Ui.set(root, R.id.tvMinOrder, getString(R.string.product_detail_min_order, Ui.qty(p.getMinOrderHundredths(), p.getUnit())));
-            Ui.set(root, R.id.tvCategory, Ui.emoji(p.getCategory()) + " " + p.getCategory().label());
+            Ui.set(root, R.id.tvCategory, p.getCategory().label());
+            Ui.categoryLabel(findViewById(R.id.tvCategory), p.getCategory());
             String savings = savings(p);
             Ui.set(root, R.id.tvDescription, (p.getDescription() == null ? "" : p.getDescription())
                     + (savings == null ? "" : (p.getDescription() == null ? "" : "\n\n") + savings));

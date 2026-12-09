@@ -75,7 +75,7 @@ public class FarmerHomeActivity extends AppCompatActivity {
         auth.me(user).addOnSuccessListener(this, profile -> {
             String full = profile.getFullName() == null ? "" : profile.getFullName().trim();
             String first = full.isEmpty() ? "" : full.split("\\s+")[0];
-            Ui.set(root, R.id.tvGreeting, getString(R.string.common_greeting, first));
+            Ui.set(root, R.id.tvGreeting, Ui.greeting(this, first));
             Ui.set(root, R.id.tvFarmName, profile.getFarmProfile() == null
                     ? full : profile.getFarmProfile().getFarmName());
         });
@@ -133,7 +133,7 @@ public class FarmerHomeActivity extends AppCompatActivity {
                 if (p.earningCentavos() == 0 || top.getChildCount() >= 3) {
                     break;
                 }
-                Rows.row(top, Ui.emoji(p.category()) + "  " + p.name(),
+                Rows.row(top, p.category(), p.name(),
                         getString(R.string.sales_report_sold, Ui.qty(p.quantityHundredths(), p.unit())),
                         Ui.money(p.earningCentavos()));
             }

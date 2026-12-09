@@ -10,14 +10,14 @@
         <item name="colorAccent">@color/leaf</item>
         <item name="colorControlNormal">@color/muted</item>
         <item name="colorControlActivated">@color/leaf</item>
-        <item name="colorControlHighlight">#1F1F6B3A</item>
+        <item name="colorControlHighlight">#1F2F6B3B</item>
         <item name="android:windowBackground">@color/page</item>
         <item name="android:statusBarColor">@color/leaf_dark</item>
         <item name="android:textColorPrimary">@color/ink</item>
         <item name="android:textColorSecondary">@color/muted</item>
         <item name="android:textColorHint">@color/hint</item>
         <item name="android:textColorLink">@color/leaf</item>
-        <item name="android:textColorHighlight">#401F6B3A</item>
+        <item name="android:textColorHighlight">#402F6B3B</item>
         <item name="buttonStyle">@style/Widget.AniPrince.Button</item>
         <item name="editTextStyle">@style/Widget.AniPrince.EditText</item>
         <item name="checkboxStyle">@style/Widget.AniPrince.CheckBox</item>
@@ -25,6 +25,17 @@
         <item name="alertDialogTheme">@style/ThemeOverlay.AniPrince.Dialog</item>
         <item name="android:datePickerDialogTheme">@style/ThemeOverlay.AniPrince.DatePicker</item>
         <item name="android:windowAnimationStyle">@style/Animation.AniPrince.Screen</item>
+        <!-- Typography: Figtree for everything by default (also for TextViews built in code);
+             headings and money amounts opt in to Fraunces through the Text.AniPrince.* styles. -->
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
+        <item name="android:textViewStyle">@style/Widget.AniPrince.TextView</item>
+    </style>
+
+    <style name="Widget.AniPrince.TextView" parent="Widget.AppCompat.TextView">
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
+        <item name="android:lineSpacingMultiplier">1.08</item>
     </style>
 
     <!-- Screen changes: new screens slide in from the right, Back slides them out again.
@@ -47,15 +58,18 @@
         <item name="android:background">@drawable/bg_button</item>
         <item name="android:textColor">@color/white</item>
         <item name="android:textAllCaps">false</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">@font/figtree_semibold</item>
+        <item name="fontFamily">@font/figtree_semibold</item>
         <item name="android:textSize">15sp</item>
-        <item name="android:minHeight">48dp</item>
+        <item name="android:minHeight">50dp</item>
         <item name="android:paddingStart">20dp</item>
         <item name="android:paddingEnd">20dp</item>
         <item name="android:letterSpacing">0.01</item>
     </style>
 
     <style name="Widget.AniPrince.EditText" parent="Widget.AppCompat.EditText">
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
         <item name="android:background">@drawable/bg_input</item>
         <item name="android:textColor">@color/ink</item>
         <item name="android:textColorHint">@color/hint</item>
@@ -68,11 +82,15 @@
     </style>
 
     <style name="Widget.AniPrince.CheckBox" parent="Widget.AppCompat.CompoundButton.CheckBox">
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
         <item name="android:textColor">@color/ink</item>
         <item name="android:textSize">14sp</item>
     </style>
 
     <style name="Widget.AniPrince.RadioButton" parent="Widget.AppCompat.CompoundButton.RadioButton">
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="fontFamily">@font/figtree</item>
         <item name="android:textColor">@color/ink</item>
         <item name="android:textSize">14sp</item>
     </style>
@@ -95,7 +113,8 @@
     <style name="Widget.AniPrince.DialogButton" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
         <item name="android:textColor">@color/leaf</item>
         <item name="android:textAllCaps">false</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">@font/figtree_semibold</item>
+        <item name="fontFamily">@font/figtree_semibold</item>
         <item name="android:textSize">15sp</item>
     </style>
 
@@ -107,35 +126,56 @@
 
     <!-- ===================================================================== text -->
 
-    <!-- Screen heading inside a green header or top bar. -->
+    <!-- Screen heading inside a green header or top bar: Fraunces, a soft, friendly serif that
+         gives the app its warm "farm stand" voice. -->
     <style name="Text.AniPrince.HeaderTitle">
         <item name="android:textColor">@color/white</item>
-        <item name="android:textSize">23sp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">25sp</item>
+        <item name="android:fontFamily">@font/fraunces_semibold</item>
+        <item name="fontFamily">@font/fraunces_semibold</item>
         <item name="android:letterSpacing">-0.01</item>
+    </style>
+
+    <!-- Title in the green top bar of inner screens. -->
+    <style name="Text.AniPrince.BarTitle">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:fontFamily">@font/fraunces_semibold</item>
+        <item name="fontFamily">@font/fraunces_semibold</item>
     </style>
 
     <!-- Section heading on the white page ("Quick actions", "Categories", ...). -->
     <style name="Text.AniPrince.Section">
         <item name="android:textColor">@color/ink</item>
-        <item name="android:textSize">18sp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:letterSpacing">-0.01</item>
+        <item name="android:textSize">19sp</item>
+        <item name="android:fontFamily">@font/fraunces_semibold</item>
+        <item name="fontFamily">@font/fraunces_semibold</item>
     </style>
 
-    <!-- Small caps-style label above a value inside a card. -->
+    <!-- Money and headline numbers (earnings, totals, prices on detail screens). -->
+    <style name="Text.AniPrince.Amount">
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:fontFamily">@font/fraunces_semibold</item>
+        <item name="fontFamily">@font/fraunces_semibold</item>
+        <item name="android:fontFeatureSettings">lnum, tnum</item>
+    </style>
+
+    <!-- Small label above a value inside a card. -->
     <style name="Text.AniPrince.Overline">
         <item name="android:textColor">@color/muted</item>
         <item name="android:textSize">12sp</item>
-        <item name="android:letterSpacing">0.04</item>
+        <item name="android:fontFamily">@font/figtree_medium</item>
+        <item name="fontFamily">@font/figtree_medium</item>
+        <item name="android:letterSpacing">0.02</item>
     </style>
 
     <!-- Donation amount choice ("PHP 100"): selectable, leaf text when chosen (selector colors). -->
     <style name="Widget.AniPrince.AmountChip">
         <item name="android:background">@drawable/bg_amount_chip</item>
         <item name="android:textColor">@color/amount_chip_text</item>
-        <item name="android:textSize">16sp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:fontFamily">@font/fraunces_semibold</item>
+        <item name="fontFamily">@font/fraunces_semibold</item>
         <item name="android:gravity">center</item>
         <item name="android:clickable">true</item>
         <item name="android:focusable">true</item>

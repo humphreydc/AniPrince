@@ -242,7 +242,7 @@ public class OrderDetailActivity extends AppCompatActivity {
         title.setText(getString(R.string.order_hitpay_title, Ui.money(o.getTotalCentavos())));
         title.setTextSize(16);
         title.setTextColor(getColor(R.color.ink));
-        title.setTypeface(null, android.graphics.Typeface.BOLD);
+        Ui.display(title);
         title.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 6));
         actions.addView(title);
         hint(actions, getString(R.string.order_hitpay_steps));

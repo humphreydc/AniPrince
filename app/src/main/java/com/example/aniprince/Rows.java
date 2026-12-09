@@ -47,6 +47,14 @@ final class Rows {
         return row;
     }
 
+    /** Same as {@link #row(ViewGroup, String, String, String)} with the category icon before the title. */
+    static View row(ViewGroup parent, com.example.aniprince.data.model.Category category,
+                    String title, String subtitle, String meta) {
+        View row = row(parent, title, subtitle, meta);
+        Ui.categoryLabel(row.findViewById(R.id.tvRowTitle), category);
+        return row;
+    }
+
     static View row(ViewGroup parent, String title, String subtitle, String meta) {
         View row = Ui.inflate(parent, R.layout.item_row);
         Ui.set(row, R.id.tvRowTitle, title);

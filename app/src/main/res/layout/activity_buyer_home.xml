@@ -178,14 +178,13 @@
                     android:background="?attr/selectableItemBackground"
                     android:padding="8dp">
 
-                    <TextView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:text="🥬"
-                        android:textColor="@color/ink"
-                        android:textSize="24sp"
+                    <ImageView
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:src="@drawable/ic_cat_vegetables"
                         android:background="@drawable/bg_circle_light"
-                        android:gravity="center" />
+                        android:padding="13dp"
+                        android:importantForAccessibility="no" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -209,14 +208,13 @@
                     android:background="?attr/selectableItemBackground"
                     android:padding="8dp">
 
-                    <TextView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:text="🍎"
-                        android:textColor="@color/ink"
-                        android:textSize="24sp"
+                    <ImageView
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:src="@drawable/ic_cat_fruits"
                         android:background="@drawable/bg_circle_light"
-                        android:gravity="center" />
+                        android:padding="13dp"
+                        android:importantForAccessibility="no" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -240,14 +238,13 @@
                     android:background="?attr/selectableItemBackground"
                     android:padding="8dp">
 
-                    <TextView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:text="🌾"
-                        android:textColor="@color/ink"
-                        android:textSize="24sp"
+                    <ImageView
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:src="@drawable/ic_cat_grains"
                         android:background="@drawable/bg_circle_light"
-                        android:gravity="center" />
+                        android:padding="13dp"
+                        android:importantForAccessibility="no" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -271,14 +268,13 @@
                     android:background="?attr/selectableItemBackground"
                     android:padding="8dp">
 
-                    <TextView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:text="🍠"
-                        android:textColor="@color/ink"
-                        android:textSize="24sp"
+                    <ImageView
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:src="@drawable/ic_cat_root_crops"
                         android:background="@drawable/bg_circle_light"
-                        android:gravity="center" />
+                        android:padding="13dp"
+                        android:importantForAccessibility="no" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -327,7 +323,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-medium"
+                        android:fontFamily="@font/figtree_semibold"
                         android:text="@string/home_donate_title"
                         android:textColor="@color/ink"
                         android:textSize="15sp" />
@@ -346,7 +342,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:background="@drawable/bg_pill_leaf_tint"
-                    android:fontFamily="sans-serif-medium"
+                    android:fontFamily="@font/figtree_semibold"
                     android:paddingStart="14dp"
                     android:paddingTop="7dp"
                     android:paddingEnd="14dp"

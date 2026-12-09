@@ -37,23 +37,23 @@
             android:layout_height="84dp"
             android:layout_marginTop="12dp"
             android:background="@drawable/bg_avatar"
-            android:fontFamily="sans-serif-medium"
             android:gravity="center"
             android:importantForAccessibility="no"
             android:text=""
             android:textColor="@color/gold_ink"
-            android:textSize="30sp" />
+            android:textSize="30sp"
+            android:fontFamily="@font/fraunces_semibold" />
 
         <TextView
             android:id="@+id/tvName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:fontFamily="sans-serif-medium"
             android:gravity="center"
             android:text=""
             android:textColor="@color/white"
-            android:textSize="20sp" />
+            android:textSize="20sp"
+            android:fontFamily="@font/fraunces_semibold" />
 
         <TextView
             android:id="@+id/tvEmail"

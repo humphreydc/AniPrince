@@ -111,7 +111,7 @@ public class SalesReportActivity extends AppCompatActivity {
 
         LinearLayout products = clear(R.id.llProducts);
         for (SalesReport.ProductSales p : r.byProduct) {
-            Rows.row(products, Ui.emoji(p.category()) + "  " + p.name(),
+            Rows.row(products, p.category(), p.name(),
                     getString(R.string.sales_report_sold, Ui.qty(p.quantityHundredths(), p.unit())),
                     Ui.money(p.earningCentavos()));
         }
@@ -121,7 +121,7 @@ public class SalesReportActivity extends AppCompatActivity {
 
         LinearLayout categories = clear(R.id.llCategories);
         for (SalesReport.CategorySales c : r.byCategory) {
-            Rows.row(categories, Ui.emoji(c.category()) + "  " + c.category().label(),
+            Rows.row(categories, c.category(), c.category().label(),
                     SalesReport.quantities(c.quantity()), Ui.money(c.earningCentavos()));
         }
         if (r.byCategory.isEmpty()) {

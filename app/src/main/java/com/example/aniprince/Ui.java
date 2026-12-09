@@ -251,16 +251,28 @@ final class Ui {
         return unit == null ? money(centavos) : money(centavos) + " / " + unit.symbol();
     }
 
-    static String emoji(Category c) {
+    /** Vector icon for a product category (a basket when the category is unknown). */
+    static int categoryIcon(Category c) {
         if (c == null) {
-            return "🧺";
+            return R.drawable.ic_cat_basket;
         }
         return switch (c) {
-            case VEGETABLES -> "🥬";
-            case FRUITS -> "🍎";
-            case GRAINS -> "🌾";
-            case ROOT_CROPS -> "🍠";
+            case VEGETABLES -> R.drawable.ic_cat_vegetables;
+            case FRUITS -> R.drawable.ic_cat_fruits;
+            case GRAINS -> R.drawable.ic_cat_grains;
+            case ROOT_CROPS -> R.drawable.ic_cat_root_crops;
         };
+    }
+
+    /** Small category icon in front of a text (16dp, before the first letter). */
+    static void categoryLabel(TextView t, Category c) {
+        android.graphics.drawable.Drawable d = ContextCompat.getDrawable(t.getContext(), categoryIcon(c));
+        if (d == null) return;
+        int size = dp(t.getContext(), 16);
+        d.setBounds(0, 0, size, size);
+        t.setCompoundDrawablesRelative(d, null, null, null);
+        t.setCompoundDrawablePadding(dp(t.getContext(), 6));
+        t.setGravity(android.view.Gravity.CENTER_VERTICAL);
     }
 
     static String unitLabel(Unit u) {
@@ -352,17 +364,41 @@ final class Ui {
         return f.format(d);
     }
 
+    /**
+     * Sets a TextView to the app's body typeface at a regular or strong weight. Use this instead of
+     * setTypeface(null, Typeface.BOLD), which would drop back to the system font.
+     */
+    static void weight(TextView t, boolean strong) {
+        android.graphics.Typeface tf = androidx.core.content.res.ResourcesCompat.getFont(t.getContext(),
+                strong ? R.font.figtree_semibold : R.font.figtree_regular);
+        if (tf != null) t.setTypeface(tf);
+    }
+
+    /** Fraunces for a heading or money amount built in code (matches Text.AniPrince.Amount). */
+    static void display(TextView t) {
+        android.graphics.Typeface tf = androidx.core.content.res.ResourcesCompat.getFont(t.getContext(),
+                R.font.fraunces_semibold);
+        if (tf != null) t.setTypeface(tf);
+    }
+
+    /** Filipino greeting for the time of day: umaga (before noon), hapon (until 6 PM), gabi. */
+    static String greeting(Context c, String name) {
+        int h = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
+        int res = h < 12 ? R.string.greeting_morning : h < 18 ? R.string.greeting_afternoon : R.string.greeting_evening;
+        return c.getString(res, name);
+    }
+
     static int dp(Context c, int dp) {
         return Math.round(dp * c.getResources().getDisplayMetrics().density);
     }
 
     // ----------------------------------------------------------------------------- visuals
 
-    /** Product photo if there is one, otherwise the category emoji. */
+    /** Product photo if there is one, otherwise the category icon. */
     static void photo(View row, List<String> photoUrls, Category category) {
         ImageView image = row.findViewById(R.id.ivPhoto);
-        TextView emoji = row.findViewById(R.id.tvEmoji);
-        emoji.setText(emoji(category));
+        ImageView icon = row.findViewById(R.id.ivCategory);
+        icon.setImageResource(categoryIcon(category));
         // Clip the photo to the rounded thumbnail tile behind it.
         if (image.getParent() instanceof View tile) tile.setClipToOutline(true);
         if (photoUrls != null && !photoUrls.isEmpty()) {

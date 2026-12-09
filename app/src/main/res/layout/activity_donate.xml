@@ -59,11 +59,11 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    android:fontFamily="sans-serif-medium"
                     android:gravity="center"
                     android:text="@string/donate_thanks_title"
                     android:textColor="@color/ink"
-                    android:textSize="21sp" />
+                    android:textSize="21sp"
+                    android:fontFamily="@font/fraunces_semibold" />
 
                 <TextView
                     android:id="@+id/tvThanksBody"
@@ -82,7 +82,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:background="@drawable/bg_pill_leaf_tint"
-                    android:fontFamily="sans-serif-medium"
+                    android:fontFamily="@font/figtree_semibold"
                     android:paddingStart="14dp"
                     android:paddingTop="6dp"
                     android:paddingEnd="14dp"
@@ -162,10 +162,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:fontFamily="sans-serif-medium"
                     android:text="@string/donate_headline"
                     android:textColor="@color/white"
-                    android:textSize="21sp" />
+                    android:textSize="21sp"
+                    android:fontFamily="@font/fraunces_semibold" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -322,10 +322,10 @@
                         android:id="@+id/tvTotal"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-medium"
                         android:text=""
                         android:textColor="@color/ink"
-                        android:textSize="22sp" />
+                        android:textSize="22sp"
+                        android:fontFamily="@font/fraunces_semibold" />
                 </LinearLayout>
 
                 <Button
