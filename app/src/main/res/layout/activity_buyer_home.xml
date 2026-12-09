@@ -55,7 +55,8 @@
                 android:layout_marginStart="8dp"
                     android:contentDescription="@string/farmer_home_notifications"
                 android:padding="10dp"
-                android:src="@drawable/ic_bell"
+                android:background="@drawable/bg_circle_translucent"
+            android:src="@drawable/ic_bell"
                 app:tint="@color/white" />
         </LinearLayout>
 
