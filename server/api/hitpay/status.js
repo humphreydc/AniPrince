@@ -9,6 +9,8 @@ export async function GET() {
     HITPAY_API_KEY: has('HITPAY_API_KEY') ? 'set' : 'MISSING',
     HITPAY_WEBHOOK_SALT: has('HITPAY_WEBHOOK_SALT') ? 'set' : 'missing (only the webhook needs it)',
     FIREBASE_SERVICE_ACCOUNT: has('FIREBASE_SERVICE_ACCOUNT') ? 'set' : 'MISSING',
+    APPCHECK_ENFORCE: (process.env.APPCHECK_ENFORCE || '').trim().toLowerCase() === 'true'
+      ? 'on (only the real app may call)' : 'off (App Check tokens checked but not required)',
   };
   try {
     const { db } = await import('../../lib/firebase.js');

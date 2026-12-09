@@ -7,20 +7,46 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:113191553425:android:ad426ff0138c9d5b87f230",
+        "mobilesdk_app_id": "1:113191553425:android:f7093042d099cf2887f230",
         "android_client_info": {
           "package_name": "com.example.aniprince"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "113191553425-e6q0bqdm49mnags11f50tkjp7jhhpg44.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.aniprince",
+            "certificate_hash": "70b760b0a6387f0c6a8abf4c07595b9356cbe0e4"
+          }
+        },
+        {
+          "client_id": "113191553425-fc2hjv57fc13rs8o4gfed54obrfolcvr.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.aniprince",
+            "certificate_hash": "e328c6f2c6acca5911aa5424b49d34c3d98950e6"
+          }
+        },
+        {
+          "client_id": "113191553425-8q8djadhu43jvpa8mjgbkvekl6acmddp.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
-          "current_key": "AIzaSyBYUsfCKkq_ItwkxxNqhR7VkprKidn8J0I"
+          "current_key": "AIzaSyB5kXxJ37L5vNHzYgeYoaf8NSyc_ZbLIuk"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "113191553425-8q8djadhu43jvpa8mjgbkvekl6acmddp.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

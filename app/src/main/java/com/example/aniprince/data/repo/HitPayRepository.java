@@ -4,6 +4,7 @@ import com.example.aniprince.data.Fs;
 import com.example.aniprince.data.error.AppException;
 import com.example.aniprince.data.error.ErrorCode;
 import com.google.android.gms.tasks.Task;
+import com.google.firebase.appcheck.FirebaseAppCheck;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
@@ -110,6 +111,10 @@ public class HitPayRepository {
             c.setDoOutput(true);
             c.setRequestProperty("Content-Type", "application/json");
             c.setRequestProperty("Authorization", "Bearer " + token);
+            String appCheck = appCheckToken();
+            if (appCheck != null) {
+                c.setRequestProperty("X-Firebase-AppCheck", appCheck);
+            }
             byte[] body = request.toString().getBytes(StandardCharsets.UTF_8);
             try (OutputStream out = c.getOutputStream()) {
                 out.write(body);
@@ -148,6 +153,15 @@ public class HitPayRepository {
                 buf.write(b, 0, n);
             }
             return buf.toString(StandardCharsets.UTF_8.name());
+        }
+    }
+
+    /** Proof that this is the real app (Firebase App Check), or null if none could be had. */
+    private static String appCheckToken() {
+        try {
+            return Fs.await(FirebaseAppCheck.getInstance().getAppCheckToken(false)).getToken();
+        } catch (Exception e) {
+            return null;   // the server decides: it refuses only when APPCHECK_ENFORCE is on
         }
     }
 }

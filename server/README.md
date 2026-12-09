@@ -41,6 +41,11 @@ Deploy the updated `firebase/firestore.rules` so donors can see their own donati
 6. **Rules.** Deploy the Firestore rules (they accept `HITPAY` and `CASH` orders):
    from the `website` branch, `firebase deploy --only firestore:rules`.
 
+**App Check (optional, recommended).** The app sends a Firebase App Check token with every call.
+The server checks it and logs bad ones; set `APPCHECK_ENFORCE` to `true` on Vercel (and redeploy) to
+refuse any caller that is not the real app. Turn it on only after App Check is set up in the Firebase
+console and the app build with App Check is installed (FIREBASE_SETUP.md, section 8).
+
 **Check the setup:** open `https://<your-vercel-address>/api/hitpay/status` in a browser. It shows
 which settings are present (never their values) and `"ready": true` when Firebase and HitPay both
 accept them. After changing any environment variable on Vercel, **Redeploy**, or the old values stay.

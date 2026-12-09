@@ -42,6 +42,10 @@ dependencies {
     implementation(libs.firebase.firestore)
     implementation(libs.firebase.auth)
     implementation(libs.firebase.storage)
+    // App Check: Firebase and the payment server only answer the real, signed AniPrince app.
+    implementation(libs.firebase.appcheck)
+    implementation(libs.firebase.appcheck.playintegrity)
+    debugImplementation(libs.firebase.appcheck.debug)
     implementation(libs.glide)
     // Pull down to refresh on list and data screens (Refresh.java)
     implementation(libs.swiperefreshlayout)
