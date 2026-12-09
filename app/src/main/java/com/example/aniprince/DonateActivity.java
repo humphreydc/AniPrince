@@ -55,8 +55,12 @@ public class DonateActivity extends BaseActivity {
     private String awaitingDonationId;
     private boolean busy;
 
+    /** Donate is a bottom-bar tab for customers, so it is brought forward rather than stacked. */
     static void open(Activity from) {
-        from.startActivity(new Intent(from, DonateActivity.class));
+        Intent i = new Intent(from, DonateActivity.class);
+        i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+        from.startActivity(i);
+        Transitions.fade(from);
     }
 
     @Override
@@ -69,6 +73,7 @@ public class DonateActivity extends BaseActivity {
             }
         });
         Ui.topBar(this, getString(R.string.donate_title));
+        findViewById(R.id.btnBack).setVisibility(View.GONE);   // a tab: the bottom bar navigates
         hitpay = new HitPayRepository(getString(R.string.hitpay_server_url));
         if (savedInstanceState != null) {
             awaitingDonationId = savedInstanceState.getString(STATE_AWAITING);
@@ -120,6 +125,7 @@ public class DonateActivity extends BaseActivity {
                 return;
             }
             user = u;
+            BottomNav.setup(this, u.role(), BottomNav.Tab.DONATE);
             load();
         });
     }

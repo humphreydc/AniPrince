@@ -140,4 +140,39 @@
             android:textSize="11sp"
             android:layout_marginTop="4dp" />
     </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/navTab5"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_weight="1"
+        android:visibility="gone"
+        android:gravity="center"
+        android:clickable="true"
+        android:focusable="true"
+        android:background="?attr/selectableItemBackground"
+        android:paddingTop="8dp"
+        android:paddingBottom="10dp">
+
+        <ImageView
+            android:id="@+id/navIcon5"
+            android:layout_width="56dp"
+            android:layout_height="30dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="3dp"
+            android:paddingBottom="3dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_home" />
+
+        <TextView
+            android:id="@+id/navLabel5"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textColor="@color/nav_inactive"
+            android:textSize="11sp"
+            android:layout_marginTop="4dp" />
+    </LinearLayout>
 </LinearLayout>

@@ -220,6 +220,7 @@
     <string name="nav_profile">Profile</string>
     <string name="nav_home">Home</string>
     <string name="nav_cart">Cart</string>
+    <string name="nav_donate">Donate</string>
     <string name="addresses_delete">Delete</string>
     <string name="addresses_delete_message">Past orders keep their own copy of this address.</string>
     <string name="addresses_delete_title">Delete this address?</string>
