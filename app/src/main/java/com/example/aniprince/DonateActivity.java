@@ -3,7 +3,6 @@ package com.example.aniprince;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
-import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
@@ -17,7 +16,6 @@ import android.widget.TextView;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
-import androidx.core.graphics.drawable.DrawableCompat;
 
 import com.example.aniprince.data.AuthUser;
 import com.example.aniprince.data.Fs;
@@ -38,6 +36,7 @@ public class DonateActivity extends AppCompatActivity {
 
     static final long MIN_CENTAVOS = 2000;        // PHP 20, same as the server
     static final long MAX_CENTAVOS = 5_000_000;   // PHP 50,000, same as the server
+    private static final int CHECK_RETRIES = 3;
     private static final String STATE_AWAITING = "awaitingDonationId";
 
     private final DonationRepository donations = new DonationRepository();
@@ -106,8 +105,7 @@ public class DonateActivity extends AppCompatActivity {
                 pick(s.toString().trim().isEmpty() ? MIN_CENTAVOS : 0);
             }
         });
-        TextView secure = findViewById(R.id.tvSecure);
-        secure.setCompoundDrawablesRelative(tinted(R.drawable.ic_lock, R.color.muted, 14), null, null, null);
+        findViewById(R.id.btnThanksDone).setOnClickListener(v -> findViewById(R.id.cardThanks).setVisibility(View.GONE));
         donate.setOnClickListener(v -> start());
         pick(preset);
 
@@ -228,8 +226,21 @@ public class DonateActivity extends AppCompatActivity {
     }
 
     private void check(String donationId) {
+        check(donationId, 0);
+    }
+
+    /** Asks a few times, a moment apart, because HitPay can take a few seconds to settle a payment. */
+    private void check(String donationId, int attempt) {
         setBusy(R.string.donate_button_checking);
         hitpay.checkDonation(donationId).addOnCompleteListener(this, t -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+            boolean paid = t.isSuccessful() && t.getResult().paid();
+            if (!paid && attempt < CHECK_RETRIES) {
+                donate.postDelayed(() -> check(donationId, attempt + 1), 2500);
+                return;
+            }
             setIdle();
             load();
             if (!t.isSuccessful()) {
@@ -239,6 +250,7 @@ public class DonateActivity extends AppCompatActivity {
             HitPayRepository.DonationStatus s = t.getResult();
             if (s.paid()) {
                 message.setText("");
+                other.setText("");
                 thankYou(donationId, s.receiptNo());
             } else {
                 new AlertDialog.Builder(this)
@@ -249,9 +261,10 @@ public class DonateActivity extends AppCompatActivity {
         });
     }
 
+    /** Shows the thank-you card at the top of the screen with the gift and its receipt. */
     private void thankYou(String donationId, String receiptNo) {
         donations.mine(user).addOnCompleteListener(this, t -> {
-            long amount = amount();
+            long amount = -1;
             if (t.isSuccessful()) {
                 for (Donation d : t.getResult()) {
                     if (d.getId().equals(donationId)) {
@@ -259,12 +272,14 @@ public class DonateActivity extends AppCompatActivity {
                     }
                 }
             }
-            new AlertDialog.Builder(this)
-                    .setTitle(R.string.donate_thanks_title)
-                    .setMessage(getString(R.string.donate_thanks_message, Ui.money(Math.max(amount, 0)),
-                            receiptNo == null ? "" : receiptNo))
-                    .setPositiveButton(android.R.string.ok, null)
-                    .show();
+            View card = findViewById(R.id.cardThanks);
+            ((TextView) findViewById(R.id.tvThanksBody)).setText(amount > 0
+                    ? getString(R.string.donate_thanks_message, Ui.money(amount)) : getString(R.string.donate_thanks_plain));
+            TextView receipt = findViewById(R.id.tvThanksReceipt);
+            receipt.setText(receiptNo == null ? "" : getString(R.string.donate_thanks_receipt, receiptNo));
+            receipt.setVisibility(receiptNo == null ? View.GONE : View.VISIBLE);
+            card.setVisibility(View.VISIBLE);
+            findViewById(R.id.svContent).scrollTo(0, 0);
         });
     }
 
@@ -318,17 +333,5 @@ public class DonateActivity extends AppCompatActivity {
         TextView total = findViewById(R.id.tvGivenSoFar);
         total.setText(getString(R.string.donate_given_so_far, Ui.money(given)));
         total.setVisibility(given > 0 ? View.VISIBLE : View.GONE);
-    }
-
-    private Drawable tinted(int icon, int color, int sizeDp) {
-        Drawable d = ContextCompat.getDrawable(this, icon);
-        if (d == null) {
-            return null;
-        }
-        d = DrawableCompat.wrap(d.mutate());
-        DrawableCompat.setTint(d, ContextCompat.getColor(this, color));
-        int px = Ui.dp(this, sizeDp);
-        d.setBounds(0, 0, px, px);
-        return d;
     }
 }

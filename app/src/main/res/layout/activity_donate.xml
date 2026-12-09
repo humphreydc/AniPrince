@@ -15,6 +15,7 @@
         layout="@layout/view_top_bar" />
 
     <ScrollView
+        android:id="@+id/svContent"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -26,6 +27,79 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:padding="16dp">
+
+            <!-- Thank-you card, shown at the top once HitPay confirms the donation. -->
+            <LinearLayout
+                android:id="@+id/cardThanks"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:background="@drawable/bg_card"
+                android:elevation="@dimen/card_elevation"
+                android:outlineAmbientShadowColor="@color/shadow_ambient"
+                android:outlineSpotShadowColor="@color/shadow_spot"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingStart="20dp"
+                android:paddingTop="24dp"
+                android:paddingEnd="20dp"
+                android:paddingBottom="20dp"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:background="@drawable/bg_circle_gold"
+                    android:importantForAccessibility="no"
+                    android:padding="16dp"
+                    android:src="@drawable/ic_favorite"
+                    app:tint="@color/gold_ink" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:text="@string/donate_thanks_title"
+                    android:textColor="@color/ink"
+                    android:textSize="21sp" />
+
+                <TextView
+                    android:id="@+id/tvThanksBody"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:lineSpacingExtra="2dp"
+                    android:text=""
+                    android:textColor="@color/muted"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tvThanksReceipt"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_pill_leaf_tint"
+                    android:fontFamily="sans-serif-medium"
+                    android:paddingStart="14dp"
+                    android:paddingTop="6dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="6dp"
+                    android:text=""
+                    android:textColor="@color/leaf"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/btnThanksDone"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="18dp"
+                    android:background="@drawable/bg_button_outline_green"
+                    android:text="@string/donate_thanks_done"
+                    android:textColor="@color/leaf" />
+            </LinearLayout>
 
             <!-- Why give: leaf banner with the heart badge. -->
             <LinearLayout
@@ -255,17 +329,6 @@
                     android:layout_marginTop="14dp"
                     android:text="@string/donate_button_choose" />
 
-                <TextView
-                    android:id="@+id/tvSecure"
-                    android:layout_width="wrap_content"
-                    android:layout_gravity="center_horizontal"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:drawablePadding="6dp"
-                    android:gravity="center"
-                    android:text="@string/donate_secure"
-                    android:textColor="@color/muted"
-                    android:textSize="12sp" />
             </LinearLayout>
 
             <TextView
