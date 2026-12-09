@@ -280,3 +280,4 @@ dl.kv dd { margin: 0; font-weight: 500; }
   .shell { display: block; }
   body { background: #fff; }
 }
+.quote { font-style: italic; color: var(--muted); display: inline-block; max-width: 320px; white-space: normal; }

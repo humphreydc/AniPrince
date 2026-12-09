@@ -536,6 +536,33 @@ describe('logs and notifications', () => {
   });
 });
 
+describe('donations', () => {
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'donations', 'd1'), { donorId: BUYER, donorName: 'Maria Santos', amountCentavos: 10000,
+        message: '', status: 'PAID', receiptNo: 'DR-20261209-0001', createdAt: now() });
+      await setDoc(doc(db, 'donations', 'd2'), { donorId: BUYER2, donorName: 'Jose', amountCentavos: 5000,
+        message: '', status: 'PENDING', createdAt: now() });
+    });
+  });
+
+  it('shows donors their own donations and staff all of them', async () => {
+    const mine = await assertSucceeds(getDocs(query(collection(as(BUYER), 'donations'), where('donorId', '==', BUYER), limit(200))));
+    assert.equal(mine.size, 1);
+    await assertFails(getDoc(doc(as(BUYER), 'donations', 'd2')));
+    await assertFails(getDocs(collection(as(BUYER), 'donations')));
+    await assertFails(getDoc(doc(as(FARMER), 'donations', 'd1')));
+    await assertSucceeds(getDocs(collection(as(STAFF), 'donations')));
+  });
+
+  it('lets only the payment server write donations', async () => {
+    await assertFails(setDoc(doc(as(BUYER), 'donations', 'd3'), { donorId: BUYER, amountCentavos: 10000, status: 'PAID' }));
+    await assertFails(updateDoc(doc(as(BUYER2), 'donations', 'd2'), { status: 'PAID' }));
+    await assertFails(updateDoc(doc(as(ADMIN), 'donations', 'd2'), { status: 'PAID' }));
+  });
+});
+
 describe('large payouts', () => {
   it('releases a payout covering 56 sold lines (the website allows 60)', async () => {
     const ids = [];

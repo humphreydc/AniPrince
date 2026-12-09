@@ -16,6 +16,7 @@ import * as order from './pages/order.js';
 import * as payments from './pages/payments.js';
 import * as unsold from './pages/unsold.js';
 import * as payouts from './pages/payouts.js';
+import * as donations from './pages/donations.js';
 import * as farmers from './pages/farmers.js';
 import * as customers from './pages/customers.js';
 import * as reports from './pages/reports.js';
@@ -34,6 +35,7 @@ const NAV = [
   { path: 'unsold', label: 'Unsold goods', icon: 'unsold', page: unsold },
   { group: 'People and money' },
   { path: 'payouts', label: 'Payouts', icon: 'payouts', page: payouts },
+  { path: 'donations', label: 'Donations', icon: 'donations', page: donations },
   { path: 'farmers', label: 'Farmers', icon: 'farmers', page: farmers },
   { path: 'customers', label: 'Customers', icon: 'customers', page: customers },
   { path: 'reports', label: 'Reports', icon: 'reports', page: reports },

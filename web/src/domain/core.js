@@ -338,3 +338,36 @@ export function toCsv(rows, columns) {
 export function validPhone(v) {
   return /^(09\d{9}|\+639\d{9})$/.test(String(v ?? ''));
 }
+
+// ------------------------------------------------------------------ donations
+
+/**
+ * Totals for donations/{id} records. Only PAID donations count toward the money totals; a PENDING
+ * one is a donor who opened HitPay and has not finished paying. Donors are grouped by donorId,
+ * largest total first, with the name from their newest donation.
+ */
+export function donationSummary(donations) {
+  const paid = donations.filter((d) => d.status === 'PAID');
+  const byDonor = new Map();
+  for (const d of paid) {
+    const key = d.donorId || `name:${d.donorName ?? ''}`;
+    const when = toDate(d.paidAt ?? d.createdAt)?.getTime() ?? 0;
+    const row = byDonor.get(key) ?? { donorId: d.donorId ?? null, donorName: d.donorName ?? '', count: 0, totalCentavos: 0, largestCentavos: 0, firstAt: when, lastAt: 0 };
+    row.count += 1;
+    row.totalCentavos += d.amountCentavos ?? 0;
+    row.largestCentavos = Math.max(row.largestCentavos, d.amountCentavos ?? 0);
+    row.firstAt = Math.min(row.firstAt, when);
+    if (when >= row.lastAt) { row.lastAt = when; if (d.donorName) row.donorName = d.donorName; }
+    byDonor.set(key, row);
+  }
+  const donors = [...byDonor.values()].sort((a, b) => b.totalCentavos - a.totalCentavos || a.donorName.localeCompare(b.donorName));
+  const totalCentavos = paid.reduce((s, d) => s + (d.amountCentavos ?? 0), 0);
+  return {
+    totalCentavos,
+    paidCount: paid.length,
+    pendingCount: donations.filter((d) => d.status === 'PENDING').length,
+    donorCount: donors.length,
+    averageCentavos: paid.length ? Math.round(totalCentavos / paid.length) : 0,
+    donors,
+  };
+}

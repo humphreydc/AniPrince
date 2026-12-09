@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { shareOf, peso, toCentavos, manilaDate, manilaDayKey, weekStartOf, addDays, payoutSummary, toCsv, validPhone, stockEffect, units } from '../src/domain/core.js';
+import { shareOf, peso, toCentavos, manilaDate, manilaDayKey, weekStartOf, addDays, payoutSummary, toCsv, validPhone, stockEffect, units, donationSummary } from '../src/domain/core.js';
 
 test('share rounds half up per line', () => {
   assert.equal(shareOf(12345, 800), 988); // 987.6
@@ -53,4 +53,19 @@ test('stock effect of status changes', () => {
   assert.equal(stockEffect('PENDING', 'CANCELLED'), 'RELEASE');
   assert.equal(stockEffect('ACCEPTED', 'CANCELLED'), 'RETURN');
   assert.equal(stockEffect('PENDING', 'ACCEPTED'), 'COMMIT');
+});
+
+test('donation summary counts paid donations only, grouped by donor', () => {
+  const s = donationSummary([
+    { donorId: 'a', donorName: 'Maria', amountCentavos: 10000, status: 'PAID', paidAt: new Date('2026-12-01') },
+    { donorId: 'a', donorName: 'Maria Santos', amountCentavos: 5000, status: 'PAID', paidAt: new Date('2026-12-05') },
+    { donorId: 'b', donorName: 'Jose', amountCentavos: 20000, status: 'PAID', paidAt: new Date('2026-12-03') },
+    { donorId: 'c', donorName: 'Ana', amountCentavos: 99900, status: 'PENDING', createdAt: new Date('2026-12-06') },
+  ]);
+  assert.equal(s.totalCentavos, 35000);
+  assert.equal(s.paidCount, 3);
+  assert.equal(s.pendingCount, 1);
+  assert.equal(s.donorCount, 2);
+  assert.equal(s.averageCentavos, 11667);
+  assert.deepEqual(s.donors.map((d) => [d.donorName, d.count, d.totalCentavos]), [['Jose', 1, 20000], ['Maria Santos', 2, 15000]]);
 });
