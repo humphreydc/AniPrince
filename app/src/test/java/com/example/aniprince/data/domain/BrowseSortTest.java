@@ -96,6 +96,18 @@ public class BrowseSortTest {
     }
 
     @Test
+    public void filterReturnsEveryMatchSortedWithNoPageCap() {
+        List<Product> many = new java.util.ArrayList<>();
+        for (int i = 0; i < 120; i++) {
+            many.addAll(catalog());
+        }
+        // Browse shows the whole filtered list a screenful at a time, so filter() must not stop at a page.
+        assertEquals(120 * catalog().size(), BrowseSort.filter(many, null, null, false, null, BrowseSort.NAME).size());
+        assertEquals(ids(BrowseSort.page(catalog(), Category.VEGETABLES, Unit.KILOGRAM, true, null, BrowseSort.NAME, null, 20)),
+                ids(BrowseSort.filter(catalog(), Category.VEGETABLES, Unit.KILOGRAM, true, null, BrowseSort.NAME)));
+    }
+
+    @Test
     public void defaultsAndPageSize() {
         assertSame(BrowseSort.NAME, BrowseSort.orDefault(null));
         assertEquals(20, BrowseSort.pageSize(0));

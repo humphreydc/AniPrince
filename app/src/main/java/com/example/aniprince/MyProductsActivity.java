@@ -12,6 +12,8 @@ import com.example.aniprince.data.model.Product;
 import com.example.aniprince.data.model.ProductStatus;
 import com.example.aniprince.data.model.Role;
 import com.example.aniprince.data.repo.ProductRepository;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The farmer's products as the co-op listed them: price and stock, read-only. The co-op sets
@@ -64,13 +66,14 @@ public class MyProductsActivity extends BaseActivity {
                 Ui.error(this, t.getException());
                 return;
             }
+            List<Product> shown = new ArrayList<>();
             for (Product p : t.getResult()) {
-                if (p.getStatus() == ProductStatus.ARCHIVED && !showArchived) {
-                    continue;
+                if (p.getStatus() != ProductStatus.ARCHIVED || showArchived) {
+                    shown.add(p);
                 }
-                bind(list, p);
             }
-            Ui.empty(this, list, list.getChildCount() == 0);
+            LazyRows.show(list, shown, this::bind);
+            Ui.empty(this, list, shown.isEmpty());
         });
     }
 

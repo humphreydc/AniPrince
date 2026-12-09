@@ -71,6 +71,18 @@ public class ProductRepository {
         });
     }
 
+    /**
+     * All active products (up to {@link #MAX_BROWSE}), read once so Browse can filter, sort and
+     * show them a screenful at a time on the phone without asking Firestore again. Single
+     * equality filter, so no composite index is needed.
+     */
+    public Task<List<Product>> active() {
+        return Fs.background(() -> Fs.await(db.collection(Fs.PRODUCTS)
+                .whereEqualTo("status", ProductStatus.ACTIVE.name())
+                .limit(MAX_BROWSE)
+                .get()).toObjects(Product.class));
+    }
+
     public Task<List<Product>> listMine(AuthUser user) {
         return Fs.background(() -> {
             List<Product> list = Fs.await(db.collection(Fs.PRODUCTS)

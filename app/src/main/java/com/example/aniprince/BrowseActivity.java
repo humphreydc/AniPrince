@@ -9,8 +9,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 
-import com.example.aniprince.data.Commands;
 import com.example.aniprince.data.domain.BrowseSort;
+import com.example.aniprince.data.domain.KeywordIndexer;
 import com.example.aniprince.data.model.Category;
 import com.example.aniprince.data.model.Product;
 import com.example.aniprince.data.repo.ProductRepository;
@@ -22,13 +22,13 @@ public class BrowseActivity extends BaseActivity {
 
     private static final String EXTRA_QUERY = "query";
     private static final String EXTRA_CATEGORY = "category";
-    private static final int PAGE = 20;
 
     private final ProductRepository products = new ProductRepository();
     private Category category;
     private BrowseSort sort = BrowseSort.NAME;
-    private String lastId;
-    /** Bumped on every fresh load so a slow, older page can't land in the new list. */
+    /** Active products from the last Firestore read; null until the first one lands. */
+    private List<Product> active;
+    /** Bumped on every Firestore read so a slow, older read can't replace a newer one. */
     private int generation;
     private List<View> chips;
 
@@ -51,9 +51,9 @@ public class BrowseActivity extends BaseActivity {
         category = cat == null ? null : Category.valueOf(cat);
         EditText search = findViewById(R.id.etSearch);
         search.setText(getIntent().getStringExtra(EXTRA_QUERY));
-        Ui.searchBox(this, search, () -> load(true));
+        Ui.searchBox(this, search, () -> load(false));
         // Results update as the buyer types (after a short pause), no need to press Search.
-        Runnable liveSearch = () -> load(true);
+        Runnable liveSearch = () -> load(false);
         search.addTextChangedListener(new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence t, int s, int c, int a) {}
             @Override public void onTextChanged(CharSequence t, int s, int b, int c) {}
@@ -79,7 +79,8 @@ public class BrowseActivity extends BaseActivity {
         showSort(sortView);
         sortView.setOnClickListener(v -> chooseSort(sortView));
 
-        findViewById(R.id.btnLoadMore).setOnClickListener(v -> load(false));
+        // More cards appear on their own as the buyer scrolls (LazyRows), so no Load more button.
+        findViewById(R.id.btnLoadMore).setVisibility(View.GONE);
         Session.require(this, u -> load(true));
     }
 
@@ -111,7 +112,7 @@ public class BrowseActivity extends BaseActivity {
                     if (sorts[which] != sort) {
                         sort = sorts[which];
                         showSort(view);
-                        load(true);
+                        load(false);
                     }
                 })
                 .show();
@@ -120,43 +121,39 @@ public class BrowseActivity extends BaseActivity {
     private void pick(View chip, Category c) {
         category = c;
         Ui.select(chips, chip);
-        load(true);
+        load(false);
     }
 
-    private void load(boolean fresh) {
-        LinearLayout list = findViewById(R.id.llResults);
-        View loadMore = findViewById(R.id.btnLoadMore);
-        if (fresh) {
-            generation++;
-            lastId = null;
-            list.removeAllViews();
-        }
-        int requestGeneration = generation;
-        if (fresh) {
-            Busy.clear(loadMore);
-            loadMore.setEnabled(false);
+    /**
+     * Shows the products matching the search, category and sort. Active products are read from
+     * Firestore once (and again on pull-to-refresh); typing, chips and sort then work on that
+     * list on the phone, and LazyRows adds the cards a screenful at a time as the buyer scrolls.
+     */
+    private void load(boolean refetch) {
+        if (refetch || active == null) {
+            int requestGeneration = ++generation;
+            products.active().addOnCompleteListener(this, t -> {
+                Refresh.done(this);
+                if (requestGeneration != generation) {
+                    return; // a newer refresh is on its way
+                }
+                if (!t.isSuccessful()) {
+                    Ui.error(this, t.getException());
+                    return;
+                }
+                active = t.getResult();
+                render();
+            });
         } else {
-            Busy.set(loadMore, true);
+            render();
         }
-        String query = Ui.text(findViewById(R.id.etSearch));
-        products.browse(new Commands.BrowseFilter(category, null, true, query, sort, lastId, PAGE))
-                .addOnCompleteListener(this, t -> {
-            Refresh.done(this);
-                    if (requestGeneration != generation) {
-                        return; // filters or sort changed while this page was loading
-                    }
-                    Busy.set(loadMore, false);
-                    if (!t.isSuccessful()) {
-                        Ui.error(this, t.getException());
-                        return;
-                    }
-                    List<Product> results = t.getResult();
-                    for (Product p : results) {
-                        Rows.product(this, list, p);
-                        lastId = p.getId();
-                    }
-                    loadMore.setVisibility(results.size() == PAGE ? View.VISIBLE : View.GONE);
-                    findViewById(R.id.tvEmpty).setVisibility(list.getChildCount() == 0 ? View.VISIBLE : View.GONE);
-                });
+    }
+
+    private void render() {
+        LinearLayout list = findViewById(R.id.llResults);
+        String token = KeywordIndexer.searchToken(Ui.text(findViewById(R.id.etSearch)));
+        List<Product> matching = BrowseSort.filter(active, category, null, true, token, sort);
+        LazyRows.show(list, matching, (l, p) -> Rows.product(this, l, p));
+        findViewById(R.id.tvEmpty).setVisibility(matching.isEmpty() ? View.VISIBLE : View.GONE);
     }
 }

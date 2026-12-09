@@ -107,8 +107,8 @@ public class ListActivity extends BaseActivity {
                 Ui.error(this, t.getException());
                 return;
             }
-            for (Notification n : t.getResult()) {
-                View row = Rows.row(list, n.getTitle(), n.getMessage(), Ui.date(n.getCreatedAt()));
+            LazyRows.<Notification>show(list, t.getResult(), (l, n) -> {
+                View row = Rows.row(l, n.getTitle(), n.getMessage(), Ui.date(n.getCreatedAt()));
                 Ui.weight(row.findViewById(R.id.tvRowTitle), !n.isRead());
                 row.setOnClickListener(v -> {
                     if (!n.isRead()) {
@@ -118,7 +118,7 @@ public class ListActivity extends BaseActivity {
                         OrderDetailActivity.open(this, n.getOrderId());
                     }
                 });
-            }
+            });
             Ui.empty(this, list, t.getResult().isEmpty());
         });
     }
@@ -132,11 +132,11 @@ public class ListActivity extends BaseActivity {
                 Ui.error(this, t.getException());
                 return;
             }
-            for (TransactionRecord r : t.getResult()) {
-                View row = Rows.row(list, label(r) + " · " + r.getOrderNo(), r.getTxnNo() + "\n" + Ui.date(r.getCreatedAt()),
+            LazyRows.<TransactionRecord>show(list, t.getResult(), (l, r) -> {
+                View row = Rows.row(l, label(r) + " · " + r.getOrderNo(), r.getTxnNo() + "\n" + Ui.date(r.getCreatedAt()),
                         Ui.money(r.getAmountCentavos()));
                 row.setOnClickListener(v -> OrderDetailActivity.open(this, r.getOrderId()));
-            }
+            });
             Ui.empty(this, list, t.getResult().isEmpty());
         });
     }
@@ -151,12 +151,12 @@ public class ListActivity extends BaseActivity {
                 Ui.error(this, t.getException());
                 return;
             }
-            for (InventoryMovement m : t.getResult()) {
+            LazyRows.<InventoryMovement>show(list, t.getResult(), (l, m) -> {
                 String what = getString(m.getType() == MovementType.RETURNED ? R.string.unsold_returned : R.string.unsold_spoiled);
-                Rows.row(list, m.getProductName(), what + (m.getReason() == null ? "" : " · " + m.getReason()) + "\n"
+                Rows.row(l, m.getProductName(), what + (m.getReason() == null ? "" : " · " + m.getReason()) + "\n"
                         + Ui.date(m.getAt() != null ? m.getAt() : m.getCreatedAt()),
                         Ui.qty(m.getQuantityHundredths(), m.getUnit()));
-            }
+            });
             Ui.empty(this, list, t.getResult().isEmpty());
         });
     }
@@ -170,7 +170,7 @@ public class ListActivity extends BaseActivity {
                 Ui.error(this, t.getException());
                 return;
             }
-            for (MarketPrice m : t.getResult()) {
+            LazyRows.<MarketPrice>show(list, t.getResult(), (l, m) -> {
                 String unit = m.getUnit() == null ? "" : " / " + m.getUnit().symbol();
                 String sub;
                 if (m.getReferencePriceCentavos() == null) {
@@ -186,9 +186,9 @@ public class ListActivity extends BaseActivity {
                 if (m.getAsOf() != null) {
                     sub += "\n" + getString(R.string.market_as_of, Ui.isoDay(m.getAsOf()));
                 }
-                Rows.row(list, m.getCategory(), m.getCommodity(), sub,
+                Rows.row(l, m.getCategory(), m.getCommodity(), sub,
                         getString(R.string.market_coop_price, Ui.money(m.getCoopPriceCentavos()) + unit));
-            }
+            });
             Ui.empty(this, list, t.getResult().isEmpty());
         });
     }

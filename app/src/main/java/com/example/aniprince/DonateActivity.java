@@ -319,19 +319,21 @@ public class DonateActivity extends BaseActivity {
     }
 
     private void render(LinearLayout list, List<Donation> all) {
-        for (Donation d : all) {
-            boolean paid = d.isPaid();
-            String when = Ui.date(paid && d.getPaidAt() != null ? d.getPaidAt() : d.getCreatedAt());
-            String sub = paid ? getString(R.string.donate_row_paid, when, d.getReceiptNo() == null ? "" : d.getReceiptNo())
-                    : getString(R.string.donate_row_pending, when);
-            String status = getString(paid ? R.string.donate_status_paid : R.string.donate_status_pending);
-            View row = Rows.row(list, Ui.money(d.getAmountCentavos()), sub, status);
-            TextView meta = row.findViewById(R.id.tvRowMeta);
-            meta.setTextColor(ContextCompat.getColor(this, paid ? R.color.leaf : R.color.gold_ink));
-            if (!paid) {
-                row.setOnClickListener(v -> resume(d));
-            }
-        }
+        LazyRows.show(list, all, this::bindDonation);
         Ui.empty(this, list, all.isEmpty());
+    }
+
+    private void bindDonation(LinearLayout list, Donation d) {
+        boolean paid = d.isPaid();
+        String when = Ui.date(paid && d.getPaidAt() != null ? d.getPaidAt() : d.getCreatedAt());
+        String sub = paid ? getString(R.string.donate_row_paid, when, d.getReceiptNo() == null ? "" : d.getReceiptNo())
+                : getString(R.string.donate_row_pending, when);
+        String status = getString(paid ? R.string.donate_status_paid : R.string.donate_status_pending);
+        View row = Rows.row(list, Ui.money(d.getAmountCentavos()), sub, status);
+        TextView meta = row.findViewById(R.id.tvRowMeta);
+        meta.setTextColor(ContextCompat.getColor(this, paid ? R.color.leaf : R.color.gold_ink));
+        if (!paid) {
+            row.setOnClickListener(v -> resume(d));
+        }
     }
 }

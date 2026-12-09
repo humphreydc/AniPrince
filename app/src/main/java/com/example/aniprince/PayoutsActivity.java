@@ -72,35 +72,36 @@ public class PayoutsActivity extends BaseActivity {
         Ui.set(root, R.id.tvReleased, Ui.money(summary.releasedCentavos()));
         Ui.set(root, R.id.tvPending, Ui.money(summary.pendingCentavos()));
         LinearLayout list = findViewById(R.id.llList);
-        list.removeAllViews();
-        for (Payout p : payouts) {
-            boolean released = p.getStatus() == PayoutStatus.RELEASED;
-            String from = p.getWeekStart() != null ? p.getWeekStart() : p.getPeriodFrom();
-            String to = p.getWeekEnd() != null ? p.getWeekEnd() : p.getPeriodTo();
-            String period = from == null ? "" : getString(R.string.payouts_period, Ui.isoDay(from), Ui.isoDay(to));
-            StringBuilder sub = new StringBuilder(period);
-            if (released && p.getReleasedAt() != null) {
-                append(sub, getString(R.string.payouts_released_on, Ui.date(p.getReleasedAt())));
-            }
-            if (p.getMethod() != null) {
-                append(sub, method(p.getMethod()) + (p.getReference() == null ? "" : " · ref " + p.getReference()));
-            }
-            if (p.getNote() != null) {
-                append(sub, p.getNote());
-            }
-            String title = p.getSlipNo() != null ? getString(R.string.payouts_slip, p.getSlipNo())
-                    : getString(released ? R.string.payouts_status_released : R.string.payouts_status_pending);
-            View row = Rows.row(list, title, sub.toString(), Ui.money(p.getAmountCentavos()));
-            ((TextView) row.findViewById(R.id.tvRowMeta)).setTextColor(getColor(released ? R.color.leaf : R.color.muted));
-            if (p.getSlipNo() != null) {
-                row.setOnClickListener(v -> new AlertDialog.Builder(this)
-                        .setTitle(getString(R.string.payouts_slip, p.getSlipNo()))
-                        .setMessage(slip(p, period))
-                        .setPositiveButton(R.string.common_ok, null)
-                        .show());
-            }
-        }
+        LazyRows.show(list, payouts, this::bindPayout);
         Ui.empty(this, list, payouts.isEmpty());
+    }
+
+    private void bindPayout(LinearLayout list, Payout p) {
+        boolean released = p.getStatus() == PayoutStatus.RELEASED;
+        String from = p.getWeekStart() != null ? p.getWeekStart() : p.getPeriodFrom();
+        String to = p.getWeekEnd() != null ? p.getWeekEnd() : p.getPeriodTo();
+        String period = from == null ? "" : getString(R.string.payouts_period, Ui.isoDay(from), Ui.isoDay(to));
+        StringBuilder sub = new StringBuilder(period);
+        if (released && p.getReleasedAt() != null) {
+            append(sub, getString(R.string.payouts_released_on, Ui.date(p.getReleasedAt())));
+        }
+        if (p.getMethod() != null) {
+            append(sub, method(p.getMethod()) + (p.getReference() == null ? "" : " · ref " + p.getReference()));
+        }
+        if (p.getNote() != null) {
+            append(sub, p.getNote());
+        }
+        String title = p.getSlipNo() != null ? getString(R.string.payouts_slip, p.getSlipNo())
+                : getString(released ? R.string.payouts_status_released : R.string.payouts_status_pending);
+        View row = Rows.row(list, title, sub.toString(), Ui.money(p.getAmountCentavos()));
+        ((TextView) row.findViewById(R.id.tvRowMeta)).setTextColor(getColor(released ? R.color.leaf : R.color.muted));
+        if (p.getSlipNo() != null) {
+            row.setOnClickListener(v -> new AlertDialog.Builder(this)
+                    .setTitle(getString(R.string.payouts_slip, p.getSlipNo()))
+                    .setMessage(slip(p, period))
+                    .setPositiveButton(R.string.common_ok, null)
+                    .show());
+        }
     }
 
     /** The payout slip as text: what sold, the association's share, corrections and the amount paid. */

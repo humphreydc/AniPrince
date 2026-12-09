@@ -17,6 +17,7 @@ import com.example.aniprince.data.repo.OrderRepository;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.ArrayList;
 
 /**
  * The one screen association staff use in the app: orders ready for pickup, searchable by order
@@ -110,18 +111,20 @@ public class PickupActivity extends BaseActivity {
 
     private void show() {
         LinearLayout list = findViewById(R.id.llList);
-        list.removeAllViews();
         String q = search == null ? "" : search.getText().toString().trim().toLowerCase(Locale.ROOT);
+        List<Order> shown = new ArrayList<>();
         for (Order o : ready) {
             String hay = (o.getOrderNo() + " " + o.getOrderReceiptNo() + " " + o.getBuyerName()).toLowerCase(Locale.ROOT);
-            if (!q.isEmpty() && !hay.contains(q)) {
-                continue;
+            if (q.isEmpty() || hay.contains(q)) {
+                shown.add(o);
             }
+        }
+        LazyRows.show(list, shown, (l, o) -> {
             String paid = o.getPaymentStatus() == PaymentStatus.PAID ? "Paid" : Ui.payment(o.getPaymentMethod()) + " · not paid yet";
-            View row = Rows.row(list, o.getOrderNo() + " · " + o.getBuyerName(),
+            View row = Rows.row(l, o.getOrderNo() + " · " + o.getBuyerName(),
                     Rows.summary(o) + "\n" + paid, Ui.money(o.getTotalCentavos()));
             row.setOnClickListener(v -> OrderDetailActivity.open(this, o.getId()));
-        }
-        Ui.empty(this, list, list.getChildCount() == 0);
+        });
+        Ui.empty(this, list, shown.isEmpty());
     }
 }

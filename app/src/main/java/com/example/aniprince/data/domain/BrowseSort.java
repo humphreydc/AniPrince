@@ -70,17 +70,7 @@ public enum BrowseSort {
      */
     public static List<Product> page(List<Product> active, Category category, Unit unit, boolean inStockOnly,
                                      String searchToken, BrowseSort sort, String after, int limit) {
-        List<Product> matching = new ArrayList<>();
-        for (Product p : active) {
-            if (category != null && p.getCategory() != category) continue;
-            if (unit != null && p.getUnit() != unit) continue;
-            if (inStockOnly && !p.isInStock()) continue;
-            if (searchToken != null && (p.getSearchKeywords() == null || !p.getSearchKeywords().contains(searchToken))) {
-                continue;
-            }
-            matching.add(p);
-        }
-        matching.sort(orDefault(sort).comparator());
+        List<Product> matching = filter(active, category, unit, inStockOnly, searchToken, sort);
         int start = 0;
         if (after != null && !after.isEmpty()) {
             start = -1;
@@ -96,5 +86,25 @@ public enum BrowseSort {
         }
         int end = Math.min(matching.size(), start + pageSize(limit));
         return new ArrayList<>(matching.subList(start, end));
+    }
+
+    /**
+     * Every active product matching the filters (a null filter matches everything), sorted. Browse
+     * shows this whole list, a screenful at a time.
+     */
+    public static List<Product> filter(List<Product> active, Category category, Unit unit, boolean inStockOnly,
+                                       String searchToken, BrowseSort sort) {
+        List<Product> matching = new ArrayList<>();
+        for (Product p : active) {
+            if (category != null && p.getCategory() != category) continue;
+            if (unit != null && p.getUnit() != unit) continue;
+            if (inStockOnly && !p.isInStock()) continue;
+            if (searchToken != null && (p.getSearchKeywords() == null || !p.getSearchKeywords().contains(searchToken))) {
+                continue;
+            }
+            matching.add(p);
+        }
+        matching.sort(orDefault(sort).comparator());
+        return matching;
     }
 }

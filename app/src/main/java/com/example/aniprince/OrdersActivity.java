@@ -98,12 +98,13 @@ public class OrdersActivity extends BaseActivity {
 
     private void show() {
         LinearLayout list = findViewById(R.id.llOrders);
-        list.removeAllViews();
+        List<Order> shown = new ArrayList<>();
         for (Order o : all) {
             if (filter.contains(o.getStatus())) {
-                Rows.order(this, list, o);
+                shown.add(o);
             }
         }
-        Ui.empty(this, list, list.getChildCount() == 0);
+        LazyRows.show(list, shown, (l, o) -> Rows.order(this, l, o));
+        Ui.empty(this, list, shown.isEmpty());
     }
 }

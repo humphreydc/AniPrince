@@ -4,4 +4,6 @@
     <item name="tag_busy" type="id" />
     <!-- The pull-to-refresh wrapper Refresh.java puts around a screen's scroll view. -->
     <item name="swipeRefresh" type="id" />
+    <!-- The batch-by-batch state LazyRows.java keeps on a long list. -->
+    <item name="tag_lazy_rows" type="id" />
 </resources>
