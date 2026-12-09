@@ -12,7 +12,7 @@
     android:orientation="vertical"
     android:background="@drawable/bg_card"
     android:tag="card"
-    android:foreground="?attr/selectableItemBackground"
+    android:foreground="@drawable/fg_card"
     android:clickable="true"
     android:focusable="true">
 
@@ -56,6 +56,12 @@
             android:fontFamily="@font/figtree_semibold"
             android:visibility="gone" />
     </FrameLayout>
+
+    <!-- Hairline under the photo so a white photo doesn't run into the text area. -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/line" />
 
     <LinearLayout
         android:layout_width="match_parent"

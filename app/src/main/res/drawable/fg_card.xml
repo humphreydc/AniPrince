@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Foreground of a product card: the card's hairline drawn over the photo (a white photo would
+     otherwise hide the border), plus the normal touch ripple. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/fg_photo_outline" />
+    <item android:drawable="?attr/selectableItemBackground" />
+</layer-list>

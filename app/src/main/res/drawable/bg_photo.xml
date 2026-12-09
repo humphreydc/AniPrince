@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Big product photo tile on the product screen (tinted per category in code). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/leaf_tint" />
+    <corners android:radius="@dimen/card_radius" />
+</shape>

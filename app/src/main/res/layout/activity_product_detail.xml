@@ -29,7 +29,8 @@
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="200dp"
-                android:background="@drawable/bg_status_delivered">
+                android:background="@drawable/bg_photo"
+                android:foreground="@drawable/fg_photo_outline">
 
                 <ImageView
                     android:id="@+id/ivCategory"
