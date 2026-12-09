@@ -2,6 +2,7 @@
 // variable FIREBASE_SERVICE_ACCOUNT (the downloaded JSON file's contents, or the same base64-encoded).
 // Started on first use, so a missing or broken key comes back as a clear error, not a crash.
 import { cert, getApps, initializeApp } from 'firebase-admin/app';
+import { getAppCheck } from 'firebase-admin/app-check';
 import { getAuth } from 'firebase-admin/auth';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 
@@ -32,4 +33,5 @@ function firebase() {
 
 export const db = () => getFirestore(firebase());
 export const auth = () => getAuth(firebase());
+export const appCheck = () => getAppCheck(firebase());
 export { FieldValue };

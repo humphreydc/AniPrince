@@ -180,3 +180,42 @@ reference was removed completely. If Firestore still has orders from that method
 `server/scripts/remove-old-gcash.mjs` once (see the comment at its top); it turns them into cash orders.
 HitPay's keys stay on a small free server on Vercel (`server/`), which marks orders paid when
 HitPay confirms. Setup steps: [server/README.md](server/README.md). It starts in sandbox (test) mode.
+
+## 8. Keys and App Check (who may talk to Firebase)
+
+**What is secret and where it lives.** The app ships no secrets. The HitPay API key, the HitPay
+webhook salt and the Firebase service account key live only in Vercel's environment variables
+(see [server/README.md](server/README.md)); never put them in the app or this repo.
+`app/google-services.json` (and the web config) only name the Firebase project. Google designs that
+key to be public, so hiding it behind a server would not protect anything. What protects the data:
+
+1. **Firestore and Storage rules** (`firebase/`): who may read and write what. This is the real lock.
+2. **Firebase Auth**: every rule checks the signed-in user and their role.
+3. **App Check** (added 2026-12): Firebase and the payment server only answer the genuine AniPrince
+   app, so someone who copied the public config into their own script is refused.
+
+**App Check in the code.** `AniPrinceApp` installs the provider from `AppCheckSetup`:
+release builds use Google Play Integrity (`app/src/release`), debug builds a debug token
+(`app/src/debug`). The app sends its App Check token to the payment server in `X-Firebase-AppCheck`;
+the server checks it and, once `APPCHECK_ENFORCE=true` is set on Vercel, refuses calls without one.
+
+**Turn it on (Firebase console, one time):**
+
+1. **Project settings > General > Your apps > AniPrince (Android)**: add the **SHA-256** fingerprint of
+   your release signing key (Android Studio: `./gradlew signingReport`). Add the debug key's SHA-256 too.
+2. **App Check > Apps > AniPrince > Play Integrity > Register**. If Google asks, link the Google Cloud
+   project in Play Console. Play Integrity works best for apps installed from Google Play (an internal
+   testing track is enough); a sideloaded release APK may be refused once enforced.
+3. **Debug builds:** run the app from Android Studio, find `Enter this debug secret into the allow
+   list` in Logcat, and add it under **App Check > Apps > AniPrince > ⋮ > Manage debug tokens**. Once
+   per emulator or phone.
+4. **Watch first.** App Check > **APIs** shows how many requests are verified. Wait until nearly all
+   Firestore and Storage requests are verified (old app installs are not), then press **Enforce** for
+   Cloud Firestore and Cloud Storage, and set `APPCHECK_ENFORCE=true` on Vercel and redeploy.
+5. **The admin website uses the same Firestore.** Before enforcing Firestore, the website needs App Check
+   too (reCAPTCHA Enterprise provider, registered under App Check > Apps > web app), or staff get locked out.
+
+**Also restrict the API key (Google Cloud console > APIs & Services > Credentials):** open the
+"Android key (auto created by Firebase)" and under **Application restrictions** pick **Android apps**,
+adding package `com.example.aniprince` with your SHA-1 fingerprints. Leave the browser key for the
+website restricted to **Websites** with your site's address and `localhost`.

@@ -3,7 +3,7 @@
 // Writes go through the Admin SDK, so firestore.rules do not apply here. This code makes the same
 // checks and the same records the app makes when staff take cash: a payment receipt (PR-...) from the
 // day's counter, a transaction record and a notification for the buyer.
-import { auth, db, FieldValue, SetupError } from './firebase.js';
+import { appCheck, auth, db, FieldValue, SetupError } from './firebase.js';
 import * as hitpay from './hitpay.js';
 
 export class HttpError extends Error {
@@ -68,11 +68,38 @@ export async function fetchRequest(requestId) {
   return callHitpay('GET', `/payment-requests/${encodeURIComponent(requestId)}`);
 }
 
+/** True when APPCHECK_ENFORCE is "true": only the real app (valid App Check token) may call. */
+export function appCheckEnforced() {
+  return (process.env.APPCHECK_ENFORCE || '').trim().toLowerCase() === 'true';
+}
+
+/**
+ * Checks the Firebase App Check token in "X-Firebase-AppCheck" (sent by the app). Always checked
+ * when present; a missing or bad token is refused only when APPCHECK_ENFORCE is on, so the server
+ * keeps working while App Check is being set up.
+ */
+export async function requireApp(request, verify = (t) => appCheck().verifyToken(t)) {
+  const token = request.headers.get('x-firebase-appcheck') || '';
+  if (!token) {
+    if (appCheckEnforced()) throw new HttpError(401, 'Please update the AniPrince app and try again.');
+    return false;
+  }
+  try {
+    await verify(token);
+    return true;
+  } catch (e) {
+    console.error('App Check token rejected:', e.message);
+    if (appCheckEnforced()) throw new HttpError(401, 'Please update the AniPrince app and try again.');
+    return false;
+  }
+}
+
 /** The signed-in user (Firebase ID token in "Authorization: Bearer ...") and the JSON body. */
 export async function signedIn(request) {
   if (request.method !== 'POST') {
     throw new HttpError(405, 'POST only');
   }
+  await requireApp(request);
   const header = request.headers.get('authorization') || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : '';
   const firebaseAuth = auth();   // a setup problem shows as itself, not as "sign in again"
