@@ -311,9 +311,6 @@
     <string name="settings_help_intro">Questions about an order, a payout or your account? Visit or message the co-op office and the staff will help you.</string>
     <string name="settings_help_address">Address: %1$s</string>
     <string name="settings_help_hours">Office hours: %1$s</string>
-    <string name="settings_about">About AniPrince</string>
-    <string name="settings_about_hint">Version %1$s</string>
-    <string name="settings_about_body">AniPrince %1$s\n\nThe co-op\'s marketplace: fresh harvest from local farmers at fair prices, with every sale going back to the farm.</string>
     <string name="orders_summary">%1$d in progress</string>
     <string name="order_card_number">Order %1$s</string>
     <string name="order_card_placed">%1$s · %2$d item%3$s</string>

@@ -258,8 +258,6 @@ public class ProfileActivity extends BaseActivity {
                 this::changePassword);
         item(list, R.drawable.ic_help, getString(R.string.settings_help), getString(R.string.settings_help_hint),
                 this::showHelp);
-        item(list, R.drawable.ic_info, getString(R.string.settings_about), getString(R.string.settings_about_hint,
-                appVersion()), this::showAbout);
     }
 
     private void chooseTextSize() {
@@ -317,22 +315,6 @@ public class ProfileActivity extends BaseActivity {
                     .setPositiveButton(R.string.common_ok, null)
                     .show();
         });
-    }
-
-    private void showAbout() {
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.settings_about)
-                .setMessage(getString(R.string.settings_about_body, appVersion()))
-                .setPositiveButton(R.string.common_ok, null)
-                .show();
-    }
-
-    private String appVersion() {
-        try {
-            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
-        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
-            return "";
-        }
     }
 
     /** Adds a label / value line to the details card; skips empty values. */
