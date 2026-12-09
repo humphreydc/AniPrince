@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Dark leaf scrim over the donation photo: light at the top so the photo shows, deep at the bottom
+<!-- Dark leaf scrim over the banner photos (home, donation): light at the top so the photo shows, deep at the bottom
      where the text sits, so white text stays readable on any part of the picture. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <gradient

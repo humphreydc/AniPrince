@@ -33,6 +33,7 @@ public class BuyerHomeActivity extends BaseActivity {
         findViewById(R.id.catRootCrops).setOnClickListener(v -> BrowseActivity.open(this, null, Category.ROOT_CROPS));
         findViewById(R.id.tvSeeAll).setOnClickListener(v -> BrowseActivity.open(this, null, null));
         findViewById(R.id.tvBrowseAll).setOnClickListener(v -> BrowseActivity.open(this, null, null));
+        findViewById(R.id.flHomeBanner).setClipToOutline(true);   // photo follows the banner's rounded corners
         findViewById(R.id.btnNotifications).setOnClickListener(v -> ListActivity.openNotifications(this));
         findViewById(R.id.cardDonate).setOnClickListener(v -> DonateActivity.open(this));
     }
