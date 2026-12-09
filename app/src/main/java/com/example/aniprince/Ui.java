@@ -264,6 +264,17 @@ final class Ui {
         };
     }
 
+    /** Tile and icon colours for a category: {background, icon}. */
+    static int[] categoryTone(Category c) {
+        if (c == null) return new int[]{R.color.leaf_tint, R.color.leaf};
+        return switch (c) {
+            case VEGETABLES -> new int[]{R.color.leaf_tint, R.color.leaf};
+            case FRUITS -> new int[]{R.color.clay_tint, R.color.clay};
+            case GRAINS -> new int[]{R.color.gold_tint, R.color.gold_ink};
+            case ROOT_CROPS -> new int[]{R.color.root_tint, R.color.root_ink};
+        };
+    }
+
     /** Small category icon in front of a text (16dp, before the first letter). */
     static void categoryLabel(TextView t, Category c) {
         android.graphics.drawable.Drawable d = ContextCompat.getDrawable(t.getContext(), categoryIcon(c));
@@ -399,6 +410,14 @@ final class Ui {
         ImageView image = row.findViewById(R.id.ivPhoto);
         ImageView icon = row.findViewById(R.id.ivCategory);
         icon.setImageResource(categoryIcon(category));
+        // Each category gets its own warm tile so a list without photos still looks like a market.
+        int[] tone = categoryTone(category);
+        icon.setColorFilter(ContextCompat.getColor(row.getContext(), tone[1]));
+        if (image.getParent() instanceof View t) {
+            // Tint keeps the tile's own shape (rounded thumbnails stay rounded).
+            t.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                    ContextCompat.getColor(row.getContext(), tone[0])));
+        }
         // Clip the photo to the rounded thumbnail tile behind it.
         if (image.getParent() instanceof View tile) tile.setClipToOutline(true);
         if (photoUrls != null && !photoUrls.isEmpty()) {

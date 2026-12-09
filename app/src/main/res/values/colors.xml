@@ -48,6 +48,9 @@
     <!-- Warm accent for care and thanks (donations, "made by local farmers" touches). -->
     <color name="clay">#FFB8613E</color>
     <color name="clay_tint">#FFFBEEE7</color>
+    <!-- Category tiles behind product icons when there is no photo. -->
+    <color name="root_tint">#FFF6EEE6</color>
+    <color name="root_ink">#FF8A5A3C</color>
     <color name="leaf_pressed">#FFDCE9D3</color>
     <color name="scrim_light">#33FFFFFF</color>
 </resources>

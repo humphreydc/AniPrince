@@ -278,6 +278,16 @@
     <string name="farmer_home_subtitle">Your co-op is selling your harvest for you. Here is how it is going.</string>
     <string name="farmer_home_week_hint">Tap to see your full sales report</string>
     <string name="common_greeting">Magandang araw, %1$s</string>
+    <string name="product_badge_today">Harvested today</string>
+    <string name="product_badge_yesterday">Harvested yesterday</string>
+    <string name="product_badge_days">Harvested %1$d days ago</string>
+    <string name="product_badge_savings">%1$d%% below market</string>
+    <string name="product_badge_sold_out">Sold out</string>
+    <string name="product_stock_left">%1$s left</string>
+    <string name="product_stock_only">Only %1$s left</string>
+    <string name="product_stock_out">Out of stock</string>
+    <string name="browse_sort_label">Sort: %1$s</string>
+    <string name="browse_sort_title">Sort products by</string>
     <string name="common_harvested_on">Harvested %1$s</string>
     <string name="common_new_address">New address</string>
     <string name="common_ok">OK</string>
