@@ -64,6 +64,11 @@ public class DonateActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_donate);
+        Refresh.attach(this, () -> {
+            if (user != null) {
+                load();
+            }
+        });
         Ui.topBar(this, getString(R.string.donate_title));
         hitpay = new HitPayRepository(getString(R.string.hitpay_server_url));
         if (savedInstanceState != null) {
@@ -296,6 +301,7 @@ public class DonateActivity extends AppCompatActivity {
 
     private void load() {
         donations.mine(user).addOnCompleteListener(this, t -> {
+            Refresh.done(this);
             LinearLayout list = findViewById(R.id.llDonations);
             list.removeAllViews();
             if (!t.isSuccessful()) {

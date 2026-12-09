@@ -43,6 +43,8 @@ dependencies {
     implementation(libs.firebase.auth)
     implementation(libs.firebase.storage)
     implementation(libs.glide)
+    // Pull down to refresh on list and data screens (Refresh.java)
+    implementation(libs.swiperefreshlayout)
     // "Continue with Google" through Credential Manager
     implementation(libs.credentials)
     implementation(libs.credentials.play.services.auth)

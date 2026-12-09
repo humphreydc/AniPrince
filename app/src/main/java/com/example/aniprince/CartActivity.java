@@ -71,6 +71,11 @@ public class CartActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_cart);
+        Refresh.attach(this, () -> {
+            if (user != null) {
+                load();
+            }
+        });
         Ui.insets(this);
         findViewById(R.id.btnCheckout).setOnClickListener(v -> startActivity(new Intent(this, CheckoutActivity.class)));
     }
@@ -91,6 +96,7 @@ public class CartActivity extends AppCompatActivity {
 
     private void load() {
         loadLines(user).addOnCompleteListener(this, t -> {
+            Refresh.done(this);
             LinearLayout list = findViewById(R.id.llItems);
             list.removeAllViews();
             if (!t.isSuccessful()) {

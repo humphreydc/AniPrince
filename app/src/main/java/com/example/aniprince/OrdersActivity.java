@@ -30,6 +30,7 @@ public class OrdersActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_orders);
+        Refresh.attach(this, this::refresh);
         Ui.insets(this);
         View all = findViewById(R.id.chipAllOrders);
         View pending = findViewById(R.id.chipPending);
@@ -49,6 +50,10 @@ public class OrdersActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        refresh();
+    }
+
+    private void refresh() {
         Session.require(this, u -> {
             if (u.role() == Role.FARMER) {
                 Navigation.openHome(this, u);
@@ -63,6 +68,7 @@ public class OrdersActivity extends AppCompatActivity {
 
     private void load() {
         orders.list(user, null, 100).addOnCompleteListener(this, t -> {
+            Refresh.done(this);
             if (!t.isSuccessful()) {
                 Ui.error(this, t.getException());
                 return;

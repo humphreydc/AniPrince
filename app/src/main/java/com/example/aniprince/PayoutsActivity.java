@@ -29,12 +29,17 @@ public class PayoutsActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_payouts);
+        Refresh.attach(this, this::refresh);
         Ui.topBar(this, getString(R.string.payouts_title));
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        refresh();
+    }
+
+    private void refresh() {
         Session.require(this, u -> {
             if (u.role() != Role.FARMER) {
                 finish();
@@ -47,11 +52,13 @@ public class PayoutsActivity extends AppCompatActivity {
     private void load(AuthUser user) {
         farmer.sales(user).addOnCompleteListener(this, sales -> {
             if (!sales.isSuccessful()) {
+                Refresh.done(this);
                 Ui.error(this, sales.getException());
                 return;
             }
             List<SaleLine> lines = sales.getResult();
             farmer.payouts(user).addOnCompleteListener(this, t -> {
+            Refresh.done(this);
                 if (!t.isSuccessful()) {
                     Ui.error(this, t.getException());
                     return;

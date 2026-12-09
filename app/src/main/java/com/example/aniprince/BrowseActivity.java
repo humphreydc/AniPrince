@@ -54,6 +54,7 @@ public class BrowseActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_browse);
+        Refresh.attach(this, () -> load(true));
         Ui.topBar(this, getString(R.string.browse_title));
         String cat = getIntent().getStringExtra(EXTRA_CATEGORY);
         category = cat == null ? null : Category.valueOf(cat);
@@ -166,6 +167,7 @@ public class BrowseActivity extends AppCompatActivity {
         boolean inStock = ((CheckBox) findViewById(R.id.cbInStock)).isChecked();
         products.browse(new Commands.BrowseFilter(category, unit, inStock, query, sort, lastId, PAGE))
                 .addOnCompleteListener(this, t -> {
+            Refresh.done(this);
                     if (requestGeneration != generation) {
                         return; // filters or sort changed while this page was loading
                     }

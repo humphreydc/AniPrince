@@ -27,6 +27,7 @@ public class MyProductsActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_my_products);
+        Refresh.attach(this, this::refresh);
         Ui.insets(this);
         // Farmers can't add stock from the app: the association records goods at intake.
         findViewById(R.id.btnHarvestNotice).setVisibility(View.GONE);
@@ -36,6 +37,10 @@ public class MyProductsActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        refresh();
+    }
+
+    private void refresh() {
         Session.require(this, u -> {
             if (u.role() != Role.FARMER) {
                 Navigation.openHome(this, u);
@@ -53,6 +58,7 @@ public class MyProductsActivity extends AppCompatActivity {
         }
         boolean showArchived = ((CheckBox) findViewById(R.id.cbShowArchived)).isChecked();
         products.listMine(user).addOnCompleteListener(this, t -> {
+            Refresh.done(this);
             LinearLayout list = findViewById(R.id.llProducts);
             list.removeAllViews();
             if (!t.isSuccessful()) {

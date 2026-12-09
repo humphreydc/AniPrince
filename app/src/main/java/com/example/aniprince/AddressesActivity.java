@@ -20,6 +20,11 @@ public class AddressesActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_addresses);
+        Refresh.attach(this, () -> {
+            if (user != null) {
+                load();
+            }
+        });
         Ui.topBar(this, getString(R.string.addresses_title));
         findViewById(R.id.btnAddAddress).setOnClickListener(v -> Ui.addressDialog(this, a -> {
             Busy.set(v, true);
@@ -40,6 +45,7 @@ public class AddressesActivity extends AppCompatActivity {
 
     private void load() {
         auth.addresses(user).addOnCompleteListener(this, t -> {
+            Refresh.done(this);
             LinearLayout list = findViewById(R.id.llAddresses);
             list.removeAllViews();
             if (!t.isSuccessful()) {

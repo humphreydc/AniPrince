@@ -40,6 +40,7 @@ public class FarmerHomeActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_farmer_home);
+        Refresh.attach(this, this::refresh);
         Ui.insets(this);
         findViewById(R.id.actMyProducts).setOnClickListener(v -> startActivity(new Intent(this, MyProductsActivity.class)));
         findViewById(R.id.actSales).setOnClickListener(v -> startActivity(new Intent(this, SalesReportActivity.class)));
@@ -55,6 +56,10 @@ public class FarmerHomeActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        refresh();
+    }
+
+    private void refresh() {
         Session.require(this, user -> {
             if (user.role() != Role.FARMER) {
                 Navigation.openHome(this, user);
@@ -112,6 +117,7 @@ public class FarmerHomeActivity extends AppCompatActivity {
         start.set(Calendar.SECOND, 0);
         start.set(Calendar.MILLISECOND, 0);
         reports.build(user, start.getTime(), new Date()).addOnCompleteListener(this, t -> {
+            Refresh.done(this);
             if (!t.isSuccessful()) {
                 Ui.error(this, t.getException());
                 return;

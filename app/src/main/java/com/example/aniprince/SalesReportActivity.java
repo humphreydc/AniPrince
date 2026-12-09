@@ -32,11 +32,18 @@ public class SalesReportActivity extends AppCompatActivity {
     private AuthUser user;
     private SalesReport report;
     private List<View> chips;
+    private View shownChip;
+    private Date shownFrom;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_sales_report);
+        Refresh.attach(this, () -> {
+            if (shownChip != null) {
+                load(shownChip, shownFrom);
+            }
+        });
         Ui.topBar(this, getString(R.string.report_title));
         View today = findViewById(R.id.chipToday);
         View week = findViewById(R.id.chipWeek);
@@ -66,6 +73,8 @@ public class SalesReportActivity extends AppCompatActivity {
             return;
         }
         Ui.select(chips, chip);
+        shownChip = chip;
+        shownFrom = from;
         Button export = findViewById(R.id.btnExportPdf);
         export.setEnabled(false);
         for (View c : chips) {
@@ -74,6 +83,7 @@ public class SalesReportActivity extends AppCompatActivity {
         }
         Busy.set(chip, true);   // the period being loaded spins until its numbers are in
         reports.build(user, from, new Date()).addOnCompleteListener(this, t -> {
+            Refresh.done(this);
             Busy.set(chip, false);
             if (!t.isSuccessful()) {
                 Ui.error(this, t.getException());

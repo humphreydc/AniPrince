@@ -39,6 +39,7 @@ public class ProductDetailActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_product_detail);
+        Refresh.attach(this, this::load);
         Ui.topBar(this, getString(R.string.product_detail_title));
         EditText qty = findViewById(R.id.etQty);
         qty.setInputType(android.text.InputType.TYPE_CLASS_NUMBER); // whole units only
@@ -65,6 +66,7 @@ public class ProductDetailActivity extends AppCompatActivity {
 
     private void load() {
         products.get(getIntent().getStringExtra(EXTRA_ID)).addOnCompleteListener(this, t -> {
+            Refresh.done(this);
             if (!t.isSuccessful()) {
                 Ui.error(this, t.getException());
                 finish();

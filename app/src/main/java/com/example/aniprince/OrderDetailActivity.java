@@ -61,6 +61,11 @@ public class OrderDetailActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_order_detail);
+        Refresh.attach(this, () -> {
+            if (user != null) {
+                load();
+            }
+        });
         Ui.topBar(this, getString(R.string.order_detail_title));
         hitpay = new HitPayRepository(getString(R.string.hitpay_server_url));
         Session.require(this, u -> {
@@ -88,6 +93,7 @@ public class OrderDetailActivity extends AppCompatActivity {
 
     private void load() {
         orders.get(user, getIntent().getStringExtra(EXTRA_ID)).addOnCompleteListener(this, t -> {
+            Refresh.done(this);
             if (!t.isSuccessful()) {
                 Ui.error(this, t.getException());
                 finish();

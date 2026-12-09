@@ -2,4 +2,6 @@
 <resources>
     <!-- View tag that holds a button's loading-spinner state (Busy.java). -->
     <item name="tag_busy" type="id" />
+    <!-- The pull-to-refresh wrapper Refresh.java puts around a screen's scroll view. -->
+    <item name="swipeRefresh" type="id" />
 </resources>

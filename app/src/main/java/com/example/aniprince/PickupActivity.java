@@ -34,6 +34,7 @@ public class PickupActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_list);
+        Refresh.attach(this, this::refresh);
         Ui.topBar(this, getString(R.string.pickup_title));
         findViewById(R.id.btnBack).setVisibility(View.GONE); // this is the staff home screen
         LinearLayout content = findViewById(R.id.content);
@@ -79,6 +80,10 @@ public class PickupActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        refresh();
+    }
+
+    private void refresh() {
         Session.require(this, user -> {
             if (user.role() == null || !user.role().isStaff()) {
                 Navigation.openHome(this, user);
@@ -94,6 +99,7 @@ public class PickupActivity extends AppCompatActivity {
 
     private void load(AuthUser user) {
         orders.readyForPickup(user).addOnCompleteListener(this, t -> {
+            Refresh.done(this);
             if (!t.isSuccessful()) {
                 Ui.error(this, t.getException());
                 return;

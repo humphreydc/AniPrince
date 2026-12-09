@@ -24,6 +24,7 @@ public class BuyerHomeActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_buyer_home);
+        Refresh.attach(this, this::refresh);
         Ui.insets(this);
         EditText search = findViewById(R.id.etSearch);
         Ui.searchBox(this, search, () -> BrowseActivity.open(this, Ui.text(search), null));
@@ -40,6 +41,10 @@ public class BuyerHomeActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        refresh();
+    }
+
+    private void refresh() {
         Session.require(this, user -> {
             if (user.role() == Role.FARMER) {
                 Navigation.openHome(this, user);
@@ -55,6 +60,7 @@ public class BuyerHomeActivity extends AppCompatActivity {
 
     private void load(AuthUser user) {
         products.browse(new Commands.BrowseFilter(null, null, true, null, null, null, 20)).addOnCompleteListener(this, t -> {
+            Refresh.done(this);
             LinearLayout list = findViewById(R.id.llProducts);
             list.removeAllViews();
             if (!t.isSuccessful()) {

@@ -41,17 +41,23 @@ public class ProfileActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_profile);
+        Refresh.attach(this, this::refresh);
         Ui.insets(this);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        refresh();
+    }
+
+    private void refresh() {
         Session.require(this, u -> {
             user = u;
             BottomNav.setup(this, u.role(), BottomNav.Tab.PROFILE);
             menu();
             auth.me(u).addOnCompleteListener(this, t -> {
+            Refresh.done(this);
                 if (!t.isSuccessful()) {
                     Ui.error(this, t.getException());
                     return;

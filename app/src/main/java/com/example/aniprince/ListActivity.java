@@ -57,6 +57,7 @@ public class ListActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_list);
+        Refresh.attach(this, this::refresh);
         String mode = getIntent().getStringExtra(EXTRA_MODE);
         String title = switch (mode == null ? NOTIFICATIONS : mode) {
             case TRANSACTIONS -> getString(R.string.list_title_transactions);
@@ -70,6 +71,10 @@ public class ListActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        refresh();
+    }
+
+    private void refresh() {
         String mode = getIntent().getStringExtra(EXTRA_MODE);
         Session.require(this, user -> {
             if (TRANSACTIONS.equals(mode)) {
@@ -98,6 +103,7 @@ public class ListActivity extends AppCompatActivity {
 
     private void loadNotifications(AuthUser user) {
         notifications.list(user, false, 100).addOnCompleteListener(this, t -> {
+            Refresh.done(this);
             LinearLayout list = list();
             if (!t.isSuccessful()) {
                 Ui.error(this, t.getException());
@@ -122,6 +128,7 @@ public class ListActivity extends AppCompatActivity {
     private void loadTransactions(AuthUser user) {
         hint(getString(R.string.list_hint_transactions));
         orders.transactions(user, 100).addOnCompleteListener(this, t -> {
+            Refresh.done(this);
             LinearLayout list = list();
             if (!t.isSuccessful()) {
                 Ui.error(this, t.getException());
@@ -140,6 +147,7 @@ public class ListActivity extends AppCompatActivity {
     private void loadUnsold(AuthUser user) {
         hint(getString(R.string.unsold_hint));
         farmer.unsold(user).addOnCompleteListener(this, t -> {
+            Refresh.done(this);
             LinearLayout list = list();
             if (!t.isSuccessful()) {
                 Ui.error(this, t.getException());
@@ -158,6 +166,7 @@ public class ListActivity extends AppCompatActivity {
     private void loadMarketPrices(AuthUser user) {
         hint(getString(R.string.list_hint_market_prices));
         farmer.marketPrices(user).addOnCompleteListener(this, t -> {
+            Refresh.done(this);
             LinearLayout list = list();
             if (!t.isSuccessful()) {
                 Ui.error(this, t.getException());
