@@ -101,14 +101,34 @@
                     android:textColor="@color/leaf" />
             </LinearLayout>
 
-            <!-- Why give: leaf banner with the heart badge. -->
-            <LinearLayout
+            <!-- Why give: farmer photo under a dark leaf scrim, with the heart badge. The frame clips the
+                 photo to the banner's rounded corners (setClipToOutline in DonateActivity). -->
+            <FrameLayout
+                android:id="@+id/flBanner"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_banner"
                 android:elevation="@dimen/card_elevation"
                 android:outlineAmbientShadowColor="@color/shadow_ambient"
-                android:outlineSpotShadowColor="@color/shadow_spot"
+                android:outlineSpotShadowColor="@color/shadow_spot">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop"
+                android:src="@drawable/donate_banner" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_banner_scrim" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="330dp"
+                android:gravity="bottom"
                 android:orientation="vertical"
                 android:padding="20dp">
 
@@ -171,6 +191,7 @@
                     android:textSize="12sp"
                     android:visibility="gone" />
             </LinearLayout>
+            </FrameLayout>
 
             <TextView
                 style="@style/Text.AniPrince.Section"

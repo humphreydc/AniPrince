@@ -105,6 +105,7 @@ public class DonateActivity extends AppCompatActivity {
                 pick(s.toString().trim().isEmpty() ? MIN_CENTAVOS : 0);
             }
         });
+        findViewById(R.id.flBanner).setClipToOutline(true);   // photo follows the banner's rounded corners
         findViewById(R.id.btnThanksDone).setOnClickListener(v -> findViewById(R.id.cardThanks).setVisibility(View.GONE));
         donate.setOnClickListener(v -> start());
         pick(preset);
