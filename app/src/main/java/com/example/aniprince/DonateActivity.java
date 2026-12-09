@@ -46,12 +46,13 @@ public class DonateActivity extends AppCompatActivity {
 
     private View[] chips;
     private long[] chipAmounts;
-    private View otherChip;
     private EditText other;
     private EditText message;
     private Button donate;
-    /** Preset amount picked, or 0 when "Other" is picked (then the typed amount counts). */
-    private long preset = 10_000;
+    /** Preset amount picked, or 0 when the donor typed their own amount (then that counts). */
+    private long preset = MIN_CENTAVOS;
+    /** True while a preset tap clears the typed amount, so the text watcher leaves the preset alone. */
+    private boolean clearing;
     /** The donation whose HitPay page is open; checked when the customer comes back. */
     private String awaitingDonationId;
     private boolean busy;
@@ -70,22 +71,23 @@ public class DonateActivity extends AppCompatActivity {
             awaitingDonationId = savedInstanceState.getString(STATE_AWAITING);
         }
 
-        chips = new View[]{findViewById(R.id.chip50), findViewById(R.id.chip100), findViewById(R.id.chip250),
-                findViewById(R.id.chip500), findViewById(R.id.chip1000)};
-        chipAmounts = new long[]{5_000, 10_000, 25_000, 50_000, 100_000};
-        otherChip = findViewById(R.id.chipOther);
+        chips = new View[]{findViewById(R.id.chip20), findViewById(R.id.chip50), findViewById(R.id.chip100),
+                findViewById(R.id.chip250), findViewById(R.id.chip500), findViewById(R.id.chip1000)};
+        chipAmounts = new long[]{2_000, 5_000, 10_000, 25_000, 50_000, 100_000};
         other = findViewById(R.id.etOtherAmount);
         message = findViewById(R.id.etMessage);
         donate = findViewById(R.id.btnDonate);
 
         for (int i = 0; i < chips.length; i++) {
             long amount = chipAmounts[i];
-            chips[i].setOnClickListener(v -> pick(amount));
+            chips[i].setOnClickListener(v -> {
+                clearing = true;
+                other.setText("");
+                other.clearFocus();
+                clearing = false;
+                pick(amount);
+            });
         }
-        otherChip.setOnClickListener(v -> {
-            pick(0);
-            other.requestFocus();
-        });
         other.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -97,7 +99,11 @@ public class DonateActivity extends AppCompatActivity {
 
             @Override
             public void afterTextChanged(Editable s) {
-                refreshTotal();
+                if (clearing) {
+                    return;
+                }
+                // Typing your own amount replaces the preset; clearing it goes back to the smallest preset.
+                pick(s.toString().trim().isEmpty() ? MIN_CENTAVOS : 0);
             }
         });
         TextView secure = findViewById(R.id.tvSecure);
@@ -138,8 +144,6 @@ public class DonateActivity extends AppCompatActivity {
         for (int i = 0; i < chips.length; i++) {
             chips[i].setSelected(chipAmounts[i] == amount);
         }
-        otherChip.setSelected(amount == 0);
-        other.setVisibility(amount == 0 ? View.VISIBLE : View.GONE);
         refreshTotal();
     }
 

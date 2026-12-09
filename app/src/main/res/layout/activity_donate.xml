@@ -124,11 +124,19 @@
                     android:orientation="horizontal">
 
                     <TextView
+                        android:id="@+id/chip20"
+                        style="@style/Widget.AniPrince.AmountChip"
+                        android:layout_width="0dp"
+                        android:layout_height="52dp"
+                        android:layout_weight="1"
+                        android:text="@string/donate_amount_20" />
+                    <TextView
                         android:id="@+id/chip50"
                         style="@style/Widget.AniPrince.AmountChip"
                         android:layout_width="0dp"
                         android:layout_height="52dp"
                         android:layout_weight="1"
+                        android:layout_marginStart="10dp"
                         android:text="@string/donate_amount_50" />
                     <TextView
                         android:id="@+id/chip100"
@@ -138,14 +146,6 @@
                         android:layout_weight="1"
                         android:layout_marginStart="10dp"
                         android:text="@string/donate_amount_100" />
-                    <TextView
-                        android:id="@+id/chip250"
-                        style="@style/Widget.AniPrince.AmountChip"
-                        android:layout_width="0dp"
-                        android:layout_height="52dp"
-                        android:layout_weight="1"
-                        android:layout_marginStart="10dp"
-                        android:text="@string/donate_amount_250" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -155,11 +155,19 @@
                     android:orientation="horizontal">
 
                     <TextView
+                        android:id="@+id/chip250"
+                        style="@style/Widget.AniPrince.AmountChip"
+                        android:layout_width="0dp"
+                        android:layout_height="52dp"
+                        android:layout_weight="1"
+                        android:text="@string/donate_amount_250" />
+                    <TextView
                         android:id="@+id/chip500"
                         style="@style/Widget.AniPrince.AmountChip"
                         android:layout_width="0dp"
                         android:layout_height="52dp"
                         android:layout_weight="1"
+                        android:layout_marginStart="10dp"
                         android:text="@string/donate_amount_500" />
                     <TextView
                         android:id="@+id/chip1000"
@@ -169,26 +177,26 @@
                         android:layout_weight="1"
                         android:layout_marginStart="10dp"
                         android:text="@string/donate_amount_1000" />
-                    <TextView
-                        android:id="@+id/chipOther"
-                        style="@style/Widget.AniPrince.AmountChip"
-                        android:layout_width="0dp"
-                        android:layout_height="52dp"
-                        android:layout_weight="1"
-                        android:layout_marginStart="10dp"
-                        android:text="@string/donate_amount_other" />
                 </LinearLayout>
 
+                <TextView
+                    style="@style/Text.AniPrince.Overline"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="@string/donate_own_amount_label" />
+
+                <!-- Any amount the donor types; typing here clears the preset choice. -->
                 <EditText
                     android:id="@+id/etOtherAmount"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
                     android:hint="@string/donate_other_hint"
                     android:importantForAutofill="no"
                     android:inputType="numberDecimal"
                     android:maxLength="9"
-                    android:visibility="gone" />
+                    android:textSize="18sp" />
 
                 <TextView
                     style="@style/Text.AniPrince.Overline"

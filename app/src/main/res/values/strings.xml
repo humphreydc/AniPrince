@@ -532,13 +532,14 @@
     <string name="donate_body">Your gift goes to the AniPrince co-op\'s farmer support fund, which helps our member farmers keep bringing fresh, local food to your table.</string>
     <string name="donate_given_so_far">You have given %1$s. Thank you!</string>
     <string name="donate_choose_amount">Choose an amount</string>
+    <string name="donate_amount_20">₱20</string>
     <string name="donate_amount_50">₱50</string>
     <string name="donate_amount_100">₱100</string>
     <string name="donate_amount_250">₱250</string>
     <string name="donate_amount_500">₱500</string>
     <string name="donate_amount_1000">₱1,000</string>
-    <string name="donate_amount_other">Other</string>
-    <string name="donate_other_hint">Enter amount in pesos (₱20 to ₱50,000)</string>
+    <string name="donate_other_hint">Any amount from ₱20 to ₱50,000</string>
+    <string name="donate_own_amount_label">OR ENTER YOUR OWN AMOUNT</string>
     <string name="donate_message_label">MESSAGE FOR THE FARMERS (OPTIONAL)</string>
     <string name="donate_message_hint">Say a few words of encouragement</string>
     <string name="donate_your_gift">Your donation</string>
