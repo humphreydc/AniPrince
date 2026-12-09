@@ -117,11 +117,6 @@ public class ForgotPasswordActivity extends AppCompatActivity {
     }
 
     private void setBusy(Button button, boolean busy) {
-        button.setEnabled(!busy);
-        if (button == btnSend) {
-            button.setText(busy ? R.string.forgot_sending : R.string.forgot_send);
-        } else {
-            button.setText(busy ? R.string.forgot_sending : R.string.forgot_resend);
-        }
+        Busy.set(button, busy);
     }
 }

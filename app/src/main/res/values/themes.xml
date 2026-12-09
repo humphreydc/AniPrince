@@ -24,6 +24,16 @@
         <item name="radioButtonStyle">@style/Widget.AniPrince.RadioButton</item>
         <item name="alertDialogTheme">@style/ThemeOverlay.AniPrince.Dialog</item>
         <item name="android:datePickerDialogTheme">@style/ThemeOverlay.AniPrince.DatePicker</item>
+        <item name="android:windowAnimationStyle">@style/Animation.AniPrince.Screen</item>
+    </style>
+
+    <!-- Screen changes: new screens slide in from the right, Back slides them out again.
+         Bottom-bar tabs and sign-in to home cross-fade instead (Transitions.java). -->
+    <style name="Animation.AniPrince.Screen" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/screen_open_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/screen_open_exit</item>
+        <item name="android:activityCloseEnterAnimation">@anim/screen_close_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/screen_close_exit</item>
     </style>
 
     <!-- Android 8.1+ overrides this to get a white navigation bar with dark buttons (values-v27). -->

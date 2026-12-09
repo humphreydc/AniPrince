@@ -68,7 +68,13 @@ public class SalesReportActivity extends AppCompatActivity {
         Ui.select(chips, chip);
         Button export = findViewById(R.id.btnExportPdf);
         export.setEnabled(false);
+        for (View c : chips) {
+            Busy.clear(c);
+            c.setEnabled(true);
+        }
+        Busy.set(chip, true);   // the period being loaded spins until its numbers are in
         reports.build(user, from, new Date()).addOnCompleteListener(this, t -> {
+            Busy.set(chip, false);
             if (!t.isSuccessful()) {
                 Ui.error(this, t.getException());
                 return;

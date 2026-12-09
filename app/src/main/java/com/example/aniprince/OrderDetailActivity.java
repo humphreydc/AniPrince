@@ -240,15 +240,11 @@ public class OrderDetailActivity extends AppCompatActivity {
         title.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 6));
         actions.addView(title);
         hint(actions, getString(R.string.order_hitpay_steps));
-        if (!"live".equals(o.getHitpayMode())) {
-            hint(actions, getString(R.string.order_hitpay_sandbox));
-        }
         Button pay = button(actions, getString(R.string.order_action_pay_hitpay, Ui.money(o.getTotalCentavos())), false);
         pay.setOnClickListener(v -> openHitpay(pay, o.getId()));
         if (o.getHitpayMode() != null) {
             // A HitPay page was opened before. Ask HitPay first, so a paid order is never paid again.
-            enable(pay, false);
-            pay.setText(R.string.order_hitpay_checking);
+            Busy.set(pay, true);
             TextView note = hintView(actions, "");
             hitpay.check(o.getId()).addOnCompleteListener(this, t -> {
                 if (t.isSuccessful() && ("PAID".equals(t.getResult()) || "REFUND_PENDING".equals(t.getResult()))) {
@@ -258,7 +254,7 @@ public class OrderDetailActivity extends AppCompatActivity {
                 }
                 pay.setText(getString(R.string.order_action_continue_hitpay, Ui.money(o.getTotalCentavos())));
                 note.setText(t.isSuccessful() ? getString(R.string.order_hitpay_not_yet) : Fs.message(t.getException()));
-                enable(pay, true);
+                Busy.set(pay, false);
             });
             return;
         }
@@ -268,14 +264,9 @@ public class OrderDetailActivity extends AppCompatActivity {
         }
     }
 
-    private static void enable(Button b, boolean on) {
-        b.setEnabled(on);
-        b.setAlpha(on ? 1f : 0.5f);
-    }
-
     /** Opens HitPay's page. The button stays off until the buyer is back and the payment is checked. */
     private void openHitpay(Button pay, String orderId) {
-        enable(pay, false);
+        Busy.set(pay, true);
         hitpay.checkoutUrl(orderId).addOnCompleteListener(this, t -> {
             if (!t.isSuccessful()) {
                 Ui.error(this, t.getException());   // e.g. "This order is already paid."
@@ -283,12 +274,11 @@ public class OrderDetailActivity extends AppCompatActivity {
                 return;
             }
             try {
-                awaitingPayment = true;
-                pay.setText(R.string.order_hitpay_waiting);
+                awaitingPayment = true;   // the spinner keeps turning until the buyer is back
                 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(t.getResult().url())));
             } catch (ActivityNotFoundException e) {
                 awaitingPayment = false;
-                enable(pay, true);
+                Busy.set(pay, false);
                 Ui.toast(this, getString(R.string.order_hitpay_no_browser));
             }
         });
@@ -354,9 +344,9 @@ public class OrderDetailActivity extends AppCompatActivity {
     }
 
     private void run(Button b, Supplier<Task<Order>> call) {
-        b.setEnabled(false);
+        Busy.set(b, true);
         call.get().addOnCompleteListener(this, t -> {
-            b.setEnabled(true);
+            Busy.set(b, false);
             if (t.isSuccessful()) {
                 Ui.toast(this, getString(R.string.order_updated));
                 load();

@@ -183,7 +183,7 @@ public class DonateActivity extends AppCompatActivity {
             Ui.toast(this, getString(R.string.donate_max));
             return;
         }
-        setBusy(R.string.donate_button_opening);
+        setBusy();
         hitpay.donate(a, Ui.text(message)).addOnCompleteListener(this, t -> {
             if (!t.isSuccessful()) {
                 Ui.error(this, t.getException());
@@ -199,7 +199,7 @@ public class DonateActivity extends AppCompatActivity {
         if (busy) {
             return;
         }
-        setBusy(R.string.donate_button_opening);
+        setBusy();
         hitpay.resumeDonation(d.getId()).addOnCompleteListener(this, t -> {
             if (!t.isSuccessful()) {
                 Ui.error(this, t.getException());   // e.g. "already received"
@@ -214,9 +214,6 @@ public class DonateActivity extends AppCompatActivity {
     private void openPage(HitPayRepository.DonationCheckout c) {
         try {
             awaitingDonationId = c.donationId();
-            if (c.sandbox()) {
-                Ui.toast(this, getString(R.string.donate_sandbox));
-            }
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(c.url())));
         } catch (ActivityNotFoundException e) {
             awaitingDonationId = null;
@@ -232,7 +229,7 @@ public class DonateActivity extends AppCompatActivity {
 
     /** Asks a few times, a moment apart, because HitPay can take a few seconds to settle a payment. */
     private void check(String donationId, int attempt) {
-        setBusy(R.string.donate_button_checking);
+        setBusy();
         hitpay.checkDonation(donationId).addOnCompleteListener(this, t -> {
             if (isFinishing() || isDestroyed()) {
                 return;
@@ -284,14 +281,14 @@ public class DonateActivity extends AppCompatActivity {
         });
     }
 
-    private void setBusy(int label) {
+    private void setBusy() {
         busy = true;
-        donate.setEnabled(false);
-        donate.setText(label);
+        Busy.set(donate, true);
     }
 
     private void setIdle() {
         busy = false;
+        Busy.clear(donate);
         refreshTotal();
     }
 
@@ -313,12 +310,10 @@ public class DonateActivity extends AppCompatActivity {
     private void render(LinearLayout list, List<Donation> all) {
         for (Donation d : all) {
             boolean paid = d.isPaid();
-            boolean test = d.getHitpayMode() != null && !"live".equals(d.getHitpayMode());
             String when = Ui.date(paid && d.getPaidAt() != null ? d.getPaidAt() : d.getCreatedAt());
             String sub = paid ? getString(R.string.donate_row_paid, when, d.getReceiptNo() == null ? "" : d.getReceiptNo())
                     : getString(R.string.donate_row_pending, when);
-            String status = getString(paid ? R.string.donate_status_paid : R.string.donate_status_pending)
-                    + (test ? " · " + getString(R.string.donate_row_test) : "");
+            String status = getString(paid ? R.string.donate_status_paid : R.string.donate_status_pending);
             View row = Rows.row(list, Ui.money(d.getAmountCentavos()), sub, status);
             TextView meta = row.findViewById(R.id.tvRowMeta);
             meta.setTextColor(ContextCompat.getColor(this, paid ? R.color.leaf : R.color.gold_ink));

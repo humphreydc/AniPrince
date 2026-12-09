@@ -28,6 +28,7 @@ public class MainActivity extends AppCompatActivity {
                     } else {
                         startActivity(new Intent(MainActivity.this, WelcomeActivity.class));
                         finish();
+                        Transitions.fade(MainActivity.this);
                     }
                 }), SPLASH_SCREEN_TIME_OUT);
     }

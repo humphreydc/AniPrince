@@ -79,6 +79,52 @@ final class Ui {
         a.findViewById(R.id.btnBack).setOnClickListener(v -> a.finish());
     }
 
+    // ------------------------------------------------------------------------------ keyboard
+
+    /**
+     * A search box that searches on the keyboard's search key, then closes the keyboard and lets go
+     * of the cursor so it doesn't keep blinking. The screen itself takes focus, so the box isn't
+     * focused (and blinking) when the screen opens either.
+     */
+    static void searchBox(Activity a, EditText box, Runnable onSearch) {
+        View root = a.findViewById(R.id.main);
+        if (root != null) {
+            root.setFocusableInTouchMode(true);
+            root.requestFocus();
+        }
+        box.setOnEditorActionListener((v, actionId, event) -> {
+            boolean enter = event != null && event.getKeyCode() == android.view.KeyEvent.KEYCODE_ENTER
+                    && event.getAction() == android.view.KeyEvent.ACTION_DOWN;
+            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH || enter) {
+                dropFocus(a);
+                onSearch.run();
+                return true;
+            }
+            return false;
+        });
+    }
+
+    /** Closes the keyboard and takes the cursor out of whatever field has it. */
+    static void dropFocus(Activity a) {
+        View focused = a.getCurrentFocus();
+        if (focused == null) {
+            return;
+        }
+        android.view.inputmethod.InputMethodManager imm =
+                (android.view.inputmethod.InputMethodManager) a.getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (imm != null) {
+            imm.hideSoftInputFromWindow(focused.getWindowToken(), 0);
+        }
+        if (focused instanceof EditText) {
+            focused.clearFocus();
+            View root = a.findViewById(R.id.main);
+            if (root != null) {
+                root.setFocusableInTouchMode(true);
+                root.requestFocus();   // park focus on the screen, not on the next text field
+            }
+        }
+    }
+
     static View inflate(ViewGroup parent, int layout) {
         View v = LayoutInflater.from(parent.getContext()).inflate(layout, parent, false);
         parent.addView(v);

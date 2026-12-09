@@ -48,5 +48,6 @@ final class Session {
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         activity.startActivity(intent);
         activity.finish();
+        Transitions.fade(activity);
     }
 }

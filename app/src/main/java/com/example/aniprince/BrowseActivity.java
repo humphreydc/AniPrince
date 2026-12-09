@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-import android.view.inputmethod.EditorInfo;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
@@ -60,13 +59,7 @@ public class BrowseActivity extends AppCompatActivity {
         category = cat == null ? null : Category.valueOf(cat);
         EditText search = findViewById(R.id.etSearch);
         search.setText(getIntent().getStringExtra(EXTRA_QUERY));
-        search.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                load(true);
-                return true;
-            }
-            return false;
-        });
+        Ui.searchBox(this, search, () -> load(true));
         View all = findViewById(R.id.chipAll);
         View veg = findViewById(R.id.chipVegetables);
         View fruits = findViewById(R.id.chipFruits);
@@ -163,7 +156,12 @@ public class BrowseActivity extends AppCompatActivity {
             list.removeAllViews();
         }
         int requestGeneration = generation;
-        loadMore.setEnabled(false);
+        if (fresh) {
+            Busy.clear(loadMore);
+            loadMore.setEnabled(false);
+        } else {
+            Busy.set(loadMore, true);
+        }
         String query = Ui.text(findViewById(R.id.etSearch));
         boolean inStock = ((CheckBox) findViewById(R.id.cbInStock)).isChecked();
         products.browse(new Commands.BrowseFilter(category, unit, inStock, query, sort, lastId, PAGE))
@@ -171,7 +169,7 @@ public class BrowseActivity extends AppCompatActivity {
                     if (requestGeneration != generation) {
                         return; // filters or sort changed while this page was loading
                     }
-                    loadMore.setEnabled(true);
+                    Busy.set(loadMore, false);
                     if (!t.isSuccessful()) {
                         Ui.error(this, t.getException());
                         return;

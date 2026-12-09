@@ -82,7 +82,6 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void setBusy(boolean busy) {
-        btnLogin.setEnabled(!busy);
-        btnLogin.setText(busy ? R.string.login_signing_in : R.string.login_button);
+        Busy.set(btnLogin, busy);
     }
 }

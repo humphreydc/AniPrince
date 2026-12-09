@@ -138,22 +138,28 @@ public class CartActivity extends AppCompatActivity {
         }
         EditText qty = row.findViewById(R.id.etQty);
         qty.setText(Qty.format(item.getQuantityHundredths()));
-        row.findViewById(R.id.btnUpdate).setOnClickListener(v -> cart.put(user, item.getProductId(), Ui.number(qty))
-                .addOnCompleteListener(this, t -> {
+        row.findViewById(R.id.btnUpdate).setOnClickListener(v -> {
+            Busy.set(v, true);
+            cart.put(user, item.getProductId(), Ui.number(qty)).addOnCompleteListener(this, t -> {
+                    Busy.set(v, false);
                     if (t.isSuccessful()) {
                         Ui.toast(this, getString(R.string.cart_updated));
                         load();
                     } else {
                         Ui.error(this, t.getException());
                     }
-                }));
-        row.findViewById(R.id.btnRemove).setOnClickListener(v -> cart.remove(user, item.getProductId())
-                .addOnCompleteListener(this, t -> {
+                });
+        });
+        row.findViewById(R.id.btnRemove).setOnClickListener(v -> {
+            Busy.set(v, true);
+            cart.remove(user, item.getProductId()).addOnCompleteListener(this, t -> {
+                    Busy.set(v, false);
                     if (t.isSuccessful()) {
                         load();
                     } else {
                         Ui.error(this, t.getException());
                     }
-                }));
+                });
+        });
     }
 }

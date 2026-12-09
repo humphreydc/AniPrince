@@ -268,8 +268,10 @@ public class ProfileActivity extends AppCompatActivity {
             isBusiness = ((CheckBox) v.findViewById(R.id.cbIsBusiness)).isChecked();
             businessName = isBusiness ? Ui.text(v.findViewById(R.id.etBusinessName)) : null;
         }
+        android.app.Dialog spinner = Busy.screen(this);
         auth.updateProfile(user, new Commands.ProfileUpdate(Ui.text(v.findViewById(R.id.etFullName)),
                 Ui.text(v.findViewById(R.id.etPhone)), null, isBusiness, businessName)).addOnCompleteListener(this, t -> {
+            spinner.dismiss();
             if (t.isSuccessful()) {
                 profile = t.getResult();
                 Session.set(new AuthUser(user.uid(), user.role(), user.email(), profile.getFullName()));

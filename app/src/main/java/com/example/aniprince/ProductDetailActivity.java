@@ -139,9 +139,9 @@ public class ProductDetailActivity extends AppCompatActivity {
 
     private void addToCart() {
         Button add = findViewById(R.id.btnAddToCart);
-        add.setEnabled(false);
+        Busy.set(add, true);
         cart.put(user, product.getId(), Ui.number(findViewById(R.id.etQty))).addOnCompleteListener(this, t -> {
-            add.setEnabled(true);
+            Busy.set(add, false);
             if (t.isSuccessful()) {
                 Ui.toast(this, getString(R.string.product_detail_added));
                 finish();

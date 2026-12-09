@@ -1,7 +1,6 @@
 package com.example.aniprince;
 
 import android.os.Bundle;
-import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 
@@ -27,13 +26,7 @@ public class BuyerHomeActivity extends AppCompatActivity {
         setContentView(R.layout.activity_buyer_home);
         Ui.insets(this);
         EditText search = findViewById(R.id.etSearch);
-        search.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                BrowseActivity.open(this, Ui.text(search), null);
-                return true;
-            }
-            return false;
-        });
+        Ui.searchBox(this, search, () -> BrowseActivity.open(this, Ui.text(search), null));
         findViewById(R.id.catVegetables).setOnClickListener(v -> BrowseActivity.open(this, null, Category.VEGETABLES));
         findViewById(R.id.catFruits).setOnClickListener(v -> BrowseActivity.open(this, null, Category.FRUITS));
         findViewById(R.id.catGrains).setOnClickListener(v -> BrowseActivity.open(this, null, Category.GRAINS));

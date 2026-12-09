@@ -37,13 +37,11 @@ final class GoogleSignInButton {
     private final Activity activity;
     private final Button button;
     private final AuthRepository auth;
-    private final CharSequence label;
 
     private GoogleSignInButton(Activity activity, Button button, AuthRepository auth) {
         this.activity = activity;
         this.button = button;
         this.auth = auth;
-        this.label = button.getText();
     }
 
     static void attach(Activity activity, Button button, AuthRepository auth) {
@@ -130,12 +128,7 @@ final class GoogleSignInButton {
     }
 
     private void setBusy(boolean busy) {
-        button.setEnabled(!busy);
-        if (busy) {
-            button.setText(R.string.auth_google_busy);
-        } else {
-            button.setText(label);
-        }
+        Busy.set(button, busy);
     }
 
     private void toast(String message) {

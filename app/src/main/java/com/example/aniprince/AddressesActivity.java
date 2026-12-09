@@ -21,14 +21,17 @@ public class AddressesActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_addresses);
         Ui.topBar(this, getString(R.string.addresses_title));
-        findViewById(R.id.btnAddAddress).setOnClickListener(v -> Ui.addressDialog(this, a ->
-                auth.addAddress(user, a).addOnCompleteListener(this, t -> {
+        findViewById(R.id.btnAddAddress).setOnClickListener(v -> Ui.addressDialog(this, a -> {
+            Busy.set(v, true);
+            auth.addAddress(user, a).addOnCompleteListener(this, t -> {
+                    Busy.set(v, false);
                     if (t.isSuccessful()) {
                         load();
                     } else {
                         Ui.error(this, t.getException());
                     }
-                })));
+                });
+        }));
         Session.require(this, u -> {
             user = u;
             load();
@@ -49,7 +52,11 @@ public class AddressesActivity extends AppCompatActivity {
                                 + ", " + a.getProvince() + "\n" + a.getPhone(), getString(R.string.addresses_delete));
                 row.setOnClickListener(v -> Ui.confirm(this, getString(R.string.addresses_delete_title),
                         getString(R.string.addresses_delete_message), getString(R.string.addresses_delete),
-                        () -> auth.deleteAddress(user, a.getId()).addOnCompleteListener(this, x -> load())));
+                        () -> {
+                            Busy.set(row.findViewById(R.id.tvRowMeta), true);
+                            row.setEnabled(false);
+                            auth.deleteAddress(user, a.getId()).addOnCompleteListener(this, x -> load());
+                        }));
             }
             Ui.empty(this, list, t.getResult().isEmpty());
         });

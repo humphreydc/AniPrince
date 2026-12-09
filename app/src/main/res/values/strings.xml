@@ -341,10 +341,7 @@
     <string name="order_hint_on_the_way">Your order is on its way. Pay the delivery person if you chose cash.</string>
     <string name="order_hitpay_title">Pay %1$s online</string>
     <string name="order_hitpay_steps">Tap the button to open HitPay\'s secure page and pay with GCash, QR Ph, a card or another option. Come back to the app when you are done.</string>
-    <string name="order_hitpay_sandbox">Test mode: HitPay sandbox. No real money moves; use HitPay\'s test card or test payment methods.</string>
     <string name="order_action_pay_hitpay">Pay %1$s online</string>
-    <string name="order_hitpay_checking">Checking your payment…</string>
-    <string name="order_hitpay_waiting">Waiting for HitPay…</string>
     <string name="order_action_continue_hitpay">Continue payment %1$s</string>
     <string name="order_hitpay_paid">Payment received. Thank you!</string>
     <string name="order_hitpay_no_browser">No browser found to open the payment page.</string>
@@ -494,9 +491,7 @@
     <string name="auth_password_too_short">Use at least 8 characters</string>
     <string name="login_title">Welcome back</string>
     <string name="login_subtitle">Log in to your AniPrince account.</string>
-    <string name="login_signing_in">Logging in…</string>
     <string name="login_farmer_tip">Co-op farmer? Use the email and password the co-op gave you. Your farm dashboard opens right away.</string>
-    <string name="register_creating">Creating your account…</string>
     <string name="register_farmer_tip">Are you a co-op farmer? You don\'t need to sign up here. The co-op creates your account, so just log in.</string>
     <string name="register_finish_title">Finish setting up</string>
     <string name="register_finish_tip">If the co-op gave you this account as a farmer, don\'t continue here. Ask the co-op to finish setting up your farmer account.</string>
@@ -505,7 +500,6 @@
     <!-- Google sign-in and password reset -->
     <string name="auth_or">or</string>
     <string name="auth_google">Continue with Google</string>
-    <string name="auth_google_busy">Opening Google…</string>
     <string name="auth_google_not_set_up">Google sign-in isn\'t set up for this app yet. Log in with your email and password for now.</string>
     <string name="auth_google_no_account">No Google account on this phone. Add one in Settings, then try again.</string>
     <string name="auth_google_failed">Google sign-in didn\'t work. Try again, or log in with your email and password.</string>
@@ -513,7 +507,6 @@
     <string name="forgot_title">Reset your password</string>
     <string name="forgot_subtitle">Enter the email you log in with. We\'ll send you a link to choose a new password.</string>
     <string name="forgot_send">Send reset link</string>
-    <string name="forgot_sending">Sending…</string>
     <string name="forgot_sent_title">Check your email</string>
     <string name="forgot_sent_body">If an AniPrince account uses %1$s, a reset link is on its way. Open it on any device, choose a new password, then come back and log in.</string>
     <string name="forgot_sent_tip">No email after a few minutes? Check your Spam or Promotions folder, or send it again.</string>
@@ -544,8 +537,6 @@
     <string name="donate_your_gift">Your donation</string>
     <string name="donate_button">Donate %1$s</string>
     <string name="donate_button_choose">Choose an amount</string>
-    <string name="donate_button_opening">Opening HitPay…</string>
-    <string name="donate_button_checking">Checking your payment…</string>
     <string name="donate_min">The smallest donation is ₱20.</string>
     <string name="donate_max">The largest donation in the app is ₱50,000.</string>
     <string name="donate_history_title">Your donations</string>
@@ -554,14 +545,12 @@
     <string name="donate_status_pending">Not paid yet</string>
     <string name="donate_row_paid">%1$s · Receipt %2$s</string>
     <string name="donate_row_pending">%1$s · Tap to finish paying</string>
-    <string name="donate_row_test">Test</string>
     <string name="donate_thanks_title">Thank you for your donation!</string>
     <string name="donate_thanks_message">Your gift of %1$s helps our farmers keep growing fresh, local food. We also sent the receipt to your notifications.</string>
     <string name="donate_thanks_receipt">Receipt %1$s</string>
     <string name="donate_thanks_done">Done</string>
     <string name="donate_thanks_plain">Your gift helps our farmers keep growing fresh, local food. We also sent the receipt to your notifications.</string>
     <string name="donate_not_yet">We haven\'t received the payment yet. If you paid, it will show here in a moment. You can also tap the donation below to finish paying.</string>
-    <string name="donate_sandbox">Test mode: HitPay sandbox. No real money moves.</string>
     <string name="home_donate_title">Support our farmers</string>
     <string name="home_donate_body">Give to the co-op\'s farmer fund</string>
     <string name="home_donate_action">Donate</string>

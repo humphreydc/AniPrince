@@ -63,6 +63,7 @@ final class BottomNav {
                     Intent intent = new Intent(activity, item.screen());
                     intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                     activity.startActivity(intent);
+                    Transitions.fade(activity);
                 }
             });
         }

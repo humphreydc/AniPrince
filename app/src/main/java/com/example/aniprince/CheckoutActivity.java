@@ -217,12 +217,15 @@ public class CheckoutActivity extends AppCompatActivity {
 
     private void placeOrder() {
         Button place = findViewById(R.id.btnPlaceOrder);
-        enable(place, false);
+        if (Busy.isBusy(place)) {
+            return;
+        }
+        Busy.set(place, true);
         String addressId = fulfillment() == FulfillmentMethod.DELIVERY ? selectedAddress() : null;
         PaymentMethod method = payment();
         orders.checkout(user, new Commands.Checkout(fulfillment(), addressId, method,
                 Ui.text(findViewById(R.id.etNote)), null)).addOnCompleteListener(this, t -> {
-            enable(place, true);
+            Busy.set(place, false);
             if (!t.isSuccessful()) {
                 Ui.error(this, t.getException());
                 return;

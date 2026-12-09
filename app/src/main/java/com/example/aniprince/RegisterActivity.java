@@ -137,8 +137,6 @@ public class RegisterActivity extends AppCompatActivity {
     }
 
     private void setBusy(boolean busy) {
-        btnRegister.setEnabled(!busy);
-        btnRegister.setText(busy ? R.string.register_creating
-                : finishing ? R.string.register_finish_button : R.string.register_button);
+        Busy.set(btnRegister, busy);
     }
 }
