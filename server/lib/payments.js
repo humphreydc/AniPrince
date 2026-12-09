@@ -68,8 +68,8 @@ export async function fetchRequest(requestId) {
   return callHitpay('GET', `/payment-requests/${encodeURIComponent(requestId)}`);
 }
 
-/** The signed-in buyer (Firebase ID token in "Authorization: Bearer ...") and their order. */
-export async function buyerOrder(request) {
+/** The signed-in user (Firebase ID token in "Authorization: Bearer ...") and the JSON body. */
+export async function signedIn(request) {
   if (request.method !== 'POST') {
     throw new HttpError(405, 'POST only');
   }
@@ -87,8 +87,14 @@ export async function buyerOrder(request) {
   try {
     body = await request.json();
   } catch (e) {
-    throw new HttpError(400, 'Missing order');
+    body = null;
   }
+  return { user, body };
+}
+
+/** The signed-in buyer and their order. */
+export async function buyerOrder(request) {
+  const { user, body } = await signedIn(request);
   const orderId = body && body.orderId;
   if (typeof orderId !== 'string' || !/^[A-Za-z0-9]{1,128}$/.test(orderId)) {
     throw new HttpError(400, 'Missing order');
@@ -171,5 +177,50 @@ export async function recordPayment(orderId, pr) {
       createdAt: FieldValue.serverTimestamp(),
     });
     return { paymentStatus: status };
+  });
+}
+
+/**
+ * Records a completed donation payment, once: a DR- receipt from the day's counter and a thank-you
+ * notification. Donations have no order, so no transactions/ record is written.
+ */
+export async function recordDonation(donationId, pr) {
+  const ref = db().collection('donations').doc(donationId);
+  return db().runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    const donation = snap.exists ? snap.data() : null;
+    const outcome = hitpay.donationOutcome(donation, donationId, pr);
+    if (outcome.action === 'ignore') {
+      console.log('HitPay donation not recorded', donationId, outcome.reason);
+      return { status: donation ? donation.status : null, reason: outcome.reason };
+    }
+    const paymentId = hitpay.paymentIdOf(pr);
+    const counterRef = db().collection('counters').doc(hitpay.counterId('DR', new Date()));
+    const counter = await tx.get(counterRef);
+    const next = counter.exists ? counter.get('next') : null;
+    const n = Number.isInteger(next) ? next : 1;
+    const receipt = hitpay.receiptNo(counterRef.id, n);
+    tx.set(counterRef, { next: n + 1, updatedAt: FieldValue.serverTimestamp() });
+    tx.update(ref, {
+      status: 'PAID',
+      receiptNo: receipt,
+      hitpayPaymentId: paymentId,
+      paidAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+    const message = `Thank you for your donation of PHP ${hitpay.toAmount(donation.amountCentavos)} to AniPrince farmers. Receipt ${receipt}.`;
+    tx.set(db().collection('notifications').doc(), {
+      userId: donation.donorId,
+      recipientId: donation.donorId,
+      senderId: 'hitpay',
+      type: 'PAYMENT',
+      title: 'Thank you for your donation',
+      message,
+      body: message,
+      donationId,
+      read: false,
+      createdAt: FieldValue.serverTimestamp(),
+    });
+    return { status: 'PAID', receiptNo: receipt };
   });
 }

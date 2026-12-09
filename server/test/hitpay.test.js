@@ -77,3 +77,48 @@ test('a completed payment marks the order paid, once', () => {
   assert.equal(h.paymentOutcome(null, 'abc123', pr).action, 'ignore');
   assert.equal(h.paymentIdOf(pr), 'pay1');
 });
+
+const donation = { donorId: 'u1', donorName: 'Ana', amountCentavos: 10000, status: 'PENDING', hitpayRequestId: 'pr9' };
+const donationPr = { id: 'pr9', status: 'completed', reference_number: 'DON-d1', amount: '100.00', currency: 'PHP',
+  payments: [{ id: 'pay9', status: 'succeeded' }] };
+
+test('references tell orders and donations apart', () => {
+  assert.equal(h.donationReference('d1'), 'DON-d1');
+  assert.deepEqual(h.parseReference('DON-d1'), { kind: 'donation', id: 'd1' });
+  assert.deepEqual(h.parseReference('abc123'), { kind: 'order', id: 'abc123' });
+  assert.equal(h.parseReference('DON-'), null);
+  assert.equal(h.parseReference('../x'), null);
+  assert.equal(h.parseReference(undefined), null);
+});
+
+test('donation amounts stay within the limits', () => {
+  assert.equal(h.donationAmountProblem(10000), null);
+  assert.equal(h.donationAmountProblem(h.DONATION_MIN), null);
+  assert.match(h.donationAmountProblem(h.DONATION_MIN - 1), /smallest/);
+  assert.match(h.donationAmountProblem(h.DONATION_MAX + 1), /largest/);
+  assert.match(h.donationAmountProblem(100.5), /Enter/);
+  assert.match(h.donationAmountProblem(undefined), /Enter/);
+  assert.equal(h.cleanMessage('  Keep \n going!  '), 'Keep going!');
+  assert.equal(h.cleanMessage(42), '');
+  assert.equal(h.cleanMessage('x'.repeat(300)).length, 200);
+});
+
+test('donation payment request fields', () => {
+  const f = h.donationRequestFields(donation, 'd1', 'ana@example.com');
+  assert.equal(f.amount, '100.00');
+  assert.equal(f.reference_number, 'DON-d1');
+  assert.equal(f.currency, 'PHP');
+  assert.equal(f.email, 'ana@example.com');
+});
+
+test('a completed donation payment is recorded once', () => {
+  assert.deepEqual(h.donationOutcome(donation, 'd1', donationPr), { action: 'paid' });
+  assert.equal(h.donationOutcome({ ...donation, status: 'PAID' }, 'd1', donationPr).action, 'ignore');
+  assert.equal(h.donationOutcome(donation, 'd2', donationPr).action, 'ignore');
+  assert.equal(h.donationOutcome(donation, 'd1', { ...donationPr, amount: '1.00' }).action, 'ignore');
+  assert.equal(h.donationOutcome(donation, 'd1', { ...donationPr, id: 'other' }).action, 'ignore');
+  assert.equal(h.donationOutcome(donation, 'd1', { ...donationPr, status: 'pending', payments: [] }).action, 'ignore');
+  assert.equal(h.donationOutcome(null, 'd1', donationPr).action, 'ignore');
+  // an order with the same id never matches a donation reference
+  assert.equal(h.paymentOutcome(order, 'd1', donationPr).action, 'ignore');
+});

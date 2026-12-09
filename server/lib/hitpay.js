@@ -136,3 +136,70 @@ export function paymentIdOf(pr) {
   return done && done.id ? String(done.id) : null;
 }
 
+
+// ------------------------------------------------------------------------------ donations
+
+/** Smallest and largest gift the app accepts, in centavos (PHP 20 to PHP 50,000). */
+export const DONATION_MIN = 2000;
+export const DONATION_MAX = 5000000;
+
+/** HitPay reference for a donation. The dash keeps it apart from order ids, which are letters and digits only. */
+export function donationReference(donationId) {
+  return `DON-${donationId}`;
+}
+
+/** What a HitPay reference_number points at: { kind: 'order' | 'donation', id } or null. */
+export function parseReference(ref) {
+  if (typeof ref !== 'string') return null;
+  const don = ref.match(/^DON-([A-Za-z0-9]{1,128})$/);
+  if (don) return { kind: 'donation', id: don[1] };
+  if (/^[A-Za-z0-9]{1,128}$/.test(ref)) return { kind: 'order', id: ref };
+  return null;
+}
+
+/** Returns an error message for a donation amount, or null when it is fine. */
+export function donationAmountProblem(centavos) {
+  if (!Number.isInteger(centavos)) return 'Enter a donation amount.';
+  if (centavos < DONATION_MIN) return `The smallest donation is PHP ${DONATION_MIN / 100}.`;
+  if (centavos > DONATION_MAX) return `The largest donation in the app is PHP ${(DONATION_MAX / 100).toLocaleString('en-US')}.`;
+  return null;
+}
+
+/** Trims the donor's optional message to one tidy line of at most 200 characters. */
+export function cleanMessage(text) {
+  if (typeof text !== 'string') return '';
+  return text.replace(/\s+/g, ' ').trim().slice(0, 200);
+}
+
+/** The form fields for POST /payment-requests for a donation. */
+export function donationRequestFields(donation, donationId, email) {
+  const fields = {
+    amount: toAmount(donation.amountCentavos),
+    currency: 'PHP',
+    reference_number: donationReference(donationId),
+    purpose: 'Donation to AniPrince farmers',
+    name: (donation.donorName || '').slice(0, 100),
+    allow_repeated_payments: 'false',
+  };
+  if (email) fields.email = email;
+  return fields;
+}
+
+/**
+ * Decides what a HitPay payment request means for a donation:
+ *   { action: 'ignore', reason }   nothing to do
+ *   { action: 'paid' }             mark the donation received
+ */
+export function donationOutcome(donation, donationId, pr) {
+  if (!donation) return { action: 'ignore', reason: 'no such donation' };
+  if (!isPaid(pr)) return { action: 'ignore', reason: `HitPay says the payment is ${pr && pr.status}` };
+  if (pr.reference_number !== donationReference(donationId)) return { action: 'ignore', reason: 'reference does not match the donation' };
+  if (donation.hitpayRequestId && pr.id !== donation.hitpayRequestId) {
+    return { action: 'ignore', reason: 'not the payment request saved on the donation' };
+  }
+  if (String(pr.currency || '').toUpperCase() !== 'PHP' || toCentavos(pr.amount) !== donation.amountCentavos) {
+    return { action: 'ignore', reason: 'amount or currency does not match the donation' };
+  }
+  if (donation.status !== 'PENDING') return { action: 'ignore', reason: `already ${donation.status}` };
+  return { action: 'paid' };
+}

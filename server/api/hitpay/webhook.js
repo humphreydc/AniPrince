@@ -1,9 +1,10 @@
 // POST /api/hitpay/webhook  HitPay webhooks (payment_request.completed, charge.created, ...).
+// Orders use the order id as reference_number, donations DON-<donationId>.
 // Checks the Hitpay-Signature (HMAC-SHA256 of the raw body with HITPAY_WEBHOOK_SALT), then reads the
 // payment request from HitPay's API and records it. The body is only used to find which request;
 // the money facts always come from the API.
 import * as hitpay from '../../lib/hitpay.js';
-import { fetchRequest, recordPayment } from '../../lib/payments.js';
+import { fetchRequest, recordDonation, recordPayment } from '../../lib/payments.js';
 
 export async function POST(request) {
   const raw = Buffer.from(await request.arrayBuffer());
@@ -25,11 +26,15 @@ export async function POST(request) {
   }
   try {
     const pr = await fetchRequest(requestId);
-    const orderId = typeof pr.reference_number === 'string' ? pr.reference_number : '';
-    if (!/^[A-Za-z0-9]{1,128}$/.test(orderId)) {
-      return new Response('not an AniPrince order', { status: 200 });
+    const target = hitpay.parseReference(pr.reference_number);
+    if (!target) {
+      return new Response('not an AniPrince order or donation', { status: 200 });
     }
-    const result = await recordPayment(orderId, pr);
+    if (target.kind === 'donation') {
+      const result = await recordDonation(target.id, pr);
+      return new Response(result.status || 'ok', { status: 200 });
+    }
+    const result = await recordPayment(target.id, pr);
     return new Response(result.paymentStatus || 'ok', { status: 200 });
   } catch (e) {
     console.error('Could not record HitPay payment', requestId, e);

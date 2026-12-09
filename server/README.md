@@ -11,7 +11,13 @@ environment variables. Never put them in the app, in this repo, or in a chat.
 | --- | --- | --- |
 | `POST /api/hitpay/create` | the app (buyer's Firebase ID token) | makes or reuses the order's HitPay payment request, returns `{ url }` |
 | `POST /api/hitpay/check` | the app, when the buyer returns | asks HitPay if it is paid and records it |
+| `POST /api/hitpay/donate` | the app (customer's Firebase ID token) | starts (or resumes) a donation to the farmers, returns `{ url, donationId }` |
+| `POST /api/hitpay/donation-check` | the app, when the donor returns | asks HitPay if the donation is paid and records it |
 | `POST /api/hitpay/webhook` | HitPay | `payment_request.completed`, signature checked with the salt |
+
+Donations are saved in `donations/{id}` (status `PENDING` then `PAID`, receipt `DR-YYYYMMDD-0001`) and
+use the HitPay reference `DON-<id>`, so the same webhook handles both. Donors can give PHP 20 to PHP 50,000.
+Deploy the updated `firebase/firestore.rules` so donors can see their own donations in the app.
 
 ## Set up (sandbox, one time)
 

@@ -220,6 +220,14 @@ public class OrderDetailActivity extends AppCompatActivity {
             reasonAction(actions, getString(R.string.order_action_cancel), getString(R.string.order_reason_cancel_buyer),
                     reason -> orders.cancel(user, id, reason));
         }
+        if (o.getStatus() == OrderStatus.COMPLETED && user.role().isBuyer()) {
+            // The moment a buyer is happiest with the farmers: a quiet invitation, never in the way.
+            hint(actions, getString(R.string.order_donate_hint));
+            Button give = button(actions, getString(R.string.donate_title), false);
+            give.setBackgroundResource(R.drawable.bg_button_outline_green);
+            give.setTextColor(getColor(R.color.leaf));
+            give.setOnClickListener(v -> DonateActivity.open(this));
+        }
     }
 
     /** Online payment: open HitPay's checkout page; the server marks the order paid. */

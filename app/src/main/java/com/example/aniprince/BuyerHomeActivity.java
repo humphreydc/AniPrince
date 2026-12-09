@@ -41,6 +41,7 @@ public class BuyerHomeActivity extends AppCompatActivity {
         findViewById(R.id.tvSeeAll).setOnClickListener(v -> BrowseActivity.open(this, null, null));
         findViewById(R.id.tvBrowseAll).setOnClickListener(v -> BrowseActivity.open(this, null, null));
         findViewById(R.id.btnNotifications).setOnClickListener(v -> ListActivity.openNotifications(this));
+        findViewById(R.id.cardDonate).setOnClickListener(v -> DonateActivity.open(this));
     }
 
     @Override

@@ -36,6 +36,7 @@ public final class Fs {
     public static final String HARVEST_NOTICES = "harvestNotices";
     public static final String SETTINGS = "settings";
     public static final String COUNTERS = "counters";
+    public static final String DONATIONS = "donations";
 
     private static final ExecutorService IO = Executors.newCachedThreadPool();
 

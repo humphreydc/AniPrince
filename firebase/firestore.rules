@@ -785,6 +785,13 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // donations/{id}: gifts to AniPrince farmers through HitPay. Only the payment server writes
+    // them (Admin SDK); donors read their own, staff read all.
+    match /donations/{donationId} {
+      allow read: if isStaff() || (signedIn() && resource.data.donorId == request.auth.uid);
+      allow write: if false;
+    }
+
     // Written by staff (order updates, payouts). People read theirs and only mark them read.
     match /notifications/{notificationId} {
       allow read: if signedIn() && resource.data.userId == request.auth.uid;

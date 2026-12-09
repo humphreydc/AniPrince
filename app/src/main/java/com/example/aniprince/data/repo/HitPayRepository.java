@@ -32,6 +32,17 @@ public class HitPayRepository {
     public record Checkout(String url, boolean sandbox) {
     }
 
+    /** What the server answered for "start this donation": HitPay's page and the donation it made. */
+    public record DonationCheckout(String url, String donationId, boolean sandbox) {
+    }
+
+    /** A donation's state after asking HitPay: PENDING or PAID, and its DR- receipt once paid. */
+    public record DonationStatus(String status, String receiptNo) {
+        public boolean paid() {
+            return "PAID".equals(status);
+        }
+    }
+
     private final String baseUrl;
 
     /** @param baseUrl the server's address, e.g. https://aniprince-hitpay.vercel.app */
@@ -42,19 +53,49 @@ public class HitPayRepository {
     /** Makes (or reuses) the HitPay payment request for this order and returns its checkout page. */
     public Task<Checkout> checkoutUrl(String orderId) {
         return Fs.background(() -> {
-            JSONObject r = post("/api/hitpay/create", orderId);
+            JSONObject r = post("/api/hitpay/create", new JSONObject().put("orderId", orderId));
             return new Checkout(r.getString("url"), "sandbox".equals(r.optString("mode")));
         });
     }
 
     /** Asks HitPay, through the server, whether the order is paid yet; returns the payment status. */
     public Task<String> check(String orderId) {
-        return Fs.background(() -> post("/api/hitpay/check", orderId).optString("paymentStatus", ""));
+        return Fs.background(() -> post("/api/hitpay/check", new JSONObject().put("orderId", orderId))
+                .optString("paymentStatus", ""));
     }
 
-    private JSONObject post(String path, String orderId) throws IOException, JSONException {
+    /**
+     * Starts a donation to the farmers and returns HitPay's checkout page for it.
+     *
+     * @param amountCentavos PHP 20 to PHP 50,000 (the server checks)
+     * @param message        optional note from the donor, may be empty
+     */
+    public Task<DonationCheckout> donate(long amountCentavos, String message) {
+        return Fs.background(() -> donation(new JSONObject().put("amountCentavos", amountCentavos)
+                .put("message", message == null ? "" : message)));
+    }
+
+    /** Opens HitPay's page again for a donation that is not paid yet (never makes a second payment). */
+    public Task<DonationCheckout> resumeDonation(String donationId) {
+        return Fs.background(() -> donation(new JSONObject().put("donationId", donationId)));
+    }
+
+    /** Asks HitPay, through the server, whether the donation is paid yet. */
+    public Task<DonationStatus> checkDonation(String donationId) {
+        return Fs.background(() -> {
+            JSONObject r = post("/api/hitpay/donation-check", new JSONObject().put("donationId", donationId));
+            return new DonationStatus(r.optString("status", ""), r.isNull("receiptNo") ? null : r.optString("receiptNo", null));
+        });
+    }
+
+    private DonationCheckout donation(JSONObject body) throws IOException, JSONException {
+        JSONObject r = post("/api/hitpay/donate", body);
+        return new DonationCheckout(r.getString("url"), r.getString("donationId"), "sandbox".equals(r.optString("mode")));
+    }
+
+    private JSONObject post(String path, JSONObject request) throws IOException, JSONException {
         if (!baseUrl.startsWith("https://")) {
-            throw new AppException(ErrorCode.PAYMENT_STATE, "Online payment isn't set up yet. Please pay in cash.");
+            throw new AppException(ErrorCode.PAYMENT_STATE, "Online payment isn't set up yet.");
         }
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) {
@@ -69,7 +110,7 @@ public class HitPayRepository {
             c.setDoOutput(true);
             c.setRequestProperty("Content-Type", "application/json");
             c.setRequestProperty("Authorization", "Bearer " + token);
-            byte[] body = new JSONObject().put("orderId", orderId).toString().getBytes(StandardCharsets.UTF_8);
+            byte[] body = request.toString().getBytes(StandardCharsets.UTF_8);
             try (OutputStream out = c.getOutputStream()) {
                 out.write(body);
             }

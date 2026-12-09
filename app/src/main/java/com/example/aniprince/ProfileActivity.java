@@ -204,6 +204,8 @@ public class ProfileActivity extends AppCompatActivity {
                     () -> startActivity(new Intent(this, AddressesActivity.class)));
             item(second, R.drawable.ic_receipt, getString(R.string.profile_transactions), getString(R.string.profile_hint_transactions),
                     () -> ListActivity.openTransactions(this));
+            item(second, R.drawable.ic_favorite, getString(R.string.donate_title), getString(R.string.profile_hint_donate),
+                    () -> DonateActivity.open(this));
         }
         secondTitle.setVisibility(View.VISIBLE);
         second.setVisibility(View.VISIBLE);

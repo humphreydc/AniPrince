@@ -119,4 +119,15 @@
         <item name="android:textSize">12sp</item>
         <item name="android:letterSpacing">0.04</item>
     </style>
+
+    <!-- Donation amount choice ("PHP 100"): selectable, leaf text when chosen (selector colors). -->
+    <style name="Widget.AniPrince.AmountChip">
+        <item name="android:background">@drawable/bg_amount_chip</item>
+        <item name="android:textColor">@color/amount_chip_text</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:gravity">center</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
 </resources>

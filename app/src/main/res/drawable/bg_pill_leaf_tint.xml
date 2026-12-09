@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Small rounded label on white, e.g. "Donate" on the home card and donation statuses. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/leaf_tint" />
+    <corners android:radius="20dp" />
+</shape>

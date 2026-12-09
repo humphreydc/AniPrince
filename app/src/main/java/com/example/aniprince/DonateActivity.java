@@ -1,0 +1,330 @@
+package com.example.aniprince;
+
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.graphics.drawable.Drawable;
+import android.net.Uri;
+import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.drawable.DrawableCompat;
+
+import com.example.aniprince.data.AuthUser;
+import com.example.aniprince.data.Fs;
+import com.example.aniprince.data.model.Donation;
+import com.example.aniprince.data.repo.DonationRepository;
+import com.example.aniprince.data.repo.HitPayRepository;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.List;
+
+/**
+ * Donate to the farmers through HitPay, the same way online orders are paid: the payment server
+ * makes the HitPay page, the customer pays there, and on return the app asks the server whether
+ * the money arrived. Customers only; farmers and staff never see the way in.
+ */
+public class DonateActivity extends AppCompatActivity {
+
+    static final long MIN_CENTAVOS = 2000;        // PHP 20, same as the server
+    static final long MAX_CENTAVOS = 5_000_000;   // PHP 50,000, same as the server
+    private static final String STATE_AWAITING = "awaitingDonationId";
+
+    private final DonationRepository donations = new DonationRepository();
+    private HitPayRepository hitpay;
+    private AuthUser user;
+
+    private View[] chips;
+    private long[] chipAmounts;
+    private View otherChip;
+    private EditText other;
+    private EditText message;
+    private Button donate;
+    /** Preset amount picked, or 0 when "Other" is picked (then the typed amount counts). */
+    private long preset = 10_000;
+    /** The donation whose HitPay page is open; checked when the customer comes back. */
+    private String awaitingDonationId;
+    private boolean busy;
+
+    static void open(Activity from) {
+        from.startActivity(new Intent(from, DonateActivity.class));
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_donate);
+        Ui.topBar(this, getString(R.string.donate_title));
+        hitpay = new HitPayRepository(getString(R.string.hitpay_server_url));
+        if (savedInstanceState != null) {
+            awaitingDonationId = savedInstanceState.getString(STATE_AWAITING);
+        }
+
+        chips = new View[]{findViewById(R.id.chip50), findViewById(R.id.chip100), findViewById(R.id.chip250),
+                findViewById(R.id.chip500), findViewById(R.id.chip1000)};
+        chipAmounts = new long[]{5_000, 10_000, 25_000, 50_000, 100_000};
+        otherChip = findViewById(R.id.chipOther);
+        other = findViewById(R.id.etOtherAmount);
+        message = findViewById(R.id.etMessage);
+        donate = findViewById(R.id.btnDonate);
+
+        for (int i = 0; i < chips.length; i++) {
+            long amount = chipAmounts[i];
+            chips[i].setOnClickListener(v -> pick(amount));
+        }
+        otherChip.setOnClickListener(v -> {
+            pick(0);
+            other.requestFocus();
+        });
+        other.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                refreshTotal();
+            }
+        });
+        TextView secure = findViewById(R.id.tvSecure);
+        secure.setCompoundDrawablesRelative(tinted(R.drawable.ic_lock, R.color.muted, 14), null, null, null);
+        donate.setOnClickListener(v -> start());
+        pick(preset);
+
+        Session.require(this, u -> {
+            if (!u.role().isBuyer()) {
+                finish();   // donations are for customers; farmers receive the fund
+                return;
+            }
+            user = u;
+            load();
+        });
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putString(STATE_AWAITING, awaitingDonationId);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (awaitingDonationId != null && user != null) {
+            String id = awaitingDonationId;
+            awaitingDonationId = null;
+            check(id);   // back from HitPay
+        }
+    }
+
+    // ------------------------------------------------------------------------------ amount
+
+    private void pick(long amount) {
+        preset = amount;
+        for (int i = 0; i < chips.length; i++) {
+            chips[i].setSelected(chipAmounts[i] == amount);
+        }
+        otherChip.setSelected(amount == 0);
+        other.setVisibility(amount == 0 ? View.VISIBLE : View.GONE);
+        refreshTotal();
+    }
+
+    /** The chosen amount in centavos, or -1 when "Other" has nothing usable typed. */
+    private long amount() {
+        if (preset > 0) {
+            return preset;
+        }
+        BigDecimal typed = Ui.number(other);
+        if (typed == null || typed.signum() <= 0 || typed.scale() > 2) {
+            return -1;
+        }
+        try {
+            return typed.movePointRight(2).setScale(0, RoundingMode.UNNECESSARY).longValueExact();
+        } catch (ArithmeticException e) {
+            return -1;
+        }
+    }
+
+    private void refreshTotal() {
+        long a = amount();
+        ((TextView) findViewById(R.id.tvTotal)).setText(a > 0 ? Ui.money(a) : "—");
+        if (!busy) {
+            donate.setText(a > 0 ? getString(R.string.donate_button, Ui.money(a)) : getString(R.string.donate_button_choose));
+            donate.setEnabled(a > 0);
+        }
+    }
+
+    // ----------------------------------------------------------------------------- payment
+
+    private void start() {
+        long a = amount();
+        if (a < MIN_CENTAVOS) {
+            Ui.toast(this, getString(R.string.donate_min));
+            return;
+        }
+        if (a > MAX_CENTAVOS) {
+            Ui.toast(this, getString(R.string.donate_max));
+            return;
+        }
+        setBusy(R.string.donate_button_opening);
+        hitpay.donate(a, Ui.text(message)).addOnCompleteListener(this, t -> {
+            if (!t.isSuccessful()) {
+                Ui.error(this, t.getException());
+                setIdle();
+                return;
+            }
+            openPage(t.getResult());
+        });
+    }
+
+    /** Finishes paying a donation that was started before (same HitPay page while it is open). */
+    private void resume(Donation d) {
+        if (busy) {
+            return;
+        }
+        setBusy(R.string.donate_button_opening);
+        hitpay.resumeDonation(d.getId()).addOnCompleteListener(this, t -> {
+            if (!t.isSuccessful()) {
+                Ui.error(this, t.getException());   // e.g. "already received"
+                setIdle();
+                load();
+                return;
+            }
+            openPage(t.getResult());
+        });
+    }
+
+    private void openPage(HitPayRepository.DonationCheckout c) {
+        try {
+            awaitingDonationId = c.donationId();
+            if (c.sandbox()) {
+                Ui.toast(this, getString(R.string.donate_sandbox));
+            }
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(c.url())));
+        } catch (ActivityNotFoundException e) {
+            awaitingDonationId = null;
+            Ui.toast(this, getString(R.string.order_hitpay_no_browser));
+            setIdle();
+            load();
+        }
+    }
+
+    private void check(String donationId) {
+        setBusy(R.string.donate_button_checking);
+        hitpay.checkDonation(donationId).addOnCompleteListener(this, t -> {
+            setIdle();
+            load();
+            if (!t.isSuccessful()) {
+                Ui.error(this, t.getException());
+                return;
+            }
+            HitPayRepository.DonationStatus s = t.getResult();
+            if (s.paid()) {
+                message.setText("");
+                thankYou(donationId, s.receiptNo());
+            } else {
+                new AlertDialog.Builder(this)
+                        .setMessage(R.string.donate_not_yet)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show();
+            }
+        });
+    }
+
+    private void thankYou(String donationId, String receiptNo) {
+        donations.mine(user).addOnCompleteListener(this, t -> {
+            long amount = amount();
+            if (t.isSuccessful()) {
+                for (Donation d : t.getResult()) {
+                    if (d.getId().equals(donationId)) {
+                        amount = d.getAmountCentavos();
+                    }
+                }
+            }
+            new AlertDialog.Builder(this)
+                    .setTitle(R.string.donate_thanks_title)
+                    .setMessage(getString(R.string.donate_thanks_message, Ui.money(Math.max(amount, 0)),
+                            receiptNo == null ? "" : receiptNo))
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show();
+        });
+    }
+
+    private void setBusy(int label) {
+        busy = true;
+        donate.setEnabled(false);
+        donate.setText(label);
+    }
+
+    private void setIdle() {
+        busy = false;
+        refreshTotal();
+    }
+
+    // ----------------------------------------------------------------------------- history
+
+    private void load() {
+        donations.mine(user).addOnCompleteListener(this, t -> {
+            LinearLayout list = findViewById(R.id.llDonations);
+            list.removeAllViews();
+            if (!t.isSuccessful()) {
+                // Rules not deployed yet, or offline: keep the form usable and just hide the history.
+                Ui.empty(this, list, true);
+                return;
+            }
+            render(list, t.getResult());
+        });
+    }
+
+    private void render(LinearLayout list, List<Donation> all) {
+        long given = 0;
+        for (Donation d : all) {
+            if (d.isPaid()) {
+                given += d.getAmountCentavos();
+            }
+            boolean paid = d.isPaid();
+            boolean test = d.getHitpayMode() != null && !"live".equals(d.getHitpayMode());
+            String when = Ui.date(paid && d.getPaidAt() != null ? d.getPaidAt() : d.getCreatedAt());
+            String sub = paid ? getString(R.string.donate_row_paid, when, d.getReceiptNo() == null ? "" : d.getReceiptNo())
+                    : getString(R.string.donate_row_pending, when);
+            String status = getString(paid ? R.string.donate_status_paid : R.string.donate_status_pending)
+                    + (test ? " · " + getString(R.string.donate_row_test) : "");
+            View row = Rows.row(list, Ui.money(d.getAmountCentavos()), sub, status);
+            TextView meta = row.findViewById(R.id.tvRowMeta);
+            meta.setTextColor(ContextCompat.getColor(this, paid ? R.color.leaf : R.color.gold_ink));
+            if (!paid) {
+                row.setOnClickListener(v -> resume(d));
+            }
+        }
+        Ui.empty(this, list, all.isEmpty());
+        TextView total = findViewById(R.id.tvGivenSoFar);
+        total.setText(getString(R.string.donate_given_so_far, Ui.money(given)));
+        total.setVisibility(given > 0 ? View.VISIBLE : View.GONE);
+    }
+
+    private Drawable tinted(int icon, int color, int sizeDp) {
+        Drawable d = ContextCompat.getDrawable(this, icon);
+        if (d == null) {
+            return null;
+        }
+        d = DrawableCompat.wrap(d.mutate());
+        DrawableCompat.setTint(d, ContextCompat.getColor(this, color));
+        int px = Ui.dp(this, sizeDp);
+        d.setBounds(0, 0, px, px);
+        return d;
+    }
+}
