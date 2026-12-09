@@ -31,9 +31,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:background="@drawable/bg_card"
-                android:elevation="@dimen/card_elevation"
-                android:outlineAmbientShadowColor="@color/shadow_ambient"
-                android:outlineSpotShadowColor="@color/shadow_spot"
+                android:tag="card"
                 android:padding="16dp"
                 android:layout_marginBottom="12dp">
 
@@ -123,9 +121,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:background="@drawable/bg_card"
-                android:elevation="@dimen/card_elevation"
-                android:outlineAmbientShadowColor="@color/shadow_ambient"
-                android:outlineSpotShadowColor="@color/shadow_spot"
+                android:tag="card"
                 android:padding="12dp" />
 
             <LinearLayout
@@ -133,9 +129,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:background="@drawable/bg_card"
-                android:elevation="@dimen/card_elevation"
-                android:outlineAmbientShadowColor="@color/shadow_ambient"
-                android:outlineSpotShadowColor="@color/shadow_spot"
+                android:tag="card"
                 android:padding="16dp"
                 android:layout_marginBottom="12dp"
                 android:layout_marginTop="12dp">
@@ -215,9 +209,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:background="@drawable/bg_card"
-                android:elevation="@dimen/card_elevation"
-                android:outlineAmbientShadowColor="@color/shadow_ambient"
-                android:outlineSpotShadowColor="@color/shadow_spot"
+                android:tag="card"
                 android:padding="16dp"
                 android:layout_marginBottom="12dp">
 
@@ -261,9 +253,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:background="@drawable/bg_card"
-                android:elevation="@dimen/card_elevation"
-                android:outlineAmbientShadowColor="@color/shadow_ambient"
-                android:outlineSpotShadowColor="@color/shadow_spot"
+                android:tag="card"
                 android:padding="12dp" />
 
             <LinearLayout

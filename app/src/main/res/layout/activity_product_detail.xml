@@ -91,9 +91,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:background="@drawable/bg_card"
-                android:elevation="@dimen/card_elevation"
-                android:outlineAmbientShadowColor="@color/shadow_ambient"
-                android:outlineSpotShadowColor="@color/shadow_spot"
+                android:tag="card"
                 android:padding="16dp"
                 android:layout_marginBottom="12dp"
                 android:layout_marginTop="12dp">
@@ -155,36 +153,66 @@
                     android:textStyle="bold"
                     android:layout_marginBottom="4dp" />
 
+                <!-- Quantity stepper: tap − / + to change by one unit, or type an amount. -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:gravity="center_vertical">
 
-                    <EditText
-                        android:id="@+id/etQty"
-                        android:layout_width="0dp"
-                        android:layout_height="52dp"
-                        android:layout_marginBottom="0dp"
-                        android:background="@drawable/bg_input"
-                        android:hint="@string/product_detail_quantity"
-                        android:importantForAutofill="no"
-                        android:inputType="numberDecimal"
-                        android:paddingStart="16dp"
-                        android:paddingEnd="16dp"
-                        android:textColor="@color/ink"
-                        android:textColorHint="@color/hint"
-                        android:textSize="14sp"
-                        android:layout_weight="1" />
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="56dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:background="@drawable/bg_stepper"
+                        android:padding="5dp">
+
+                        <ImageButton
+                            android:id="@+id/btnMinus"
+                            android:layout_width="46dp"
+                            android:layout_height="46dp"
+                            android:background="@drawable/bg_stepper_button"
+                            android:contentDescription="@string/product_detail_less"
+                            android:src="@drawable/ic_remove"
+                            app:tint="@color/stepper_icon" />
+
+                        <EditText
+                            android:id="@+id/etQty"
+                            android:layout_width="72dp"
+                            android:layout_height="match_parent"
+                            android:background="@android:color/transparent"
+                            android:gravity="center"
+                            android:hint="@string/product_detail_quantity_short"
+                            android:importantForAutofill="no"
+                            android:inputType="number"
+                            android:maxLength="5"
+                            android:padding="0dp"
+                            android:minHeight="0dp"
+                            android:textColor="@color/ink"
+                            android:textColorHint="@color/hint"
+                            android:textSize="20sp"
+                            android:fontFamily="@font/fraunces_semibold" />
+
+                        <ImageButton
+                            android:id="@+id/btnPlus"
+                            android:layout_width="46dp"
+                            android:layout_height="46dp"
+                            android:background="@drawable/bg_stepper_button"
+                            android:contentDescription="@string/product_detail_more"
+                            android:src="@drawable/ic_add"
+                            app:tint="@color/stepper_icon" />
+                    </LinearLayout>
 
                     <TextView
                         android:id="@+id/tvUnit"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
                         android:layout_height="wrap_content"
                         android:text=""
-                        android:textColor="@color/ink"
+                        android:textColor="@color/muted"
                         android:textSize="14sp"
-                        android:layout_marginStart="12dp" />
+                        android:layout_marginStart="14dp" />
                 </LinearLayout>
 
                 <TextView

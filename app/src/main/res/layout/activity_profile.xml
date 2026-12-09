@@ -15,9 +15,6 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:background="@drawable/bg_header"
-        android:elevation="6dp"
-        android:outlineAmbientShadowColor="@color/shadow_ambient"
-        android:outlineSpotShadowColor="@color/shadow_spot"
         android:gravity="center_horizontal"
         android:paddingStart="20dp"
         android:paddingEnd="20dp"
@@ -100,9 +97,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:background="@drawable/bg_card"
-                android:elevation="@dimen/card_elevation"
-                android:outlineAmbientShadowColor="@color/shadow_ambient"
-                android:outlineSpotShadowColor="@color/shadow_spot"
+                android:tag="card"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
                 android:paddingTop="14dp"
@@ -156,9 +151,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:background="@drawable/bg_card"
-                android:elevation="@dimen/card_elevation"
-                android:outlineAmbientShadowColor="@color/shadow_ambient"
-                android:outlineSpotShadowColor="@color/shadow_spot"
+                android:tag="card"
                 android:visibility="gone" />
 
             <TextView
@@ -176,9 +169,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:background="@drawable/bg_card"
-                android:elevation="@dimen/card_elevation"
-                android:outlineAmbientShadowColor="@color/shadow_ambient"
-                android:outlineSpotShadowColor="@color/shadow_spot" />
+                android:tag="card" />
 
             <Button
                 android:id="@+id/btnSignOut"

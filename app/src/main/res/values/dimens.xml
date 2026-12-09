@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Shared spacing and depth so every card, bar and sheet lifts off the white page the same way. -->
+<!-- Shared shape sizes. The app is flat: cards, bars and sheets have no elevation shadows. -->
 <resources>
-    <dimen name="card_elevation">3dp</dimen>
     <dimen name="card_radius">20dp</dimen>
-    <dimen name="bar_elevation">4dp</dimen>
-    <dimen name="nav_elevation">12dp</dimen>
 </resources>

@@ -11,9 +11,7 @@
     android:layout_weight="1"
     android:orientation="vertical"
     android:background="@drawable/bg_card"
-    android:elevation="@dimen/card_elevation"
-    android:outlineAmbientShadowColor="@color/shadow_ambient"
-    android:outlineSpotShadowColor="@color/shadow_spot"
+    android:tag="card"
     android:foreground="?attr/selectableItemBackground"
     android:clickable="true"
     android:focusable="true">
@@ -48,7 +46,6 @@
             android:layout_gravity="top|start"
             android:layout_margin="8dp"
             android:background="@drawable/bg_badge"
-            android:elevation="1dp"
             android:paddingStart="9dp"
             android:paddingEnd="9dp"
             android:paddingTop="3dp"

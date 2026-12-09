@@ -37,9 +37,7 @@
                     android:orientation="vertical"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card"
-                    android:elevation="@dimen/card_elevation"
-                    android:outlineAmbientShadowColor="@color/shadow_ambient"
-                    android:outlineSpotShadowColor="@color/shadow_spot"
+                    android:tag="card"
                     android:padding="12dp"
                     android:layout_margin="4dp">
 
@@ -67,9 +65,7 @@
                     android:orientation="vertical"
                     android:layout_weight="1"
                     android:background="@drawable/bg_card"
-                    android:elevation="@dimen/card_elevation"
-                    android:outlineAmbientShadowColor="@color/shadow_ambient"
-                    android:outlineSpotShadowColor="@color/shadow_spot"
+                    android:tag="card"
                     android:padding="12dp"
                     android:layout_margin="4dp">
 

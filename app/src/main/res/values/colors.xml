@@ -29,10 +29,6 @@
     <color name="line">#FFE4DFD5</color>
     <color name="line_soft">#FFEFEBE4</color>
 
-    <!-- Shadows (Android 9+ tints elevation shadows with these; older versions use black) -->
-    <color name="shadow_ambient">#FF2B2214</color>
-    <color name="shadow_spot">#FF2B2214</color>
-
     <!-- Text -->
     <color name="ink">#FF22261F</color>
     <color name="muted">#FF66675E</color>

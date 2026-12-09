@@ -152,7 +152,7 @@ final class Rows {
             int h = Ui.dp(parent.getContext(), 4);
             boolean first = parent.indexOfChild(row) == 0;
             row.setBackgroundResource(first ? 0 : R.drawable.bg_row_divider);
-            row.setElevation(0);
+            row.setTag(null);
             row.setPadding(h, v, h, v);
             ViewGroup.LayoutParams lp = row.getLayoutParams();
             if (lp instanceof ViewGroup.MarginLayoutParams m) {
@@ -163,10 +163,10 @@ final class Rows {
         return row;
     }
 
-    /** True when a parent up the tree is a lifted card (cards are the only raised views on a page). */
+    /** True when a parent up the tree is a card (cards carry android:tag="card"). */
     private static boolean insideCard(View v) {
         for (View p = v; p != null; p = p.getParent() instanceof View parent ? parent : null) {
-            if (p.getElevation() > 0) {
+            if ("card".equals(p.getTag())) {
                 return true;
             }
         }

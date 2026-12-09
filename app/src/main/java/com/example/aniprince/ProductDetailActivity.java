@@ -55,8 +55,11 @@ public class ProductDetailActivity extends AppCompatActivity {
             @Override
             public void afterTextChanged(Editable s) {
                 estimate();
+                updateStepper();
             }
         });
+        findViewById(R.id.btnMinus).setOnClickListener(v -> step(-1));
+        findViewById(R.id.btnPlus).setOnClickListener(v -> step(1));
         findViewById(R.id.btnAddToCart).setOnClickListener(v -> addToCart());
         Session.require(this, u -> {
             user = u;
@@ -105,6 +108,7 @@ public class ProductDetailActivity extends AppCompatActivity {
                     && p.getStatus() == ProductStatus.ACTIVE && p.isInStock();
             findViewById(R.id.llBuy).setVisibility(canBuy ? View.VISIBLE : View.GONE);
             ((EditText) findViewById(R.id.etQty)).setText(Qty.format(p.getMinOrderHundredths()));
+            updateStepper();
         });
     }
 
@@ -121,6 +125,42 @@ public class ProductDetailActivity extends AppCompatActivity {
         }
         long pct = Math.round((market - perKg) * 100.0 / market);
         return getString(R.string.product_detail_savings, Ui.money(market), Ui.money(perKg), pct);
+    }
+
+    /** Smallest whole amount a buyer can order (the minimum order, at least 1). */
+    private long minUnits() {
+        return Math.max(1, (product.getMinOrderHundredths() + 99) / 100);
+    }
+
+    /** Largest whole amount still available. */
+    private long maxUnits() {
+        return Math.max(0, product.getAvailableHundredths() / 100);
+    }
+
+    private long currentUnits() {
+        BigDecimal q = Ui.number(findViewById(R.id.etQty));
+        return q == null ? 0 : q.setScale(0, java.math.RoundingMode.DOWN).longValue();
+    }
+
+    /** − / + : one unit at a time, kept between the minimum order and what is in stock. */
+    private void step(int delta) {
+        if (product == null) {
+            return;
+        }
+        long next = Math.max(minUnits(), Math.min(maxUnits(), currentUnits() + delta));
+        EditText qty = findViewById(R.id.etQty);
+        qty.setText(String.valueOf(next));
+        qty.setSelection(qty.getText().length());
+    }
+
+    /** Greys out − at the minimum order and + when the amount reaches the stock left. */
+    private void updateStepper() {
+        if (product == null) {
+            return;
+        }
+        long q = currentUnits();
+        findViewById(R.id.btnMinus).setEnabled(q > minUnits());
+        findViewById(R.id.btnPlus).setEnabled(q < maxUnits());
     }
 
     private void estimate() {

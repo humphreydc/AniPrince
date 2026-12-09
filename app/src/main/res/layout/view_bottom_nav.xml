@@ -3,10 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
-    android:background="@drawable/bg_nav"
-    android:elevation="@dimen/nav_elevation"
-    android:outlineAmbientShadowColor="@color/shadow_ambient"
-    android:outlineSpotShadowColor="@color/shadow_spot">
+    android:background="@drawable/bg_nav">
 
     <LinearLayout
         android:id="@+id/navTab1"
