@@ -128,7 +128,7 @@ final class Rows {
         Ui.set(row, R.id.tvDate, a.getString(R.string.order_card_placed, Ui.date(o.getPlacedAt()),
                 o.getItemCount(), o.getItemCount() == 1 ? "" : "s"));
 
-        // Status: tinted pill and a matching icon in the same colour.
+        // Status: tinted pill and a matching icon tile.
         int bg = Ui.statusBackground(st);
         int ink = a.getColor(statusInk(st));
         TextView status = row.findViewById(R.id.tvStatus);
@@ -136,6 +136,7 @@ final class Rows {
         status.setBackgroundResource(bg);
         status.setTextColor(ink);
         android.widget.ImageView icon = row.findViewById(R.id.ivStatus);
+        icon.setBackgroundResource(bg);
         icon.setImageResource(statusIcon(o));
         icon.setColorFilter(ink);
 
