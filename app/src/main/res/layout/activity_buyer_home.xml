@@ -131,7 +131,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="190dp"
+                    android:minHeight="150dp"
                     android:gravity="bottom"
                     android:orientation="vertical"
                     android:padding="18dp">
