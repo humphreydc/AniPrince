@@ -14,7 +14,6 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
 import com.example.aniprince.data.AuthUser;
@@ -32,7 +31,7 @@ import java.util.List;
  * makes the HitPay page, the customer pays there, and on return the app asks the server whether
  * the money arrived. Customers only; farmers and staff never see the way in.
  */
-public class DonateActivity extends AppCompatActivity {
+public class DonateActivity extends BaseActivity {
 
     static final long MIN_CENTAVOS = 2000;        // PHP 20, same as the server
     static final long MAX_CENTAVOS = 5_000_000;   // PHP 50,000, same as the server

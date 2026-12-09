@@ -9,7 +9,6 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.aniprince.data.AuthUser;
 import com.example.aniprince.data.model.Order;
@@ -24,7 +23,7 @@ import java.util.Locale;
  * number or buyer name. Opening one gives Cash received and Collected, and each tap records who
  * did it. Everything else (accepting, preparing, refunds, payouts) is on the website.
  */
-public class PickupActivity extends AppCompatActivity {
+public class PickupActivity extends BaseActivity {
 
     private final OrderRepository orders = new OrderRepository();
     private List<Order> ready = List.of();

@@ -9,7 +9,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -22,7 +21,7 @@ import com.example.aniprince.data.repo.AuthRepository;
  * reset page, where the person picks a new password, then they log in here as usual. Works for
  * farmer accounts the co-op created too, since those are ordinary email/password accounts.
  */
-public class ForgotPasswordActivity extends AppCompatActivity {
+public class ForgotPasswordActivity extends BaseActivity {
 
     /** Optional email to prefill (whatever was typed on the login screen). */
     public static final String EXTRA_EMAIL = "email";

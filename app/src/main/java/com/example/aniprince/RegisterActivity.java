@@ -10,7 +10,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -26,7 +25,7 @@ import com.google.android.gms.tasks.Task;
  * the FARMER role already set (see FIREBASE_SETUP.md), and firestore.rules refuse any other role
  * from the app.
  */
-public class RegisterActivity extends AppCompatActivity {
+public class RegisterActivity extends BaseActivity {
 
     /** Set when a signed-in person has no profile yet (the app closed mid sign-up). */
     public static final String EXTRA_FINISH = "finish_registration";

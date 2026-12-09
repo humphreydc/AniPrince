@@ -7,7 +7,6 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.aniprince.data.AuthUser;
 import com.example.aniprince.data.model.InventoryMovement;
@@ -24,7 +23,7 @@ import com.example.aniprince.data.repo.OrderRepository;
  * One screen for three simple lists: notifications, a buyer's transaction records, and market
  * prices (co-op prices next to DA / PSA reference prices).
  */
-public class ListActivity extends AppCompatActivity {
+public class ListActivity extends BaseActivity {
 
     private static final String EXTRA_MODE = "mode";
     private static final String NOTIFICATIONS = "notifications";

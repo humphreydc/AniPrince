@@ -9,7 +9,6 @@ import android.widget.RadioGroup;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.aniprince.data.AuthUser;
 import com.example.aniprince.data.Commands;
@@ -35,7 +34,7 @@ import java.util.Map;
  * Checkout: delivery or pickup, address, payment method, note, and a preview of each farm's order
  * computed with the same rules the order uses. Placing the order re-checks everything in Firestore.
  */
-public class CheckoutActivity extends AppCompatActivity {
+public class CheckoutActivity extends BaseActivity {
 
     private final AuthRepository auth = new AuthRepository();
     private final OrderRepository orders = new OrderRepository();

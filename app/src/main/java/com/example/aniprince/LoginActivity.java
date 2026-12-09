@@ -8,7 +8,6 @@ import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -21,7 +20,7 @@ import com.example.aniprince.data.repo.AuthRepository;
  * whose accounts the co-op creates with the FARMER role already set, go to the farm dashboard.
  * Also offers "Forgot password?" (reset email) and "Continue with Google".
  */
-public class LoginActivity extends AppCompatActivity {
+public class LoginActivity extends BaseActivity {
 
     private final AuthRepository auth = new AuthRepository();
     private EditText etEmail;

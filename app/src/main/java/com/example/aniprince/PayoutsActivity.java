@@ -6,7 +6,6 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.aniprince.data.AuthUser;
 import com.example.aniprince.data.domain.SalesReport;
@@ -21,7 +20,7 @@ import com.example.aniprince.data.repo.FarmerRepository;
 import java.util.List;
 
 /** Payouts: what the co-op has paid the farmer, what is still pending, and each payout. Read-only. */
-public class PayoutsActivity extends AppCompatActivity {
+public class PayoutsActivity extends BaseActivity {
 
     private final FarmerRepository farmer = new FarmerRepository();
 

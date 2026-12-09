@@ -59,9 +59,21 @@ public final class Commands {
      * What a person may change on their own profile (firestore.rules allow only these). Null leaves a
      * value as it is. Farm details, payout details and the role are managed by the association.
      */
+    /**
+     * Changes to one's own profile. For every field null means "leave as is"; for photoUrl,
+     * birthDate, gender and bio an empty string clears it.
+     */
     public record ProfileUpdate(String fullName, String phone, String photoUrl, Boolean isBusiness,
-                                String businessName) {
+                                String businessName, String birthDate, String gender, String bio) {
+
+        public static ProfileUpdate photo(String url) {
+            return new ProfileUpdate(null, null, url, null, null, null, null, null);
+        }
     }
+
+    /** Gender choices on the profile (stored as shown). */
+    public static final java.util.List<String> GENDERS =
+            java.util.List.of("Female", "Male", "Non-binary", "Prefer not to say");
 
     public record NewAddress(String label, String recipientName, String phone, String street, String barangay,
                              String municipality, String province, String postalCode, String notes) {

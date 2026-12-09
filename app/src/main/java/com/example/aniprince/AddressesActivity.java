@@ -4,14 +4,13 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.LinearLayout;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.aniprince.data.AuthUser;
 import com.example.aniprince.data.model.Address;
 import com.example.aniprince.data.repo.AuthRepository;
 
 /** Saved delivery addresses: add and delete. Past orders keep their own copy. */
-public class AddressesActivity extends AppCompatActivity {
+public class AddressesActivity extends BaseActivity {
 
     private final AuthRepository auth = new AuthRepository();
     private AuthUser user;

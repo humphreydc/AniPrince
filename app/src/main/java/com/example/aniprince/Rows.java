@@ -7,7 +7,10 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import com.example.aniprince.data.domain.Qty;
+import com.example.aniprince.data.model.FulfillmentMethod;
 import com.example.aniprince.data.model.Order;
+import com.example.aniprince.data.model.OrderStatus;
+import com.example.aniprince.data.model.PaymentStatus;
 import com.example.aniprince.data.model.OrderLine;
 import com.example.aniprince.data.model.Product;
 
@@ -115,20 +118,145 @@ final class Rows {
         return null;
     }
 
+    /** Items shown on an order card before "+ N more". */
+    private static final int ORDER_CARD_ITEMS = 3;
+
     static View order(Activity a, ViewGroup parent, Order o) {
         View row = Ui.inflate(parent, R.layout.item_order);
-        Ui.set(row, R.id.tvOrderNo, o.getOrderNo());
-        Ui.set(row, R.id.tvParty, o.getFarmName() != null ? o.getFarmName()
-                : (o.getFulfillment() == null ? "" : Ui.fulfillment(o.getFulfillment())
-                + (o.getOrderReceiptNo() == null ? "" : " · " + o.getOrderReceiptNo())));
-        Ui.set(row, R.id.tvItems, summary(o));
-        Ui.set(row, R.id.tvDate, Ui.date(o.getPlacedAt()));
-        Ui.set(row, R.id.tvTotal, Ui.money(o.getTotalCentavos()));
+        OrderStatus st = o.getStatus();
+        Ui.set(row, R.id.tvOrderNo, a.getString(R.string.order_card_number, o.getOrderNo()));
+        Ui.set(row, R.id.tvDate, a.getString(R.string.order_card_placed, Ui.date(o.getPlacedAt()),
+                o.getItemCount(), o.getItemCount() == 1 ? "" : "s"));
+
+        // Status: tinted pill and a matching icon tile.
+        int bg = Ui.statusBackground(st);
+        int ink = a.getColor(statusInk(st));
         TextView status = row.findViewById(R.id.tvStatus);
-        status.setText(Ui.status(o.getStatus()));
-        status.setBackgroundResource(Ui.statusBackground(o.getStatus()));
+        status.setText(Ui.status(st));
+        status.setBackgroundResource(bg);
+        status.setTextColor(ink);
+        android.widget.ImageView icon = row.findViewById(R.id.ivStatus);
+        icon.setBackgroundResource(bg);
+        icon.setImageResource(statusIcon(o));
+        icon.setColorFilter(ink);
+
+        // Progress track for orders still moving.
+        View track = row.findViewById(R.id.llTrack);
+        int step = step(st);
+        if (step < 0) {
+            track.setVisibility(View.GONE);
+        } else {
+            android.widget.LinearLayout bars = row.findViewById(R.id.llTrackBars);
+            for (int i = 0; i < 4; i++) {
+                View seg = new View(a);
+                seg.setBackgroundResource(i <= step ? R.drawable.bg_track_on : R.drawable.bg_track_off);
+                android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(0,
+                        ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+                if (i > 0) lp.setMarginStart(Ui.dp(a, 4));
+                bars.addView(seg, lp);
+            }
+            Ui.set(row, R.id.tvTrackNote, trackNote(a, o));
+        }
+
+        // Items with their own totals.
+        android.widget.LinearLayout items = row.findViewById(R.id.llItems);
+        int shown = 0;
+        int total = 0;
+        for (String id : o.getProductIds()) {
+            OrderLine l = o.getItems().get(id);
+            if (l == null) {
+                continue;
+            }
+            total++;
+            if (shown >= ORDER_CARD_ITEMS) {
+                continue;
+            }
+            shown++;
+            View line = LayoutInflater.from(a).inflate(R.layout.item_order_line, items, false);
+            ((android.widget.ImageView) line.findViewById(R.id.ivLineIcon)).setImageResource(Ui.categoryIcon(l.getCategory()));
+            Ui.set(line, R.id.tvLineName, l.getProductName());
+            Ui.set(line, R.id.tvLineQty, "× " + Ui.qty(l.getQuantityHundredths(), l.getUnit()));
+            Ui.set(line, R.id.tvLineTotal, Ui.money(l.getLineTotalCentavos()));
+            items.addView(line);
+        }
+        if (total > shown) {
+            TextView more = new TextView(a);
+            more.setText(a.getString(R.string.order_card_more, total - shown));
+            more.setTextColor(a.getColor(R.color.muted));
+            more.setTextSize(12);
+            more.setPadding(Ui.dp(a, 34), Ui.dp(a, 2), 0, Ui.dp(a, 2));
+            items.addView(more);
+        }
+
+        // Footer: how it reaches the buyer, payment, total.
+        TextView party = row.findViewById(R.id.tvParty);
+        boolean delivery = o.getFulfillment() == FulfillmentMethod.DELIVERY;
+        party.setText(delivery ? a.getString(R.string.order_card_delivery) : a.getString(R.string.order_card_pickup));
+        android.graphics.drawable.Drawable d = a.getDrawable(delivery ? R.drawable.ic_truck : R.drawable.ic_store);
+        if (d != null) {
+            d = d.mutate();
+            d.setTint(a.getColor(R.color.leaf));
+            int sz = Ui.dp(a, 16);
+            d.setBounds(0, 0, sz, sz);
+            party.setCompoundDrawablesRelative(d, null, null, null);
+        }
+        String paid = Ui.paymentStatus(o.getPaymentStatus());
+        String method = Ui.payment(o.getPaymentMethod());
+        Ui.set(row, R.id.tvPaid, method.isEmpty() ? paid : method + " · " + paid);
+        TextView paidView = row.findViewById(R.id.tvPaid);
+        paidView.setTextColor(a.getColor(o.getPaymentStatus() == PaymentStatus.PAID ? R.color.leaf : R.color.muted));
+        Ui.set(row, R.id.tvTotal, Ui.money(o.getTotalCentavos()));
         row.setOnClickListener(v -> OrderDetailActivity.open(a, o.getId()));
         return row;
+    }
+
+    /** 0 placed, 1 accepted, 2 on the way / ready, 3 completed; -1 for rejected or cancelled. */
+    private static int step(OrderStatus s) {
+        if (s == null) return 0;
+        return switch (s) {
+            case PENDING -> 0;
+            case ACCEPTED -> 1;
+            case OUT_FOR_DELIVERY, READY_FOR_PICKUP -> 2;
+            case COMPLETED -> 3;
+            case REJECTED, CANCELLED -> -1;
+        };
+    }
+
+    private static String trackNote(Activity a, Order o) {
+        OrderStatus s = o.getStatus();
+        if (s == null) return "";
+        return switch (s) {
+            case PENDING -> a.getString(R.string.order_track_pending);
+            case ACCEPTED -> a.getString(R.string.order_track_accepted);
+            case OUT_FOR_DELIVERY -> a.getString(R.string.order_track_delivery);
+            case READY_FOR_PICKUP -> a.getString(R.string.order_track_pickup);
+            case COMPLETED -> a.getString(R.string.order_track_done, Ui.date(o.getCompletedAt()));
+            default -> "";
+        };
+    }
+
+    private static int statusIcon(Order o) {
+        OrderStatus s = o.getStatus();
+        if (s == null) return R.drawable.ic_schedule;
+        return switch (s) {
+            case PENDING -> R.drawable.ic_schedule;
+            case ACCEPTED -> R.drawable.ic_check;
+            case OUT_FOR_DELIVERY -> R.drawable.ic_truck;
+            case READY_FOR_PICKUP -> R.drawable.ic_store;
+            case COMPLETED -> R.drawable.ic_check;
+            case REJECTED, CANCELLED -> R.drawable.ic_close;
+        };
+    }
+
+    /** Text colour that goes with Ui.statusBackground(). */
+    static int statusInk(OrderStatus s) {
+        if (s == null) return R.color.gold_ink;
+        return switch (s) {
+            case PENDING -> R.color.gold_ink;
+            case ACCEPTED, OUT_FOR_DELIVERY, READY_FOR_PICKUP -> R.color.info;
+            case COMPLETED -> R.color.leaf_dark;
+            case REJECTED, CANCELLED -> R.color.danger;
+        };
     }
 
     /** Same as {@link #row(ViewGroup, String, String, String)} with the category icon before the title. */

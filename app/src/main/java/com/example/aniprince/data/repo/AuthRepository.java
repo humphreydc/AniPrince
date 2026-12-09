@@ -187,6 +187,36 @@ public class AuthRepository {
                     p.setPhone(phone(cmd.phone()));
                     fields.put("phone", p.getPhone());
                 }
+                if (cmd.birthDate() != null) {
+                    String day = Fs.clean(cmd.birthDate(), 10);
+                    if (day != null) {
+                        java.time.LocalDate born;
+                        try {
+                            born = java.time.LocalDate.parse(day);
+                        } catch (java.time.format.DateTimeParseException e) {
+                            throw AppException.invalid("Birthday must be a date like 1990-05-21");
+                        }
+                        int age = java.time.Period.between(born, java.time.LocalDate.now()).getYears();
+                        if (born.isAfter(java.time.LocalDate.now()) || age > 120) {
+                            throw AppException.invalid("Check the birthday");
+                        }
+                    }
+                    p.setBirthDate(day);
+                    fields.put("birthDate", day);
+                }
+                if (cmd.gender() != null) {
+                    String g = Fs.clean(cmd.gender(), 30);
+                    if (g != null && !Commands.GENDERS.contains(g)) {
+                        throw AppException.invalid("Choose a gender from the list");
+                    }
+                    p.setGender(g);
+                    fields.put("gender", g);
+                }
+                if (cmd.bio() != null) {
+                    String bio = Fs.clean(cmd.bio(), 200);
+                    p.setBio(bio);
+                    fields.put("bio", bio);
+                }
                 if (cmd.photoUrl() != null) {
                     String url = Fs.clean(cmd.photoUrl(), 500);
                     if (url != null && !url.startsWith("https://")) {

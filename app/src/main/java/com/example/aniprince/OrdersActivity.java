@@ -3,8 +3,8 @@ package com.example.aniprince;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.aniprince.data.AuthUser;
 import com.example.aniprince.data.model.Order;
@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Set;
 
 /** The buyer's orders, filtered by status. Farmers have no orders screen; the co-op handles orders. */
-public class OrdersActivity extends AppCompatActivity {
+public class OrdersActivity extends BaseActivity {
 
     private final OrderRepository orders = new OrderRepository();
     private List<Order> all = new ArrayList<>();
@@ -74,8 +74,22 @@ public class OrdersActivity extends AppCompatActivity {
                 return;
             }
             all = t.getResult();
+            summary();
             show();
         });
+    }
+
+    /** Header line: how many orders are moving and what was spent on completed ones. */
+    private void summary() {
+        int live = 0;
+        long spent = 0;
+        for (Order o : all) {
+            if (o.getStatus() == OrderStatus.COMPLETED) spent += o.getTotalCentavos();
+            else if (o.getStatus() != null && !o.getStatus().isFinal()) live++;
+        }
+        TextView line = findViewById(R.id.tvOrdersSummary);
+        line.setText(getString(R.string.orders_summary, live, Ui.money(spent)));
+        line.setVisibility(all.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
     private void filter(View chip, Set<OrderStatus> statuses) {

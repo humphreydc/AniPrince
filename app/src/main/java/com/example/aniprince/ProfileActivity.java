@@ -13,7 +13,6 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.drawable.DrawableCompat;
 
@@ -31,11 +30,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Account details and the menu to everything account-related, including sign out. */
-public class ProfileActivity extends AppCompatActivity {
+public class ProfileActivity extends BaseActivity {
 
     private final AuthRepository auth = new AuthRepository();
     private AuthUser user;
     private UserProfile profile;
+    private final com.example.aniprince.data.repo.OrderRepository orders =
+            new com.example.aniprince.data.repo.OrderRepository();
+
+    /** System photo picker (no storage permission needed). */
+    private final androidx.activity.result.ActivityResultLauncher<androidx.activity.result.PickVisualMediaRequest>
+            pickPhoto = registerForActivityResult(
+                    new androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia(), uri -> {
+                        if (uri != null) uploadPhoto(uri);
+                    });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,6 +51,7 @@ public class ProfileActivity extends AppCompatActivity {
         setContentView(R.layout.activity_profile);
         Refresh.attach(this, this::refresh);
         Ui.insets(this);
+        findViewById(R.id.flAvatar).setOnClickListener(v -> choosePhoto());
     }
 
     @Override
@@ -72,6 +81,14 @@ public class ProfileActivity extends AppCompatActivity {
         View root = findViewById(R.id.main);
         String name = profile.getFullName() == null ? "" : profile.getFullName();
         Ui.set(root, R.id.tvAvatar, initials(name));
+        ImageView photo = findViewById(R.id.ivAvatar);
+        String photoUrl = profile.getPhotoUrl();
+        if (photoUrl != null && !photoUrl.isEmpty()) {
+            photo.setVisibility(View.VISIBLE);
+            com.bumptech.glide.Glide.with(this).load(photoUrl).circleCrop().into(photo);
+        } else {
+            photo.setVisibility(View.GONE);
+        }
         Ui.set(root, R.id.tvName, name);
         String email = profile.getEmail() == null ? "" : profile.getEmail();
         Ui.set(root, R.id.tvEmail, email);
@@ -131,7 +148,191 @@ public class ProfileActivity extends AppCompatActivity {
                 detail(details, R.string.profile_label_business, b.getBusinessName());
             }
         }
+        personal(details);
         findViewById(R.id.hsCrops).setVisibility(crops.getChildCount() == 0 ? View.GONE : View.VISIBLE);
+    }
+
+    /** Birthday with age, gender, about me and member-since, for every role. */
+    private void personal(LinearLayout details) {
+        String born = profile.getBirthDate();
+        if (born != null && !born.isEmpty()) {
+            try {
+                java.time.LocalDate d = java.time.LocalDate.parse(born);
+                int age = java.time.Period.between(d, java.time.LocalDate.now()).getYears();
+                detail(details, R.string.profile_label_age, getString(R.string.profile_age_value, age,
+                        d.format(java.time.format.DateTimeFormatter.ofPattern("MMMM d, yyyy"))));
+            } catch (java.time.format.DateTimeParseException ignored) {
+                detail(details, R.string.profile_label_age, born);
+            }
+        }
+        detail(details, R.string.profile_label_gender, profile.getGender());
+        detail(details, R.string.profile_label_bio, profile.getBio());
+        if (profile.getCreatedAt() != null) {
+            detail(details, R.string.profile_label_member_since,
+                    new java.text.SimpleDateFormat("MMMM yyyy", java.util.Locale.US).format(profile.getCreatedAt().toDate()));
+        }
+    }
+
+    // ------------------------------------------------------------------ profile photo
+
+    private void choosePhoto() {
+        if (profile == null) {
+            return;
+        }
+        boolean hasPhoto = profile.getPhotoUrl() != null && !profile.getPhotoUrl().isEmpty();
+        if (!hasPhoto) {
+            launchPicker();
+            return;
+        }
+        String[] choices = {getString(R.string.profile_photo_change), getString(R.string.profile_photo_remove)};
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.profile_change_photo)
+                .setItems(choices, (d, which) -> {
+                    if (which == 0) launchPicker();
+                    else removePhoto();
+                })
+                .show();
+    }
+
+    private void launchPicker() {
+        pickPhoto.launch(new androidx.activity.result.PickVisualMediaRequest.Builder()
+                .setMediaType(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                .build());
+    }
+
+    /** Shrinks the picture to 720 px, uploads it to users/{uid}/avatar.jpg and saves its link. */
+    private void uploadPhoto(android.net.Uri uri) {
+        android.app.Dialog spinner = Busy.screen(this);
+        String uid = user.uid();
+        com.example.aniprince.data.Fs.background(() -> PhotoResize.jpeg(getContentResolver(), uri, 720))
+                .continueWithTask(t -> {
+                    com.google.firebase.storage.StorageReference ref = com.google.firebase.storage.FirebaseStorage
+                            .getInstance().getReference("users/" + uid + "/avatar.jpg");
+                    com.google.firebase.storage.StorageMetadata meta = new com.google.firebase.storage.StorageMetadata.Builder()
+                            .setContentType("image/jpeg").build();
+                    return ref.putBytes(t.getResult(), meta).continueWithTask(u -> {
+                        if (!u.isSuccessful()) throw u.getException();
+                        return ref.getDownloadUrl();
+                    });
+                })
+                .continueWithTask(t -> auth.updateProfile(user, Commands.ProfileUpdate.photo(t.getResult().toString())))
+                .addOnCompleteListener(this, t -> {
+                    spinner.dismiss();
+                    if (t.isSuccessful()) {
+                        profile = t.getResult();
+                        render();
+                        Ui.toast(this, getString(R.string.profile_photo_saved));
+                    } else {
+                        Ui.error(this, t.getException());
+                    }
+                });
+    }
+
+    private void removePhoto() {
+        android.app.Dialog spinner = Busy.screen(this);
+        auth.updateProfile(user, Commands.ProfileUpdate.photo("")).addOnCompleteListener(this, t -> {
+            spinner.dismiss();
+            if (t.isSuccessful()) {
+                profile = t.getResult();
+                render();
+                com.google.firebase.storage.FirebaseStorage.getInstance()
+                        .getReference("users/" + user.uid() + "/avatar.jpg").delete();
+            } else {
+                Ui.error(this, t.getException());
+            }
+        });
+    }
+
+    // ------------------------------------------------------------------ settings
+
+    private void settings() {
+        LinearLayout list = findViewById(R.id.llSettings);
+        list.removeAllViews();
+        String[] sizes = getResources().getStringArray(R.array.text_size_names);
+        int current = 0;
+        for (int i = 0; i < BaseActivity.TEXT_SCALES.length; i++) {
+            if (Math.abs(BaseActivity.TEXT_SCALES[i] - BaseActivity.textScale(this)) < 0.01f) current = i;
+        }
+        item(list, R.drawable.ic_text_size, getString(R.string.settings_text_size), sizes[current], this::chooseTextSize);
+        item(list, R.drawable.ic_lock, getString(R.string.settings_password), getString(R.string.settings_password_hint),
+                this::changePassword);
+        item(list, R.drawable.ic_help, getString(R.string.settings_help), getString(R.string.settings_help_hint),
+                this::showHelp);
+        item(list, R.drawable.ic_info, getString(R.string.settings_about), getString(R.string.settings_about_hint,
+                appVersion()), this::showAbout);
+    }
+
+    private void chooseTextSize() {
+        String[] sizes = getResources().getStringArray(R.array.text_size_names);
+        int current = 0;
+        for (int i = 0; i < BaseActivity.TEXT_SCALES.length; i++) {
+            if (Math.abs(BaseActivity.TEXT_SCALES[i] - BaseActivity.textScale(this)) < 0.01f) current = i;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.settings_text_size)
+                .setSingleChoiceItems(sizes, current, (d, which) -> {
+                    d.dismiss();
+                    BaseActivity.setTextScale(this, BaseActivity.TEXT_SCALES[which]);
+                    // Start the screens again so every one picks up the new size.
+                    Intent again = new Intent(this, ProfileActivity.class);
+                    again.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(again);
+                    finish();
+                    Transitions.fade(this);
+                })
+                .show();
+    }
+
+    private void changePassword() {
+        String email = profile == null ? null : profile.getEmail();
+        if (email == null || email.isEmpty()) {
+            Ui.toast(this, getString(R.string.settings_password_no_email));
+            return;
+        }
+        Ui.confirm(this, getString(R.string.settings_password), getString(R.string.settings_password_question, email),
+                getString(R.string.settings_password_send), () -> {
+                    android.app.Dialog spinner = Busy.screen(this);
+                    auth.sendPasswordReset(email).addOnCompleteListener(this, t -> {
+                        spinner.dismiss();
+                        if (t.isSuccessful()) Ui.toast(this, getString(R.string.settings_password_sent, email));
+                        else Ui.error(this, t.getException());
+                    });
+                });
+    }
+
+    /** Where and when to reach the co-op, from the association's settings. */
+    private void showHelp() {
+        android.app.Dialog spinner = Busy.screen(this);
+        orders.settings().addOnCompleteListener(this, t -> {
+            spinner.dismiss();
+            StringBuilder b = new StringBuilder(getString(R.string.settings_help_intro));
+            if (t.isSuccessful() && t.getResult() != null) {
+                com.example.aniprince.data.model.Settings st = t.getResult();
+                if (st.pickupAddress() != null) b.append("\n\n").append(getString(R.string.settings_help_address, st.pickupAddress()));
+                if (st.pickupHours() != null) b.append("\n").append(getString(R.string.settings_help_hours, st.pickupHours()));
+            }
+            new AlertDialog.Builder(this)
+                    .setTitle(R.string.settings_help)
+                    .setMessage(b.toString())
+                    .setPositiveButton(R.string.common_ok, null)
+                    .show();
+        });
+    }
+
+    private void showAbout() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.settings_about)
+                .setMessage(getString(R.string.settings_about_body, appVersion()))
+                .setPositiveButton(R.string.common_ok, null)
+                .show();
+    }
+
+    private String appVersion() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            return "";
+        }
     }
 
     /** Adds a label / value line to the details card; skips empty values. */
@@ -222,6 +423,8 @@ public class ProfileActivity extends AppCompatActivity {
         item(account, R.drawable.ic_notifications, getString(R.string.profile_notifications), getString(R.string.profile_hint_notifications),
                 () -> ListActivity.openNotifications(this));
 
+        settings();
+
         findViewById(R.id.btnSignOut).setOnClickListener(v -> Ui.confirm(this, getString(R.string.profile_sign_out),
                 getString(R.string.profile_sign_out_question), getString(R.string.profile_sign_out),
                 () -> Session.signOut(this)));
@@ -246,6 +449,13 @@ public class ProfileActivity extends AppCompatActivity {
         View v = LayoutInflater.from(this).inflate(R.layout.dialog_profile, null, false);
         ((EditText) v.findViewById(R.id.etFullName)).setText(profile.getFullName());
         ((EditText) v.findViewById(R.id.etPhone)).setText(profile.getPhone());
+        TextView birthday = v.findViewById(R.id.etBirthday);
+        birthday.setText(profile.getBirthDate());
+        birthday.setOnClickListener(x -> pickBirthday(birthday));
+        TextView gender = v.findViewById(R.id.etGender);
+        gender.setText(profile.getGender());
+        gender.setOnClickListener(x -> pickGender(gender));
+        ((EditText) v.findViewById(R.id.etBio)).setText(profile.getBio());
         boolean buyer = profile.getRole() != null && profile.getRole().isBuyer();
         if (buyer) {
             v.findViewById(R.id.llBusiness).setVisibility(View.VISIBLE);
@@ -267,6 +477,33 @@ public class ProfileActivity extends AppCompatActivity {
                 .show();
     }
 
+    /** Birthday picker: today at the latest, opening on the saved date or 30 years ago. */
+    private void pickBirthday(TextView field) {
+        java.time.LocalDate start;
+        try {
+            start = java.time.LocalDate.parse(field.getText().toString().trim());
+        } catch (java.time.format.DateTimeParseException e) {
+            start = java.time.LocalDate.now().minusYears(30);
+        }
+        android.app.DatePickerDialog d = new android.app.DatePickerDialog(this,
+                (picker, y, m, day) -> field.setText(java.time.LocalDate.of(y, m + 1, day).toString()),
+                start.getYear(), start.getMonthValue() - 1, start.getDayOfMonth());
+        d.getDatePicker().setMaxDate(System.currentTimeMillis());
+        d.show();
+    }
+
+    private void pickGender(TextView field) {
+        String[] choices = Commands.GENDERS.toArray(new String[0]);
+        int current = Commands.GENDERS.indexOf(field.getText().toString().trim());
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.profile_gender_hint)
+                .setSingleChoiceItems(choices, current, (d, which) -> {
+                    field.setText(choices[which]);
+                    d.dismiss();
+                })
+                .show();
+    }
+
     private void save(View v, boolean buyer) {
         Boolean isBusiness = null;
         String businessName = null;
@@ -276,7 +513,10 @@ public class ProfileActivity extends AppCompatActivity {
         }
         android.app.Dialog spinner = Busy.screen(this);
         auth.updateProfile(user, new Commands.ProfileUpdate(Ui.text(v.findViewById(R.id.etFullName)),
-                Ui.text(v.findViewById(R.id.etPhone)), null, isBusiness, businessName)).addOnCompleteListener(this, t -> {
+                Ui.text(v.findViewById(R.id.etPhone)), null, isBusiness, businessName,
+                ((TextView) v.findViewById(R.id.etBirthday)).getText().toString().trim(),
+                ((TextView) v.findViewById(R.id.etGender)).getText().toString().trim(),
+                Ui.text(v.findViewById(R.id.etBio)))).addOnCompleteListener(this, t -> {
             spinner.dismiss();
             if (t.isSuccessful()) {
                 profile = t.getResult();

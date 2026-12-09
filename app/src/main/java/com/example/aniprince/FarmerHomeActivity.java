@@ -5,7 +5,6 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.LinearLayout;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.aniprince.data.AuthUser;
 import com.example.aniprince.data.domain.SalesReport;
@@ -29,7 +28,7 @@ import java.util.TimeZone;
  * listed, this week's earnings, low stock and the best-selling products this week. Farmers cannot
  * add or change products here; the co-op does that.
  */
-public class FarmerHomeActivity extends AppCompatActivity {
+public class FarmerHomeActivity extends BaseActivity {
 
     private final AuthRepository auth = new AuthRepository();
     private final ProductRepository products = new ProductRepository();

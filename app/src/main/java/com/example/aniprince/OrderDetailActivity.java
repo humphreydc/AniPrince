@@ -10,7 +10,6 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 import com.example.aniprince.data.AuthUser;
 import com.example.aniprince.data.Fs;
 import com.example.aniprince.data.domain.OrderTransitions;
@@ -35,7 +34,7 @@ import java.util.function.Supplier;
  * and hand the order over. Everything else happens on the association's website. Farmers never see
  * orders, which hold the buyer's name and address.
  */
-public class OrderDetailActivity extends AppCompatActivity {
+public class OrderDetailActivity extends BaseActivity {
 
     private static final String EXTRA_ID = "orderId";
     private static final String EXTRA_PAY = "payNow";

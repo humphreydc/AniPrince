@@ -7,7 +7,6 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.FileProvider;
 
 import com.example.aniprince.data.AuthUser;
@@ -26,7 +25,7 @@ import java.util.TimeZone;
  * My Sales: what the farmer sold and earned today, this week, this month or this year, per
  * product and category, with a PDF export. Totals only: buyers and orders stay with the co-op.
  */
-public class SalesReportActivity extends AppCompatActivity {
+public class SalesReportActivity extends BaseActivity {
 
     private final ReportRepository reports = new ReportRepository();
     private AuthUser user;

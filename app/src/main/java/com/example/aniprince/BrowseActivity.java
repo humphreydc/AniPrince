@@ -8,7 +8,6 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.aniprince.data.Commands;
 import com.example.aniprince.data.domain.BrowseSort;
@@ -19,7 +18,7 @@ import com.example.aniprince.data.repo.ProductRepository;
 import java.util.List;
 
 /** Search products, narrow them by category, and sort them. Only products in stock are listed. */
-public class BrowseActivity extends AppCompatActivity {
+public class BrowseActivity extends BaseActivity {
 
     private static final String EXTRA_QUERY = "query";
     private static final String EXTRA_CATEGORY = "category";

@@ -4,7 +4,6 @@ import android.os.Bundle;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.aniprince.data.AuthUser;
 import com.example.aniprince.data.Commands;
@@ -15,7 +14,7 @@ import com.example.aniprince.data.repo.OrderRepository;
 import com.example.aniprince.data.repo.ProductRepository;
 
 /** Buyer home: search, the four categories, and the newest products in stock. */
-public class BuyerHomeActivity extends AppCompatActivity {
+public class BuyerHomeActivity extends BaseActivity {
 
     private final ProductRepository products = new ProductRepository();
     private final OrderRepository orders = new OrderRepository();

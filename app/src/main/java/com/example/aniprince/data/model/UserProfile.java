@@ -32,6 +32,10 @@ public class UserProfile {
     private String gcashNumber;
     private String gcashName;
     private Boolean mustChangePassword;
+    /** Optional personal details the person adds on their profile. */
+    private String birthDate;   // yyyy-MM-dd
+    private String gender;      // one of Commands.GENDERS
+    private String bio;         // short "about me"
 
     public UserProfile() {
         // Required by the Firestore object mapper.
@@ -171,5 +175,29 @@ public class UserProfile {
 
     public void setMustChangePassword(Boolean mustChangePassword) {
         this.mustChangePassword = mustChangePassword;
+    }
+
+    public String getBirthDate() {
+        return birthDate;
+    }
+
+    public void setBirthDate(String birthDate) {
+        this.birthDate = birthDate;
+    }
+
+    public String getGender() {
+        return gender;
+    }
+
+    public void setGender(String gender) {
+        this.gender = gender;
+    }
+
+    public String getBio() {
+        return bio;
+    }
+
+    public void setBio(String bio) {
+        this.bio = bio;
     }
 }

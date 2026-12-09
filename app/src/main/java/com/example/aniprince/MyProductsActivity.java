@@ -6,7 +6,6 @@ import android.widget.CheckBox;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.aniprince.data.AuthUser;
 import com.example.aniprince.data.model.Product;
@@ -18,7 +17,7 @@ import com.example.aniprince.data.repo.ProductRepository;
  * The farmer's products as the co-op listed them: price and stock, read-only. The co-op sets
  * prices and stock; the farmer can only offer more through a harvest notice.
  */
-public class MyProductsActivity extends AppCompatActivity {
+public class MyProductsActivity extends BaseActivity {
 
     private final ProductRepository products = new ProductRepository();
     private AuthUser user;

@@ -112,6 +112,17 @@ describe('accounts and roles', () => {
     await assertSucceeds(updateDoc(doc(db, 'users', BUYER), { isBusiness: true, businessName: 'Kusina ni Maria', updatedAt: serverTimestamp() }));
   });
 
+  it('lets a person add a photo, birthday, gender and bio to their own profile', async () => {
+    const me = doc(as(BUYER), 'users', BUYER);
+    await assertSucceeds(updateDoc(me, { birthDate: '1990-05-21', gender: 'Female', bio: 'Buys for her carinderia',
+      photoUrl: 'https://firebasestorage.googleapis.com/x.jpg', updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(as(FARMER), 'users', FARMER), { gender: 'Male', birthDate: '1968-01-02', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(me, { gender: 'Robot', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(me, { birthDate: 'May 21', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(me, { bio: 'x'.repeat(201), updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(me, { birthDate: null, gender: null, bio: null, photoUrl: null, updatedAt: serverTimestamp() }));
+  });
+
   it('lets staff create farmers but only an admin create staff', async () => {
     const farmerProfile = { role: 'FARMER', fullName: 'Lito', phone: '09175550000', email: 'lito@x.ph',
       farmProfile: farm('Lito Farm'), payoutMethod: 'GCASH', gcashNumber: '09175550000', gcashName: 'Lito' };

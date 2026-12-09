@@ -6,7 +6,6 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.aniprince.data.AuthUser;
 import com.example.aniprince.data.Fs;
@@ -24,7 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** The cart: change quantities, remove items, see problems before checkout. */
-public class CartActivity extends AppCompatActivity {
+public class CartActivity extends BaseActivity {
 
     /** A cart row with its product read fresh (null when the product no longer exists). */
     record Line(CartItem item, Product product) {

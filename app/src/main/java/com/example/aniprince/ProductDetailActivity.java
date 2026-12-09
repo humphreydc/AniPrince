@@ -9,7 +9,6 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.aniprince.data.AuthUser;
 import com.example.aniprince.data.domain.Money;
@@ -22,7 +21,7 @@ import com.example.aniprince.data.repo.ProductRepository;
 import java.math.BigDecimal;
 
 /** One product: photo, price, bulk price, stock, harvest date, and Add to cart for buyers. */
-public class ProductDetailActivity extends AppCompatActivity {
+public class ProductDetailActivity extends BaseActivity {
 
     private static final String EXTRA_ID = "productId";
 
