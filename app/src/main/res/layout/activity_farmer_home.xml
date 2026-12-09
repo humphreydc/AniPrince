@@ -62,9 +62,8 @@
             android:layout_width="42dp"
             android:layout_height="42dp"
             android:layout_marginStart="12dp"
-            android:background="@drawable/bg_circle_translucent"
             android:contentDescription="@string/farmer_home_notifications"
-            android:padding="10dp"
+            android:padding="5dp"
             android:src="@drawable/ic_bell"
             app:tint="@color/white" />
     </LinearLayout>
@@ -325,8 +324,7 @@
                         android:layout_width="52dp"
                         android:layout_height="52dp"
                         android:src="@drawable/ic_store"
-                        android:background="@drawable/bg_circle_light"
-                        android:padding="14dp"
+                        android:padding="7dp"
                         android:importantForAccessibility="no"
                         app:tint="@color/leaf" />
 
@@ -358,8 +356,7 @@
                         android:layout_width="52dp"
                         android:layout_height="52dp"
                         android:src="@drawable/ic_bar_chart"
-                        android:background="@drawable/bg_circle_light"
-                        android:padding="14dp"
+                        android:padding="7dp"
                         android:importantForAccessibility="no"
                         app:tint="@color/leaf" />
 
@@ -391,8 +388,7 @@
                         android:layout_width="52dp"
                         android:layout_height="52dp"
                         android:src="@drawable/ic_payments"
-                        android:background="@drawable/bg_circle_light"
-                        android:padding="14dp"
+                        android:padding="7dp"
                         android:importantForAccessibility="no"
                         app:tint="@color/leaf" />
 
@@ -431,8 +427,7 @@
                         android:layout_width="52dp"
                         android:layout_height="52dp"
                         android:src="@drawable/ic_sell"
-                        android:background="@drawable/bg_circle_light"
-                        android:padding="14dp"
+                        android:padding="7dp"
                         android:importantForAccessibility="no"
                         app:tint="@color/leaf" />
 
@@ -464,8 +459,7 @@
                         android:layout_width="52dp"
                         android:layout_height="52dp"
                         android:src="@drawable/ic_agriculture"
-                        android:background="@drawable/bg_circle_light"
-                        android:padding="14dp"
+                        android:padding="7dp"
                         android:importantForAccessibility="no"
                         app:tint="@color/leaf" />
 
@@ -497,8 +491,7 @@
                         android:layout_width="52dp"
                         android:layout_height="52dp"
                         android:src="@drawable/ic_notifications"
-                        android:background="@drawable/bg_circle_light"
-                        android:padding="14dp"
+                        android:padding="7dp"
                         android:importantForAccessibility="no"
                         app:tint="@color/leaf" />
 

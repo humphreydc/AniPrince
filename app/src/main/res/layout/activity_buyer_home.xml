@@ -53,9 +53,8 @@
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:layout_marginStart="8dp"
-                android:background="@drawable/bg_circle_translucent"
                 android:contentDescription="@string/farmer_home_notifications"
-                android:padding="10dp"
+                android:padding="5dp"
                 android:src="@drawable/ic_bell"
                 app:tint="@color/white" />
         </LinearLayout>
@@ -199,8 +198,7 @@
                         android:layout_width="52dp"
                         android:layout_height="52dp"
                         android:src="@drawable/ic_cat_vegetables"
-                        android:background="@drawable/bg_circle_light"
-                        android:padding="13dp"
+                        android:padding="6dp"
                         android:importantForAccessibility="no" />
 
                     <TextView
@@ -229,8 +227,7 @@
                         android:layout_width="52dp"
                         android:layout_height="52dp"
                         android:src="@drawable/ic_cat_fruits"
-                        android:background="@drawable/bg_circle_light"
-                        android:padding="13dp"
+                        android:padding="6dp"
                         android:importantForAccessibility="no" />
 
                     <TextView
@@ -259,8 +256,7 @@
                         android:layout_width="52dp"
                         android:layout_height="52dp"
                         android:src="@drawable/ic_cat_grains"
-                        android:background="@drawable/bg_circle_light"
-                        android:padding="13dp"
+                        android:padding="6dp"
                         android:importantForAccessibility="no" />
 
                     <TextView
@@ -289,8 +285,7 @@
                         android:layout_width="52dp"
                         android:layout_height="52dp"
                         android:src="@drawable/ic_cat_root_crops"
-                        android:background="@drawable/bg_circle_light"
-                        android:padding="13dp"
+                        android:padding="6dp"
                         android:importantForAccessibility="no" />
 
                     <TextView
