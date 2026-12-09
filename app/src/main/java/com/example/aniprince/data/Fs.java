@@ -73,6 +73,29 @@ public final class Fs {
     }
 
     /** A message fit to show the person for a failed task. */
+    /**
+     * Photo upload problems, worded so the person (or the co-op admin) knows what to fix. The code at
+     * the end helps when they report it.
+     */
+    private static String storageMessage(com.google.firebase.storage.StorageException e) {
+        int code = e.getErrorCode();
+        String text = switch (code) {
+            case com.google.firebase.storage.StorageException.ERROR_BUCKET_NOT_FOUND,
+                 com.google.firebase.storage.StorageException.ERROR_PROJECT_NOT_FOUND ->
+                    "Photo storage is not set up yet. Ask the co-op admin to turn on Firebase Storage.";
+            case com.google.firebase.storage.StorageException.ERROR_NOT_AUTHORIZED ->
+                    "The photo could not be saved: storage refused it. Ask the co-op admin to publish the storage rules.";
+            case com.google.firebase.storage.StorageException.ERROR_NOT_AUTHENTICATED ->
+                    "Sign in again, then try the photo once more.";
+            case com.google.firebase.storage.StorageException.ERROR_QUOTA_EXCEEDED ->
+                    "Photo storage is full or not on a paid plan. Ask the co-op admin.";
+            case com.google.firebase.storage.StorageException.ERROR_RETRY_LIMIT_EXCEEDED ->
+                    "No connection. Check your internet and try again.";
+            default -> "The photo could not be uploaded.";
+        };
+        return text + " (storage " + code + "/" + e.getHttpResultCode() + ")";
+    }
+
     public static String message(Exception e) {
         for (Throwable c = e; c != null; c = c.getCause()) {
             if (c instanceof AppException app) {
@@ -86,6 +109,13 @@ public final class Fs {
             }
             if (c instanceof FirebaseTooManyRequestsException) {
                 return "Too many tries. Wait a few minutes, then try again.";
+            }
+            if (c instanceof com.google.firebase.storage.StorageException se) {
+                return storageMessage(se);
+            }
+            if (c instanceof java.io.IOException io && io.getMessage() != null
+                    && !(c instanceof java.net.SocketException)) {
+                return io.getMessage();   // e.g. "That file is not a picture" from PhotoResize
             }
             if (c instanceof FirebaseFirestoreException fe) {
                 return switch (fe.getCode()) {
