@@ -314,7 +314,7 @@
     <string name="settings_about">About AniPrince</string>
     <string name="settings_about_hint">Version %1$s</string>
     <string name="settings_about_body">AniPrince %1$s\n\nThe co-op\'s marketplace: fresh harvest from local farmers at fair prices, with every sale going back to the farm.</string>
-    <string name="orders_summary">%1$d in progress · %2$s spent on completed orders</string>
+    <string name="orders_summary">%1$d in progress</string>
     <string name="order_card_number">Order %1$s</string>
     <string name="order_card_placed">%1$s · %2$d item%3$s</string>
     <string name="order_card_more">+ %1$d more</string>

@@ -79,17 +79,15 @@ public class OrdersActivity extends BaseActivity {
         });
     }
 
-    /** Header line: how many orders are moving and what was spent on completed ones. */
+    /** Header line: how many orders are still moving (hidden when none are). */
     private void summary() {
         int live = 0;
-        long spent = 0;
         for (Order o : all) {
-            if (o.getStatus() == OrderStatus.COMPLETED) spent += o.getTotalCentavos();
-            else if (o.getStatus() != null && !o.getStatus().isFinal()) live++;
+            if (o.getStatus() != null && !o.getStatus().isFinal()) live++;
         }
         TextView line = findViewById(R.id.tvOrdersSummary);
-        line.setText(getString(R.string.orders_summary, live, Ui.money(spent)));
-        line.setVisibility(all.isEmpty() ? View.GONE : View.VISIBLE);
+        line.setText(getString(R.string.orders_summary, live));
+        line.setVisibility(live == 0 ? View.GONE : View.VISIBLE);
     }
 
     private void filter(View chip, Set<OrderStatus> statuses) {
