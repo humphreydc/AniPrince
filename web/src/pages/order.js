@@ -144,8 +144,8 @@ export function deliveryBadge(o) {
   const d = DELIVERY[o.deliveryStatus];
   if (!d) return null;
   const tries = o.deliveryAttempt ?? 1;
-  // After a failed try the courier can go again: "Courier has it, try 2".
-  return badge(tries > 1 && ['PICKED_UP', 'DELIVERED', 'FAILED'].includes(o.deliveryStatus) ? `${d[0]}, try ${tries}` : d[0], d[1]);
+  // After a failed try the courier can go again: "Courier has it, attempt 2".
+  return badge(tries > 1 && ['PICKED_UP', 'DELIVERED', 'FAILED'].includes(o.deliveryStatus) ? `${d[0]}, attempt ${tries}` : d[0], d[1]);
 }
 
 /** Delivery orders: who delivers it, and how it is going. Staff hand it to a courier here. */
@@ -158,7 +158,7 @@ function courierCard(ctx, o) {
     h('dt', 'Courier'), h('dd', o.courierName ?? '', o.courierPhone ? [' · ', h('a', { href: `tel:${o.courierPhone}` }, o.courierPhone)] : null),
     h('dt', 'Assigned'), h('dd', dateTime(o.courierAssignedAt)),
     h('dt', 'Progress'), h('dd', deliveryBadge(o), o.deliveryUpdatedAt ? h('span', { class: 'sub' }, dateTime(o.deliveryUpdatedAt)) : null),
-    o.deliveryNote ? [h('dt', o.deliveryStatus === 'FAILED' ? 'Courier note' : 'Last failed try'), h('dd', o.deliveryNote)] : null)
+    o.deliveryNote ? [h('dt', o.deliveryStatus === 'FAILED' ? 'Courier note' : 'Last failed attempt'), h('dd', o.deliveryNote)] : null)
     : h('p', { class: 'muted small' }, open ? 'No courier yet. Pick one so they get the address and contact number in the app.' : 'No courier was assigned.');
   if (!open) return h('div', { class: 'card card-pad' }, head, info);
   if (!couriers.length) {
