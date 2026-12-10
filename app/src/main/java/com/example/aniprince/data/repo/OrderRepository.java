@@ -456,6 +456,35 @@ public class OrderRepository {
     }
 
     /**
+     * After "Couldn't deliver", the courier sets out again: back to on the way, attempt number up by
+     * one. The last reason stays as the note so the courier and staff can see what happened.
+     */
+    public Task<Void> courierRetry(AuthUser user, String orderId) {
+        return Fs.background(() -> {
+            AuthUser c = user.requireCourier();
+            DocumentReference ref = db.collection(Fs.ORDERS).document(orderId);
+            Fs.await(db.runTransaction((Transaction.Function<Void>) tx -> {
+                Order order = tx.get(ref).toObject(Order.class);
+                if (order == null) {
+                    throw AppException.notFound("Order");
+                }
+                if (!DELIVERY_FAILED.equals(order.getDeliveryStatus())) {
+                    throw AppException.invalid("This delivery is not marked as failed");
+                }
+                Map<String, Object> changes = new HashMap<>();
+                changes.put("deliveryStatus", DELIVERY_PICKED_UP);
+                changes.put("deliveryAttempt", order.getDeliveryAttempt() + 1);
+                changes.put("deliveryUpdatedAt", FieldValue.serverTimestamp());
+                changes.put("updatedAt", FieldValue.serverTimestamp());
+                changes.put("updatedBy", c.uid());
+                tx.update(ref, changes);
+                return null;
+            }));
+            return null;
+        });
+    }
+
+    /**
      * The courier handed over a cash order and took the money: delivered and paid in one step, with
      * a payment receipt number (PR-…), a PAYMENT_RECEIVED record and a note to the buyer. Also used
      * when the order was marked delivered earlier and the cash is recorded afterwards.

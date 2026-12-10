@@ -181,3 +181,11 @@ export async function courierCashDelivered(db, uid, name, orderId) {
       read: false, createdAt: serverTimestamp() });
   });
 }
+
+/** The app's courier "Try again" after a failed delivery: on the way again, next attempt number. */
+export async function courierRetry(db, uid, orderId, attempt) {
+  return updateDoc(doc(db, 'orders', orderId), {
+    deliveryStatus: 'PICKED_UP', deliveryAttempt: attempt, deliveryUpdatedAt: serverTimestamp(),
+    updatedAt: serverTimestamp(), updatedBy: uid,
+  });
+}

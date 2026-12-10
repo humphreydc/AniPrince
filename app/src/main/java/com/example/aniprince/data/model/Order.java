@@ -70,6 +70,8 @@ public class Order {
     private String deliveryStatus;
     private String deliveryNote;
     private Timestamp deliveryUpdatedAt;
+    // Which try this is (missing = 1). Goes up when the courier tries again after FAILED.
+    private long deliveryAttempt;
     private Timestamp paidAt;
     private String paidByName;
     private String refundReceiptNo;
@@ -496,6 +498,15 @@ public class Order {
 
     public void setDeliveryStatus(String deliveryStatus) {
         this.deliveryStatus = deliveryStatus;
+    }
+
+    /** The delivery try in progress, 1 for the first. */
+    public long getDeliveryAttempt() {
+        return Math.max(1, deliveryAttempt);
+    }
+
+    public void setDeliveryAttempt(long deliveryAttempt) {
+        this.deliveryAttempt = deliveryAttempt;
     }
 
     public String getDeliveryNote() {

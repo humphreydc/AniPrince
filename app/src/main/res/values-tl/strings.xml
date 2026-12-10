@@ -575,6 +575,10 @@
     <string name="courier_paid">Bayad na, walang sisingilin</string>
     <string name="courier_cash_taken">Natanggap ang cash</string>
     <string name="courier_cash_delivered">Naihatid at bayad na</string>
+    <string name="courier_try_again">Subukan ulit</string>
+    <string name="courier_try_again_question">Ihahatid ulit ang %1$s kay %2$s? Makikitang papunta na, ika-%3$d na subok.</string>
+    <string name="courier_status_retry">Papunta ulit, ika-%1$d</string>
+    <string name="courier_last_try">Huling subok: %1$s</string>
     <string name="courier_receipt">Resibo %1$s</string>
     <string name="courier_cash_received">Natanggap ang bayad</string>
     <string name="courier_cash_question">Naiabot mo ba ang %1$s kay %2$s at natanggap ang %3$s na cash? Makakatanggap ng numero ng resibo ang mamimili.</string>
@@ -602,7 +606,7 @@
     <string name="tour_courier_2_title">Singilin ang tamang halaga</string>
     <string name="tour_courier_2_body">Sa mga order na cash, makikita sa delivery ang halagang sisingilin. Pagkabayad ng mamimili, pindutin ang Naihatid at bayad na. Bayad na ang mga order na online.</string>
     <string name="tour_courier_3_title">Markahan ang bawat hakbang</string>
-    <string name="tour_courier_3_body">Pindutin ang Nakuha ko na pag-alis mo sa co-op, tapos Naihatid na (o Naihatid at bayad na) o Hindi naihatid pagdating sa pinto. Makikita ulit ang gabay na ito sa Profile.</string>
+    <string name="tour_courier_3_body">Pindutin ang Nakuha ko na pag-alis mo sa co-op, tapos Naihatid na (o Naihatid at bayad na) pagdating sa pinto. Kung walang tao, pindutin ang Hindi naihatid, tapos Subukan ulit pagbalik mo. Makikita ulit ang gabay na ito sa Profile.</string>
 
     <!-- Labels from code (Ui, Browse, Pickup, Payouts) -->
     <string name="unit_pack">Pakete</string>

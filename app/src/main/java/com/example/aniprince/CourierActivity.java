@@ -135,7 +135,11 @@ public class CourierActivity extends BaseActivity {
         TextView note = card.findViewById(R.id.tvDeliveryNote);
         String when = o.getDeliveryUpdatedAt() != null ? Ui.date(o.getDeliveryUpdatedAt()) : "";
         String receipt = cashTaken ? getString(R.string.courier_receipt, o.getPaymentReceiptNo()) : null;
-        String noteText = join(receipt, o.getDeliveryNote(), when);
+        // On a later try the note still holds why the last one failed.
+        String why = o.getDeliveryNote() == null || o.getDeliveryNote().trim().isEmpty() ? null
+                : OrderRepository.DELIVERY_PICKED_UP.equals(o.getDeliveryStatus()) && o.getDeliveryAttempt() > 1
+                ? getString(R.string.courier_last_try, o.getDeliveryNote().trim()) : o.getDeliveryNote();
+        String noteText = join(receipt, why, when);
         note.setText(noteText);
         note.setVisibility(noteText.isEmpty() ? View.GONE : View.VISIBLE);
 
@@ -158,7 +162,17 @@ public class CourierActivity extends BaseActivity {
                     getString(R.string.courier_cash_received), () -> cash(next, o)));
             return;
         }
-        boolean pickedUp = OrderRepository.DELIVERY_PICKED_UP.equals(step) || OrderRepository.DELIVERY_FAILED.equals(step);
+        if (OrderRepository.DELIVERY_FAILED.equals(step)) {
+            // Nobody home (or similar): the courier can set out again later.
+            next.setText(R.string.courier_try_again);
+            card.findViewById(R.id.btnFailed).setVisibility(View.GONE);
+            int attempt = (int) o.getDeliveryAttempt() + 1;
+            next.setOnClickListener(v -> Ui.confirm(this, getString(R.string.courier_try_again),
+                    getString(R.string.courier_try_again_question, Rows.title(this, o), who, attempt),
+                    getString(R.string.courier_try_again), () -> retry(next, o)));
+            return;
+        }
+        boolean pickedUp = OrderRepository.DELIVERY_PICKED_UP.equals(step);
         int deliveredLabel = cashDue ? R.string.courier_cash_delivered : R.string.courier_delivered;
         next.setText(pickedUp ? deliveredLabel : R.string.courier_picked_up);
         next.setOnClickListener(v -> {
@@ -178,6 +192,19 @@ public class CourierActivity extends BaseActivity {
         card.findViewById(R.id.btnFailed).setOnClickListener(v -> askWhy(v, o));
     }
 
+    private void retry(View button, Order o) {
+        Busy.set(button, true);
+        orders.courierRetry(user, o.getId()).addOnCompleteListener(this, t -> {
+            Busy.set(button, false);
+            if (t.isSuccessful()) {
+                Ui.toast(this, getString(R.string.courier_updated));
+                load();
+            } else {
+                Ui.error(this, t.getException());
+            }
+        });
+    }
+
     /** Delivered and the buyer paid in cash: one save marks both and issues the receipt number. */
     private void cash(View button, Order o) {
         Busy.set(button, true);
@@ -192,7 +219,7 @@ public class CourierActivity extends BaseActivity {
         });
     }
 
-    /** Status pill: To pick up, On the way, Delivered, Not delivered, or Closed. */
+    /** Status pill: To pick up, On the way (or On the way, try N), Delivered, Not delivered, or Closed. */
     private void pill(TextView pill, Order o, boolean closed) {
         String s = o.getDeliveryStatus();
         int text;
@@ -202,6 +229,11 @@ public class CourierActivity extends BaseActivity {
             text = R.string.courier_status_delivered; bg = R.color.leaf_tint; ink = R.color.leaf_dark;
         } else if (closed) {
             text = R.string.courier_status_closed; bg = R.color.sand; ink = R.color.muted;
+        } else if (OrderRepository.DELIVERY_PICKED_UP.equals(s) && o.getDeliveryAttempt() > 1) {
+            pill.setText(getString(R.string.courier_status_retry, (int) o.getDeliveryAttempt()));
+            pill.setTextColor(getColor(R.color.info));
+            pill.setBackgroundTintList(ColorStateList.valueOf(getColor(R.color.info_tint)));
+            return;
         } else if (OrderRepository.DELIVERY_PICKED_UP.equals(s)) {
             text = R.string.courier_status_picked_up; bg = R.color.info_tint; ink = R.color.info;
         } else if (OrderRepository.DELIVERY_FAILED.equals(s)) {
