@@ -202,16 +202,28 @@ export function suggestedSellBy(category, receivedDay) {
 // ------------------------------------------------------------------ orders
 
 /** Which status changes staff may make, and what each one is called on a button. */
+/** A cash order whose money the courier collected on delivery (and still has to hand in). */
+export function courierHasCash(order) {
+  return order.paymentMethod === 'CASH' && !!order.courierId && order.paidBy === order.courierId
+    && order.paymentStatus === 'PAID';
+}
+
 export function staffMoves(order) {
   const s = order.status;
   const moves = [];
   if (s === 'PENDING') moves.push({ to: 'ACCEPTED', label: 'Accept' }, { to: 'REJECTED', label: 'Reject', reason: true, danger: true });
   if (s === 'ACCEPTED') {
-    if (order.fulfillment === 'DELIVERY') moves.push({ to: 'OUT_FOR_DELIVERY', label: 'Out for delivery' });
-    else moves.push({ to: 'READY_FOR_PICKUP', label: 'Ready for pickup' });
+    // With a courier, the courier's "I picked it up" in the app sets it out for delivery.
+    if (order.fulfillment === 'DELIVERY' && !order.courierId) moves.push({ to: 'OUT_FOR_DELIVERY', label: 'Out for delivery' });
+    else if (order.fulfillment !== 'DELIVERY') moves.push({ to: 'READY_FOR_PICKUP', label: 'Ready for pickup' });
   }
   if (s === 'OUT_FOR_DELIVERY' || s === 'READY_FOR_PICKUP') {
-    moves.push({ to: 'COMPLETED', label: s === 'READY_FOR_PICKUP' ? 'Collected' : 'Delivered', needsPaid: true });
+    // Cash the courier collected: staff confirm they got it from the courier, which completes the order.
+    if (courierHasCash(order) && !order.cashRemittedAt) {
+      moves.push({ to: 'COMPLETED', label: 'Cash received from courier', needsPaid: true, remit: true });
+    } else {
+      moves.push({ to: 'COMPLETED', label: s === 'READY_FOR_PICKUP' ? 'Collected' : 'Delivered', needsPaid: true });
+    }
   }
   if (['PENDING', 'ACCEPTED', 'OUT_FOR_DELIVERY', 'READY_FOR_PICKUP'].includes(s)) {
     moves.push({ to: 'CANCELLED', label: 'Cancel order', reason: true, danger: true });

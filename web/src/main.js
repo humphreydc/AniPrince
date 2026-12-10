@@ -6,7 +6,7 @@ import { initFirebase } from './firebase.js';
 import { makeApi } from './api/api.js';
 import { startStore, stopStore, store, on } from './store.js';
 import { h, clear, icon, toast, errorText, field } from './ui/dom.js';
-import { overdue } from './domain/core.js';
+import { overdue, peso } from './domain/core.js';
 
 import * as dashboard from './pages/dashboard.js';
 import * as intake from './pages/intake.js';
@@ -167,6 +167,7 @@ let shellEl;
 
 function startApp() {
   startStore(ctx.db);
+  watchCourierUpdates();
   const isAdmin = ctx.me.role === 'ADMIN';
   navEl = h('nav', { class: 'nav' });
   contentEl = h('main', { class: 'content', id: 'content' });
@@ -251,3 +252,30 @@ export function waitFor(keys) {
 }
 
 boot();
+
+// Staff hear about courier progress as it happens: a short note whenever a courier picks up,
+// delivers (and collects cash), or can't deliver an order. Nothing for staff to do until the end.
+let courierSeen = null;
+let courierOff = null;
+function watchCourierUpdates() {
+  courierOff?.();
+  courierSeen = null;
+  courierOff = on('orders', (orders) => {
+    const now = new Map(orders.filter((o) => o.courierId).map((o) => [o.id, `${o.deliveryStatus}|${o.paymentStatus}|${o.deliveryAttempt ?? 1}`]));
+    if (courierSeen) {
+      for (const o of orders) {
+        if (!o.courierId || !courierSeen.has(o.id) || courierSeen.get(o.id) === now.get(o.id)) continue;
+        const who = o.courierName ?? 'The courier';
+        const before = courierSeen.get(o.id).split('|');
+        const text = o.deliveryStatus === 'PICKED_UP' && (before[0] !== 'PICKED_UP' || before[2] !== String(o.deliveryAttempt ?? 1))
+          ? `${who} picked up ${o.orderNo}. It is on its way${(o.deliveryAttempt ?? 1) > 1 ? ` (attempt ${o.deliveryAttempt})` : ''}.`
+          : o.deliveryStatus === 'DELIVERED' && o.paymentMethod === 'CASH' && o.paymentStatus === 'PAID' && before[1] !== 'PAID'
+            ? `${who} delivered ${o.orderNo} and collected ${peso(o.totalCentavos)} in cash.`
+            : o.deliveryStatus === 'DELIVERED' && before[0] !== 'DELIVERED' ? `${who} delivered ${o.orderNo}.`
+              : o.deliveryStatus === 'FAILED' && before[0] !== 'FAILED' ? `${who} couldn't deliver ${o.orderNo}: ${o.deliveryNote ?? ''}` : null;
+        if (text) toast(text, o.deliveryStatus === 'FAILED' ? 'error' : 'ok');
+      }
+    }
+    courierSeen = now;
+  });
+}

@@ -47,6 +47,12 @@ function actionsCard(ctx, o) {
           message: m.to === 'CANCELLED' && o.status !== 'PENDING' ? 'The sold goods go back on sale.' : 'The reserved goods go back on sale.',
           onConfirm: (reason) => ctx.api.changeStatus(o.id, m.to, reason), success: `Order ${STATUS[m.to].toLowerCase()}.`,
         });
+      } else if (m.remit) {
+        confirmDialog({
+          title: `Cash received from ${o.courierName ?? 'the courier'}`, confirm: 'Cash received',
+          message: `Confirm ${o.courierName ?? 'the courier'} handed you ${peso(o.totalCentavos)} in cash for ${o.orderNo} (receipt ${o.paymentReceiptNo}). This completes the order.`,
+          onConfirm: () => ctx.api.changeStatus(o.id, m.to, null, { remit: true }), success: 'Cash confirmed. The order is complete.',
+        });
       } else if (m.needsPaid && o.paymentStatus !== 'PAID') {
         confirmDialog({ title: 'Payment needed first', message: o.paymentMethod === 'CASH' ? 'Mark the cash as received before completing the order.' : 'This order is paid online. It becomes paid once HitPay confirms the payment.', confirm: 'OK' });
       } else {
@@ -161,6 +167,10 @@ function courierCard(ctx, o) {
     o.deliveryNote ? [h('dt', o.deliveryStatus === 'FAILED' ? 'Courier note' : 'Last failed attempt'), h('dd', o.deliveryNote)] : null)
     : h('p', { class: 'muted small' }, open ? 'No courier yet. Pick one so they get the address and contact number in the app.' : 'No courier was assigned.');
   if (!open) return h('div', { class: 'card card-pad' }, head, info);
+  if (o.status === 'PENDING') {
+    return h('div', { class: 'card card-pad' }, head,
+      h('p', { class: 'muted small' }, 'Accept the order first. Then pick a courier and they get the delivery in the app.'));
+  }
   if (!couriers.length) {
     return h('div', { class: 'card card-pad' }, head, info,
       h('p', { class: 'muted small' }, 'No courier accounts yet. ', h('a', { href: '#/couriers' }, 'Create one'), '.'));
@@ -176,7 +186,11 @@ function courierCard(ctx, o) {
   const hint = o.deliveryStatus === 'DELIVERED'
     ? h('p', { class: 'small', style: 'margin-top:10px' }, o.paymentStatus === 'PAID' ? 'Delivered. You can complete the order now.'
       : 'Delivered, but the cash is not recorded yet. The courier taps Delivered & paid in the app.') : null;
-  return h('div', { class: 'card card-pad no-print' }, head, info, hint,
+  const remitted = o.cashRemittedAt
+    ? h('p', { class: 'small muted' }, `Cash handed in, confirmed by ${o.cashRemittedByName ?? 'staff'} ${dateTime(o.cashRemittedAt)}.`)
+    : (o.paymentMethod === 'CASH' && o.paidBy && o.paidBy === o.courierId
+      ? h('p', { class: 'small', style: 'margin-top:6px' }, `${o.courierName ?? 'The courier'} has the cash. When they hand it in, press Cash received from courier above.`) : null);
+  return h('div', { class: 'card card-pad no-print' }, head, info, hint, remitted,
     h('div', { class: 'row', style: 'margin-top:12px' }, pick, assign, remove));
 }
 

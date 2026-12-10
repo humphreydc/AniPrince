@@ -359,7 +359,7 @@ export function makeApi(F, db, getMe) {
    * movement, appends the status history, writes the transaction record, writes the farmer sales
    * lines when the order completes, and notifies the buyer.
    */
-  async function changeStatus(orderId, to, reason = null, { system = false } = {}) {
+  async function changeStatus(orderId, to, reason = null, { system = false, remit = false } = {}) {
     const m = me();
     const oRef = ref('orders', orderId);
     return F.runTransaction(db, async (tx) => {
@@ -370,6 +370,9 @@ export function makeApi(F, db, getMe) {
       const why = reason?.trim() || null;
       if ((to === 'REJECTED' || to === 'CANCELLED') && !why) fail('Give a reason. The buyer will see it.');
       if (why && why.length > 300) fail('Keep the reason under 300 characters.');
+      if (!system && !!move.remit !== !!remit) {
+        fail(remit ? 'This order has no courier cash to confirm.' : 'Confirm the cash you received from the courier first.');
+      }
       if (to === 'COMPLETED' && o.paymentStatus !== 'PAID') {
         fail(o.paymentMethod === 'CASH' ? 'Mark the cash as received first.'
           : 'The online payment is not confirmed by HitPay yet.');
@@ -409,6 +412,11 @@ export function makeApi(F, db, getMe) {
       if (to === 'OUT_FOR_DELIVERY' || to === 'READY_FOR_PICKUP') fields.dispatchedAt = now();
       if (to === 'REJECTED') { fields.rejectReason = why; fields.closedAt = now(); }
       if (to === 'CANCELLED') { fields.cancelReason = why; fields.closedAt = now(); }
+      if (remit) {
+        fields.cashRemittedAt = now();
+        fields.cashRemittedBy = m.uid;
+        fields.cashRemittedByName = m.name;
+      }
       if (to === 'COMPLETED') {
         fields.completedAt = now();
         fields.closedAt = now();
@@ -576,7 +584,7 @@ export function makeApi(F, db, getMe) {
   const OPEN = ['PENDING', 'ACCEPTED', 'OUT_FOR_DELIVERY', 'READY_FOR_PICKUP'];
 
   /**
-   * Hands a delivery order to a courier (or takes it back with courier = null). The courier sees it
+   * Hands an accepted delivery order to a courier (or takes it back with courier = null). The courier sees it
    * in the app with the buyer's name, phone and address, and reports picked up / delivered / failed.
    */
   async function assignCourier(orderId, courier) {
@@ -586,6 +594,7 @@ export function makeApi(F, db, getMe) {
       const o = await mustGet(tx, oRef, 'Order');
       if (o.fulfillment !== 'DELIVERY') fail('Only delivery orders get a courier.');
       if (!OPEN.includes(o.status)) fail('This order is closed.');
+      if (courier && o.status === 'PENDING') fail('Accept the order first. Couriers only get accepted orders.');
       if (courier) {
         const c = await mustGet(tx, ref('users', courier.id), 'Courier');
         if (c.role !== 'COURIER') fail('That account is not a courier.');

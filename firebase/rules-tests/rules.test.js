@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import * as F from 'firebase/firestore';
 import { makeApi } from '../../web/src/api/api.js';
-import { placeOrder, buyerCancel, collectAtPickup, courierUpdate, courierCashDelivered, courierRetry } from './buyer.js';
+import { placeOrder, buyerCancel, collectAtPickup, courierUpdate, courierCashDelivered, courierRetry, courierPickUp, completeRaw } from './buyer.js';
 
 const { doc, getDoc, getDocs, setDoc, updateDoc, writeBatch, serverTimestamp, Timestamp, collection, query, where, limit } = F;
 
@@ -681,8 +681,31 @@ describe('couriers', () => {
     assert.match(o.paymentReceiptNo, /^PR-/);
     assert.equal((await peek(`transactions/${orderId}-PAYMENT_RECEIVED`)).role, 'COURIER');
     await assertFails(courierCashDelivered(as(COURIER), COURIER, 'Carlo Rider', orderId));    // only once
-    await assertSucceeds(api(STAFF, 'Sam Staff').changeStatus(orderId, 'OUT_FOR_DELIVERY'));
-    await assertSucceeds(api(STAFF, 'Sam Staff').changeStatus(orderId, 'COMPLETED'));
+  });
+
+  it('flows: accept, courier picks up (on its way), delivered & paid, staff confirm the cash and complete', async () => {
+    const t = await listTomatoes(50);
+    const { orderId } = await placeOrder(as(BUYER), BUYER, [{ productId: t, units: 2 }], { fulfillment: 'DELIVERY' });
+    await assert.rejects(api(STAFF, 'Sam Staff').assignCourier(orderId, courier(COURIER)), /Accept the order first/);
+    const sdb = as(STAFF);
+    await assertFails(updateDoc(doc(sdb, 'orders', orderId), { courierId: COURIER, courierName: 'Carlo Rider', courierAssignedAt: serverTimestamp(),
+      deliveryStatus: 'ASSIGNED', updatedAt: serverTimestamp(), updatedBy: STAFF }));
+    await api(STAFF, 'Sam Staff').changeStatus(orderId, 'ACCEPTED');
+    await assertSucceeds(api(STAFF, 'Sam Staff').assignCourier(orderId, courier(COURIER)));
+    await assert.rejects(api(STAFF, 'Sam Staff').changeStatus(orderId, 'OUT_FOR_DELIVERY'), /can't be moved/);
+    await assertFails(courierPickUp(as(COURIER2), COURIER2, 'Dina', orderId));
+    await assertSucceeds(courierPickUp(as(COURIER), COURIER, 'Carlo Rider', orderId));
+    let o = await peek(`orders/${orderId}`);
+    assert.equal(o.status, 'OUT_FOR_DELIVERY');
+    assert.equal(o.deliveryStatus, 'PICKED_UP');
+    await assertSucceeds(courierCashDelivered(as(COURIER), COURIER, 'Carlo Rider', orderId));
+    // completing without confirming the courier's cash is refused, by the website and by the rules
+    await assert.rejects(api(STAFF, 'Sam Staff').changeStatus(orderId, 'COMPLETED'), /Confirm the cash/);
+    await assertFails(completeRaw(as(STAFF), STAFF, orderId));
+    await assertSucceeds(api(STAFF, 'Sam Staff').changeStatus(orderId, 'COMPLETED', null, { remit: true }));
+    o = await peek(`orders/${orderId}`);
+    assert.equal(o.status, 'COMPLETED');
+    assert.equal(o.cashRemittedBy, STAFF);
   });
 
   it('lets the courier try again after a failed delivery, counting attempts', async () => {
