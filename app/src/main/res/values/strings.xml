@@ -737,4 +737,46 @@
     <string name="unsold_search_hint">Search unsold goods</string>
     <string name="unsold_filter_all">All</string>
     <string name="unsold_no_match">No goods match your search or filter.</string>
+
+    <!-- Labels used from code (Ui, Browse, Cart, Pickup) so they follow the language setting -->
+    <string name="cart_issue_unavailable">No longer for sale. Remove it to check out.</string>
+    <string name="cart_issue_only_left">Only %1$s left. Lower the quantity.</string>
+    <string name="cart_issue_minimum">Minimum order is %1$s.</string>
+    <string name="unit_pack">Pack</string>
+    <string name="unit_kilogram">Kilogram (kg)</string>
+    <string name="unit_sack">Sack</string>
+    <string name="unit_bundle">Bundle</string>
+    <string name="unit_piece">Piece</string>
+    <string name="unit_tray">Tray</string>
+    <string name="unit_crate">Crate</string>
+    <string name="unit_dozen">Dozen</string>
+    <string name="status_pending">Pending</string>
+    <string name="status_accepted">Accepted</string>
+    <string name="status_rejected">Rejected</string>
+    <string name="status_cancelled">Cancelled</string>
+    <string name="status_out_for_delivery">Out for delivery</string>
+    <string name="status_ready_for_pickup">Ready for pickup</string>
+    <string name="status_completed">Completed</string>
+    <string name="pay_status_unpaid">Not paid yet</string>
+    <string name="pay_status_verification">Waiting for the association to check the old GCash payment</string>
+    <string name="pay_status_paid">Paid</string>
+    <string name="pay_status_refund_pending">Refund due to the buyer</string>
+    <string name="pay_status_refunded">Refunded</string>
+    <string name="pay_method_cash">Cash</string>
+    <string name="pay_method_online">Online (HitPay)</string>
+    <string name="fulfillment_delivery">Delivery</string>
+    <string name="fulfillment_pickup">Pickup</string>
+    <string name="payment_ref">%1$s · ref %2$s</string>
+    <string name="pickup_not_paid">%1$s · not paid yet</string>
+    <string name="sort_name">A to Z</string>
+    <string name="sort_price_low">Lowest price</string>
+    <string name="sort_price_high">Highest price</string>
+    <string name="sort_newest">Newest</string>
+
+    <!-- Language setting (Profile > Settings). The names stay the same in both languages. -->
+    <string name="settings_language">Language</string>
+    <string-array name="language_names">
+        <item>English</item>
+        <item>Tagalog</item>
+    </string-array>
 </resources>

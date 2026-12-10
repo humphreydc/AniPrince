@@ -85,13 +85,13 @@ public class BrowseActivity extends BaseActivity {
     }
 
     /** Short, friendly names for the sort choices (the enum labels are for reports). */
-    private static String sortName(BrowseSort s) {
-        return switch (s) {
-            case NAME -> "A to Z";
-            case PRICE_LOW -> "Lowest price";
-            case PRICE_HIGH -> "Highest price";
-            case NEWEST -> "Newest";
-        };
+    private String sortName(BrowseSort s) {
+        return getString(switch (s) {
+            case NAME -> R.string.sort_name;
+            case PRICE_LOW -> R.string.sort_price_low;
+            case PRICE_HIGH -> R.string.sort_price_high;
+            case NEWEST -> R.string.sort_newest;
+        });
     }
 
     private void showSort(TextView view) {

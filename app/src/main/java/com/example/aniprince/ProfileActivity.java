@@ -277,6 +277,9 @@ public class ProfileActivity extends BaseActivity {
             if (Math.abs(BaseActivity.TEXT_SCALES[i] - BaseActivity.textScale(this)) < 0.01f) current = i;
         }
         item(list, R.drawable.ic_text_size, getString(R.string.settings_text_size), sizes[current], this::chooseTextSize);
+        String[] languages = getResources().getStringArray(R.array.language_names);
+        item(list, R.drawable.ic_language, getString(R.string.settings_language),
+                languages[BaseActivity.isTagalog(this) ? 1 : 0], this::chooseLanguage);
         item(list, R.drawable.ic_lock, getString(R.string.settings_password), getString(R.string.settings_password_hint),
                 this::changePassword);
         item(list, R.drawable.ic_help, getString(R.string.settings_help), getString(R.string.settings_help_hint),
@@ -285,6 +288,28 @@ public class ProfileActivity extends BaseActivity {
             item(list, R.drawable.ic_tour, getString(R.string.settings_tour), getString(R.string.settings_tour_hint),
                     () -> TutorialActivity.open(this, user.role()));
         }
+    }
+
+    /** English or Tagalog for every screen; the screens start again so all of them switch. */
+    private void chooseLanguage() {
+        String[] languages = getResources().getStringArray(R.array.language_names);
+        int current = BaseActivity.isTagalog(this) ? 1 : 0;
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.settings_language)
+                .setSingleChoiceItems(languages, current, (d, which) -> {
+                    d.dismiss();
+                    BaseActivity.setLanguage(this, which == 1 ? BaseActivity.LANG_TAGALOG : BaseActivity.LANG_ENGLISH);
+                    if (which != current) restartScreens();
+                })
+                .show();
+    }
+
+    private void restartScreens() {
+        Intent again = new Intent(this, ProfileActivity.class);
+        again.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(again);
+        finish();
+        Transitions.fade(this);
     }
 
     private void chooseTextSize() {
@@ -299,11 +324,7 @@ public class ProfileActivity extends BaseActivity {
                     d.dismiss();
                     BaseActivity.setTextScale(this, BaseActivity.TEXT_SCALES[which]);
                     // Start the screens again so every one picks up the new size.
-                    Intent again = new Intent(this, ProfileActivity.class);
-                    again.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                    startActivity(again);
-                    finish();
-                    Transitions.fade(this);
+                    restartScreens();
                 })
                 .show();
     }

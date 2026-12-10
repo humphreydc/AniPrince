@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Tagalog text for farmers. BaseActivity switches a farmer's screens to this locale; customers,
-  couriers and staff keep the English in values/. Anything not listed here shows in English.
+  Tagalog text for the whole app. BaseActivity switches to this locale when the person picks
+  Tagalog in Profile > Settings > Language, and by default for farmers. Anything not listed here
+  shows in English, so every new string needs a Tagalog line here too.
 -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
 
@@ -202,4 +203,433 @@
     <string name="unsold_search_hint">Hanapin ang hindi naibenta</string>
     <string name="unsold_filter_all">Lahat</string>
     <string name="unsold_no_match">Walang tugma sa hinanap o pinili mo.</string>
+
+    <!-- ===== Everyone else's screens (customers, couriers, pickup staff), for the language setting ===== -->
+
+    <!-- Welcome, log in, sign up -->
+    <string name="username_hint">Email o numero ng cellphone</string>
+    <string name="password_hint">Password</string>
+    <string name="login_button">Mag-log in</string>
+    <string name="dont_have_account">Bago sa AniPrince? </string>
+    <string name="register">Gumawa ng account</string>
+    <string name="welcome_title">Mamili sa palengke ng co-op</string>
+    <string name="welcome_tagline">Sariwang ani mula sa mga lokal na magsasaka, sa patas na presyo ng co-op.</string>
+    <string name="welcome_get_started">Gumawa ng account</string>
+    <string name="welcome_have_account">Mag-log in</string>
+    <string name="register_title">Gumawa ng account mo</string>
+    <string name="register_subtitle">Mamili ng sariwang ani mula sa mga magsasaka ng co-op na malapit sa iyo.</string>
+    <string name="full_name_hint">Buong pangalan</string>
+    <string name="email_hint">Email</string>
+    <string name="phone_hint">Numero ng cellphone</string>
+    <string name="reg_password_hint">Password</string>
+    <string name="confirm_password_hint">Ulitin ang password</string>
+    <string name="register_button">Gumawa ng account</string>
+    <string name="already_have_account">May account ka na? </string>
+    <string name="register_login_link">Mag-log in</string>
+    <string name="business_name_hint">Pangalan ng negosyo</string>
+    <string name="passwords_do_not_match">Hindi magkapareho ang mga password</string>
+    <string name="finish_registration">Ilagay ang pangalan at numero ng cellphone mo para matapos ang pag-set up ng account</string>
+    <string name="welcome_feature_source_title">Diretso mula sa mga sakahan ng co-op</string>
+    <string name="welcome_feature_source_body">Gulay, prutas, bigas at lamang-ugat na itinanim ng mga kasaping magsasaka.</string>
+    <string name="welcome_feature_price_title">Patas at nakapaskil na presyo</string>
+    <string name="welcome_feature_price_body">Ang co-op ang nagtatakda ng presyong patas sa mga magsasaka.</string>
+    <string name="welcome_feature_delivery_title">Ipadeliver o kunin</string>
+    <string name="welcome_feature_delivery_body">Magbayad ng cash, o online gamit ang GCash, QR Ph o card.</string>
+    <string name="auth_farmer_tip_short">Magsasaka ng co-op? Mag-log in gamit ang account na ibinigay ng co-op.</string>
+    <string name="auth_back">Bumalik</string>
+    <string name="auth_show">Ipakita</string>
+    <string name="auth_hide">Itago</string>
+    <string name="auth_email_or_phone_example">ikaw@example.com o 09171234567</string>
+    <string name="auth_email_example">ikaw@example.com</string>
+    <string name="auth_password_placeholder">Ang password mo</string>
+    <string name="auth_password_rule">Hindi bababa sa 8 titik</string>
+    <string name="auth_password_again">I-type ulit ang password mo</string>
+    <string name="auth_required">Kailangan ito</string>
+    <string name="auth_password_too_short">Gumamit ng hindi bababa sa 8 titik</string>
+    <string name="login_title">Maligayang pagbabalik</string>
+    <string name="login_subtitle">Mag-log in sa AniPrince account mo.</string>
+    <string name="login_farmer_tip">Magsasaka ng co-op? Gamitin ang email o numero ng cellphone mo at ang password na ibinigay ng co-op. Bubukas agad ang dashboard ng sakahan mo.</string>
+    <string name="register_farmer_tip">Magsasaka ka ba ng co-op? Hindi mo kailangang mag-sign up dito. Ang co-op ang gagawa ng account mo, kaya mag-log in ka na lang.</string>
+    <string name="register_finish_title">Tapusin ang pag-set up</string>
+    <string name="register_finish_tip">Kung ibinigay ng co-op ang account na ito para sa iyo bilang magsasaka, huwag ituloy dito. Hilingin sa co-op na tapusin ang pag-set up ng account mo.</string>
+    <string name="register_finish_button">I-save at magpatuloy</string>
+    <string name="auth_or">o</string>
+    <string name="auth_google">Magpatuloy gamit ang Google</string>
+    <string name="auth_google_not_set_up">Hindi pa naka-set up ang pag-sign in gamit ang Google sa app na ito. Mag-log in muna gamit ang email at password mo.</string>
+    <string name="auth_google_no_account">Walang Google account sa teleponong ito. Magdagdag sa Settings, tapos subukan ulit.</string>
+    <string name="auth_google_failed">Hindi gumana ang pag-sign in gamit ang Google. Subukan ulit, o mag-log in gamit ang email at password mo.</string>
+    <string name="forgot_password_link">Nakalimutan ang password?</string>
+    <string name="forgot_title">I-reset ang password mo</string>
+    <string name="forgot_subtitle">Ilagay ang email na ginagamit mo sa pag-log in. Padadalhan ka namin ng link para pumili ng bagong password.</string>
+    <string name="forgot_send">Ipadala ang link</string>
+    <string name="forgot_sent_title">Tingnan ang email mo</string>
+    <string name="forgot_sent_body">Kung may AniPrince account na gumagamit ng %1$s, papunta na ang link. Buksan ito sa kahit anong device, pumili ng bagong password, tapos bumalik dito at mag-log in.</string>
+    <string name="forgot_sent_tip">Wala pang email pagkalipas ng ilang minuto? Tingnan ang Spam o Promotions folder, o ipadala ulit.</string>
+    <string name="forgot_resend">Ipadala ulit</string>
+    <string name="forgot_back_to_login">Bumalik sa pag-log in</string>
+    <string name="forgot_farmer_tip">Magsasaka ng co-op? Gumagana rin ito sa account na ibinigay ng co-op. Kung walang dumating na email, hilingin sa co-op na tingnan ang email address mo.</string>
+
+    <!-- Shop home, browse, product -->
+    <string name="add_to_cart">Ilagay sa cart</string>
+    <string name="search_hint">Maghanap ng gulay, bigas, prutas…</string>
+    <string name="banner_tag">PANAHON NG ANIHAN</string>
+    <string name="buyer_see_all">Tingnan lahat</string>
+    <string name="buyer_categories">Mga uri</string>
+    <string name="buyer_fresh_from_the_farm">Sariwa mula sa sakahan</string>
+    <string name="buyer_orders">Mga order</string>
+    <string name="buyer_profile">Profile</string>
+    <string name="buyer_home_fresh_from_local_farms_at_fair_prices">Sariwa mula sa mga lokal na sakahan, sa patas na presyo</string>
+    <string name="buyer_home_browse_all_products">Tingnan lahat ng produkto →</string>
+    <string name="buyer_home_no_products_yet_check_back_after_farmers">Wala pang produkto. Bumalik kapag nailista na ang ani ng mga magsasaka.</string>
+    <string name="browse_search_products">Maghanap ng produkto</string>
+    <string name="browse_all">Lahat</string>
+    <string name="browse_no_products_match">Walang produktong tugma.</string>
+    <string name="browse_load_more">Magpakita pa</string>
+    <string name="browse_title">Mga produkto</string>
+    <string name="browse_sort_label">Ayos: %1$s</string>
+    <string name="browse_sort_title">Ayusin ang mga produkto ayon sa</string>
+    <string name="product_detail_quantity">Dami</string>
+    <string name="product_detail_from_farm">Mula sa %1$s</string>
+    <string name="product_detail_market">Presyo sa merkado %1$s/kg · dito %2$s/kg</string>
+    <string name="product_detail_savings">Presyo sa merkado %1$s/kg · dito %2$s/kg (tipid ka ng %3$d%%)</string>
+    <string name="product_detail_less">Bawasan ng isa</string>
+    <string name="product_detail_more">Dagdagan ng isa</string>
+    <string name="product_detail_added">Nailagay sa cart</string>
+    <string name="product_detail_available">%1$s ang mayroon</string>
+    <string name="product_detail_bulk">Pakyawang presyo: %1$s kapag umorder ka ng %2$s o higit pa</string>
+    <string name="product_detail_estimate">Tantiyang %1$s</string>
+    <string name="product_detail_estimate_bulk">Tantiyang %1$s (pakyawang presyo)</string>
+    <string name="product_detail_from">%1$s · %2$s</string>
+    <string name="product_detail_min_order">Pinakamababang order %1$s</string>
+    <string name="product_detail_title">Produkto</string>
+    <string name="product_badge_today">Inani ngayong araw</string>
+    <string name="product_badge_yesterday">Inani kahapon</string>
+    <string name="product_badge_days">Inani %1$d araw na ang nakaraan</string>
+    <string name="product_badge_savings">%1$d%% mas mura sa merkado</string>
+    <string name="product_badge_sold_out">Ubos na</string>
+    <string name="product_stock_left">%1$s pa ang natitira</string>
+    <string name="product_stock_only">%1$s na lang ang natitira</string>
+    <string name="product_stock_out">Ubos na</string>
+    <string name="loading">Naglo-load…</string>
+    <string name="common_new_address">Bagong address</string>
+    <string name="common_no_app">Walang app sa teleponong ito na makakapagbukas niyan.</string>
+    <string name="farmer_pending">Naghihintay</string>
+
+    <!-- Bottom bar -->
+    <string name="nav_orders">Mga order</string>
+    <string name="nav_home">Tahanan</string>
+    <string name="nav_cart">Cart</string>
+    <string name="nav_donate">Mag-donate</string>
+    <string name="nav_deliveries">Deliveries</string>
+
+    <!-- Cart -->
+    <string name="cart_remove">Alisin</string>
+    <string name="cart_my_cart">Aking cart</string>
+    <string name="cart_your_cart_is_empty_browse_products_to_ad">Walang laman ang cart mo. Tumingin ng mga produkto para makapagdagdag.</string>
+    <string name="cart_items_total">Kabuuan ng mga item</string>
+    <string name="cart_delivery_fee_if_any_is_added_per_farm_at">Idinadagdag ang bayad sa delivery, kung mayroon, sa checkout. Sa checkout din inilalapat ang pakyawang presyo.</string>
+    <string name="cart_checkout">Checkout</string>
+    <string name="cart_missing_product">Wala na ang produktong ito</string>
+    <string name="cart_search_hint">Maghanap sa cart mo</string>
+    <string name="cart_filter_attention">Kailangang ayusin</string>
+    <string name="cart_showing">Ipinapakita ang %1$d sa %2$d item. Kasama sa kabuuan ang buong cart mo.</string>
+    <string name="cart_no_match">Walang tugmang item. Burahin ang hinanap o piliin ang Lahat.</string>
+    <string name="cart_select_all">Piliin lahat</string>
+    <string name="cart_select_item">Isama ang item na ito sa checkout</string>
+    <string name="cart_selected_total">Mga napiling item (%1$d sa %2$d)</string>
+    <string name="cart_checkout_count">Checkout (%1$d)</string>
+    <string name="cart_select_some">Lagyan ng tsek ang mga item na gusto mong i-checkout.</string>
+    <string name="cart_too_many">Hanggang %1$d produkto lang bawat order. Alisin ang tsek sa ilan at i-checkout na lang ang iba mamaya.</string>
+    <string name="cart_issue_unavailable">Hindi na ibinebenta. Alisin ito para makapag-checkout.</string>
+    <string name="cart_issue_only_left">%1$s na lang ang natitira. Bawasan ang dami.</string>
+    <string name="cart_issue_minimum">Ang pinakamababang order ay %1$s. Dagdagan ang dami.</string>
+
+    <!-- Checkout -->
+    <string name="checkout_how_do_you_want_to_get_it">Paano mo gustong makuha?</string>
+    <string name="checkout_delivery_50_per_farm">Ipadeliver</string>
+    <string name="checkout_pick_up_at_the_farm">Kunin sa asosasyon</string>
+    <string name="checkout_deliver_to">Ihatid sa</string>
+    <string name="checkout_add_a_delivery_address_first">Magdagdag muna ng address para sa delivery.</string>
+    <string name="checkout_add_address">+ Magdagdag ng address</string>
+    <string name="checkout_payment">Bayad</string>
+    <string name="checkout_cash_on_delivery">Cash</string>
+    <string name="checkout_hitpay">Magbayad online (GCash, QR Ph, card)</string>
+    <string name="checkout_note_for_the_farmer_optional">Paalala para sa asosasyon (hindi kailangan)</string>
+    <string name="checkout_summary">Buod</string>
+    <string name="checkout_each_farm_gets_its_own_order_prices_are_">Isang order mula sa asosasyon ang lahat ng nasa cart mo. Susuriin ulit ang presyo at stock pag-order mo.</string>
+    <string name="checkout_place_order">Ilagay ang order</string>
+    <string name="checkout_bulk_tag"> (pakyawang presyo)</string>
+    <string name="checkout_cash_delivery">Cash, ibabayad sa naghatid</string>
+    <string name="checkout_cash_pickup">Cash, ibabayad pagkuha mo</string>
+    <string name="checkout_delivery_fee">Bayad sa delivery</string>
+    <string name="checkout_empty">Walang laman ang cart mo.</string>
+    <string name="checkout_fix_cart">Ayusin muna ang cart mo</string>
+    <string name="checkout_placed_title">Nailagay na ang order</string>
+    <string name="checkout_placed_total">Resibo %1$s · Kabuuan %2$s. May %3$d oras ang asosasyon para tanggapin ito.</string>
+    <string name="checkout_title">Checkout</string>
+    <string name="checkout_total">Kabuuang babayaran</string>
+    <string name="checkout_view_order">Buksan ang order</string>
+    <string name="checkout_cash_info">Magbayad ng cash pagkuha mo o pagdating ng order mo. Bibigyan ka ng resibo ng bayad.</string>
+    <string name="checkout_hitpay_info">Pagkatapos mag-order, magbabayad ka sa ligtas na pahina ng HitPay gamit ang GCash, QR Ph, card o iba pa. Kusang mamarkahang bayad ang order.</string>
+    <string name="checkout_hitpay_note">Bayaran ngayon online ang %1$s sa ligtas na pahina ng HitPay. Mamarkahang bayad ang order mo kapag pumasok na ang bayad.</string>
+    <string name="checkout_pay_now">Magbayad ngayon</string>
+    <string name="checkout_pickup_info">Kunin sa %1$s%2$s. Libre.</string>
+    <string name="checkout_delivery_info">Nakapirming bayad na %1$s bawat order%2$s.</string>
+    <string name="checkout_delivery_off">Walang delivery sa ngayon.</string>
+    <string name="checkout_not_ready">Makakapag-order na kapag natapos ng asosasyon ang pag-set up. Subukan ulit mamaya.</string>
+    <string name="checkout_lines">%1$d produkto · hanggang %2$d bawat order</string>
+    <string name="checkout_your_details">Ang detalye mo</string>
+    <string name="checkout_edit_details">I-edit</string>
+    <string name="checkout_detail_name">Pangalan</string>
+    <string name="checkout_detail_phone">Numero ng kontak</string>
+    <string name="checkout_detail_email">Email</string>
+    <string name="checkout_detail_business">Negosyo</string>
+    <string name="checkout_detail_deliver_to">Ihatid sa</string>
+    <string name="checkout_detail_pickup_at">Kunin sa</string>
+    <string name="checkout_detail_no_phone">Wala pang numero. Pindutin ang I-edit para magdagdag para makontak ka ng co-op.</string>
+    <string name="checkout_detail_choose_address">Pumili o magdagdag ng address para sa delivery sa ibaba.</string>
+
+    <!-- Orders -->
+    <string name="orders_in_progress">Kasalukuyan</string>
+    <string name="orders_completed">Tapos na</string>
+    <string name="orders_cancelled_rejected">Kinansela / tinanggihan</string>
+    <string name="orders_no_orders_here">Walang order dito.</string>
+    <string name="orders_search_hint">Maghanap ng order no., produkto o sakahan</string>
+    <string name="orders_no_match">Walang order na tugma sa hinanap mo.</string>
+    <string name="orders_summary">%1$d ang kasalukuyan</string>
+    <string name="orders_title_buyer">Aking mga order</string>
+    <string name="order_card_number">Order %1$s</string>
+    <string name="order_card_placed">%1$s · %2$d item</string>
+    <string name="order_card_more">+ %1$d pa</string>
+    <string name="order_card_total">Kabuuan</string>
+    <string name="order_card_delivery">Ihahatid sa address mo</string>
+    <string name="order_card_pickup">Kukunin sa co-op</string>
+    <string name="order_track_pending">Hinihintay pang kumpirmahin ng co-op ang order mo</string>
+    <string name="order_track_accepted">Kumpirmado. Inihahanda na ito ng co-op</string>
+    <string name="order_track_delivery">Papunta na sa iyo</string>
+    <string name="order_track_pickup">Handa na. Puwede mo na itong kunin</string>
+    <string name="order_track_done">Natapos noong %1$s</string>
+    <string name="order_detail_items">Mga item</string>
+    <string name="order_detail_subtotal">Subtotal</string>
+    <string name="order_detail_delivery_fee">Bayad sa delivery</string>
+    <string name="order_detail_total">Kabuuan</string>
+    <string name="order_detail_order_tracking">Takbo ng order</string>
+    <string name="order_action_cancel">Kanselahin ang order</string>
+    <string name="order_detail_buyer_note">Paalala ng mamimili: %1$s</string>
+    <string name="order_detail_by_buyer">ng mamimili</string>
+    <string name="order_detail_by_system">kusang kinansela (hindi natanggap sa takdang oras)</string>
+    <string name="order_detail_by_coop">ng asosasyon</string>
+    <string name="order_detail_cancel_reason">Kinansela: %1$s</string>
+    <string name="order_detail_delivery">Delivery</string>
+    <string name="order_detail_farm">Mula sa %1$s</string>
+    <string name="order_detail_pickup">Kukunin sa asosasyon</string>
+    <string name="order_detail_placed">Inorder noong %1$s</string>
+    <string name="order_detail_reject_reason">Tinanggihan: %1$s</string>
+    <string name="order_detail_title">Detalye ng order</string>
+    <string name="order_detail_receipt">Resibo %1$s</string>
+    <string name="order_detail_pickup_at">Kunin sa %1$s</string>
+    <string name="order_hint_pickup">Handa nang kunin sa asosasyon ang order mo. Mamarkahan ito ng staff na nakuha na pagkaabot sa iyo.</string>
+    <string name="order_hint_waiting">Hinihintay pang tanggapin ng asosasyon. Kinakansela ang mga order na hindi natanggap sa loob ng %1$d oras.</string>
+    <string name="order_hint_accepted">Tinanggap ng asosasyon ang order mo at inihahanda na ito. Puwede mo pa itong kanselahin hangga\'t hindi pa handa.</string>
+    <string name="order_hint_on_the_way">Papunta na ang order mo. Bayaran ang naghatid kung cash ang pinili mo.</string>
+    <string name="order_hint_staff_online">Bayad online. Puwedeng markahang nakuha kapag nakumpirma na ang bayad.</string>
+    <string name="order_reason_cancel_buyer">Bakit mo kinakansela?</string>
+    <string name="order_updated">Na-update ang order</string>
+    <string name="order_hitpay_title">Bayaran online ang %1$s</string>
+    <string name="order_hitpay_steps">Pindutin ang button para buksan ang ligtas na pahina ng HitPay at magbayad gamit ang GCash, QR Ph, card o iba pa. Bumalik sa app pagkatapos.</string>
+    <string name="order_action_pay_hitpay">Bayaran online ang %1$s</string>
+    <string name="order_action_continue_hitpay">Ituloy ang pagbayad ng %1$s</string>
+    <string name="order_hitpay_paid">Natanggap na ang bayad. Salamat!</string>
+    <string name="order_hitpay_no_browser">Walang browser na makakapagbukas ng pahina ng bayad.</string>
+    <string name="order_hitpay_not_yet">Hindi pa kinukumpirma ng HitPay ang bayad. Kung kababayad mo lang, maghintay sandali at tingnan ulit.</string>
+    <string name="order_action_receipts">Tingnan ang mga resibo</string>
+    <string name="order_receipts_title">Mga resibo</string>
+    <string name="order_action_cash_received">Natanggap ang cash (%1$s)</string>
+    <string name="order_action_collected">Nakuha na ng mamimili</string>
+    <string name="order_confirm_cash">Natanggap ang %1$s na cash para sa %2$s? Maglalabas ng resibo ng bayad.</string>
+    <string name="order_confirm_collected">Iabot ang %1$s at markahang nakuha na?</string>
+    <string name="order_courier">Courier: %1$s</string>
+    <string name="order_donate_hint">Nagustuhan mo ang order mo? Malaking tulong sa mga magsasaka ang kahit maliit na regalo.</string>
+
+    <!-- Addresses -->
+    <string name="addresses_no_saved_addresses_yet">Wala pang naka-save na address.</string>
+    <string name="address_label_e_g_home_store">Pangalan (hal. Bahay, Tindahan)</string>
+    <string name="address_recipient_name">Pangalan ng tatanggap</string>
+    <string name="address_mobile_number_09xxxxxxxxx">Numero ng cellphone (09xxxxxxxxx)</string>
+    <string name="address_house_no_and_street">Numero ng bahay at kalye</string>
+    <string name="address_postal_code_optional">Postal code (hindi kailangan)</string>
+    <string name="address_landmark_or_notes_optional">Palatandaan o paalala (hindi kailangan)</string>
+    <string name="addresses_delete">Burahin</string>
+    <string name="addresses_delete_message">May sariling kopya ng address na ito ang mga nakaraang order.</string>
+    <string name="addresses_delete_title">Burahin ang address na ito?</string>
+    <string name="addresses_title">Mga address para sa delivery</string>
+
+    <!-- Profile (customer and courier) -->
+    <string name="profile_is_business">Bumibili ako para sa negosyo (restawran, tindahan, reseller)</string>
+    <string name="profile_addresses">Mga address para sa delivery</string>
+    <string name="profile_transactions">Mga talaan ng transaksyon</string>
+    <string name="profile_label_business">Negosyo</string>
+    <string name="profile_hint_addresses">Kung saan inihahatid ang mga order mo</string>
+    <string name="profile_hint_transactions">Ang mga bayad at resibo mo</string>
+    <string name="profile_section_shopping">Pamimili</string>
+    <string name="profile_section_deliveries">Deliveries</string>
+    <string name="profile_hint_deliveries">Mga order na ibinigay sa iyo ng co-op</string>
+    <string name="profile_hint_donate">Mag-donate at tingnan ang mga donasyon mo</string>
+
+    <!-- Transaction records -->
+    <string name="list_hint_transactions">Permanenteng talaan ng bawat order at bayad. Hindi ito mababago.</string>
+    <string name="list_title_transactions">Mga talaan ng transaksyon</string>
+    <string name="transactions_search_hint">Maghanap ng record no., order no. o halaga</string>
+    <string name="transactions_filter_all">Lahat</string>
+    <string name="transactions_filter_payments">Mga bayad</string>
+    <string name="transactions_filter_placed">Inorder</string>
+    <string name="transactions_filter_in_progress">Kasalukuyan</string>
+    <string name="transactions_filter_completed">Tapos na</string>
+    <string name="transactions_filter_cancelled">Kinansela</string>
+    <string name="transactions_filter_refunds">Mga refund</string>
+    <string name="transactions_no_match">Walang talaan na tugma sa hinanap o pinili mo.</string>
+
+    <!-- Pickup counter (staff) -->
+    <string name="pickup_title">Pagkuha</string>
+    <string name="pickup_hint">Mga order na handa nang kunin sa asosasyon. Pindutin ang isa para tanggapin ang cash o iabot ito.</string>
+    <string name="pickup_search">Numero ng order o pangalan ng mamimili</string>
+    <string name="pickup_signed_in">Naka-sign in bilang %1$s (%2$s). Nasa website ng asosasyon ang lahat ng iba pa.</string>
+
+    <!-- Donate -->
+    <string name="donate_title">Suportahan ang ating mga magsasaka</string>
+    <string name="donate_overline">PONDO PARA SA MGA MAGSASAKA</string>
+    <string name="donate_headline">Tulungan ang mga lokal na magsasaka na patuloy na magtanim</string>
+    <string name="donate_body">Mapupunta ang regalo mo sa pondo ng AniPrince co-op para sa mga magsasaka, na tumutulong sa aming mga kasaping magsasaka na patuloy na maghatid ng sariwa at lokal na pagkain sa hapag mo.</string>
+    <string name="donate_choose_amount">Pumili ng halaga</string>
+    <string name="donate_other_hint">Maglagay ng halaga</string>
+    <string name="donate_own_amount_label">O ILAGAY ANG SARILI MONG HALAGA</string>
+    <string name="donate_message_label">MENSAHE PARA SA MGA MAGSASAKA (HINDI KAILANGAN)</string>
+    <string name="donate_message_hint">Mag-iwan ng ilang salitang pampalakas-loob</string>
+    <string name="donate_your_gift">Ang donasyon mo</string>
+    <string name="donate_button">Mag-donate ng %1$s</string>
+    <string name="donate_button_choose">Pumili ng halaga</string>
+    <string name="donate_min">Ang pinakamaliit na donasyon ay ₱20.</string>
+    <string name="donate_max">Ang pinakamalaking donasyon sa app ay ₱50,000.</string>
+    <string name="donate_history_title">Ang mga donasyon mo</string>
+    <string name="donate_history_empty">Lalabas dito ang mga donasyon mo.</string>
+    <string name="donate_status_paid">Natanggap</string>
+    <string name="donate_status_pending">Hindi pa bayad</string>
+    <string name="donate_row_paid">%1$s · Resibo %2$s</string>
+    <string name="donate_row_pending">%1$s · Pindutin para tapusin ang pagbayad</string>
+    <string name="donate_thanks_title">Salamat sa donasyon mo!</string>
+    <string name="donate_thanks_message">Ang regalo mong %1$s ay tumutulong sa ating mga magsasaka na patuloy na magtanim ng sariwa at lokal na pagkain. Ipinadala rin namin ang resibo sa mga abiso mo.</string>
+    <string name="donate_thanks_receipt">Resibo %1$s</string>
+    <string name="donate_thanks_done">Tapos na</string>
+    <string name="donate_thanks_plain">Ang regalo mo ay tumutulong sa ating mga magsasaka na patuloy na magtanim ng sariwa at lokal na pagkain. Ipinadala rin namin ang resibo sa mga abiso mo.</string>
+    <string name="donate_not_yet">Hindi pa namin natatanggap ang bayad. Kung nagbayad ka na, lalabas ito rito maya-maya. Puwede mo ring pindutin ang donasyon sa ibaba para tapusin ang pagbayad.</string>
+    <string name="home_donate_title">Suportahan ang ating mga magsasaka</string>
+    <string name="home_donate_body">Mag-ambag sa pondo ng co-op para sa mga magsasaka</string>
+    <string name="home_donate_action">Mag-donate</string>
+
+    <!-- Reviews -->
+    <string name="review_title">Mga review ng mamimili</string>
+    <string name="review_customer">Mamimili</string>
+    <string name="review_none">Wala pang review. Puwedeng mag-rate ang mamimili kapag natapos na ang order nila.</string>
+    <string name="review_write">Sumulat ng review</string>
+    <string name="review_edit">I-edit ang review mo</string>
+    <string name="review_delete">Burahin ang review</string>
+    <string name="review_count_one">1 review</string>
+    <string name="review_count">%1$d review</string>
+    <string name="review_see_all">Tingnan lahat ng %1$d review</string>
+    <string name="review_tap_stars">Pindutin ang mga bituin para mag-rate</string>
+    <string name="review_comment_hint">Ano ang nagustuhan mo? Gaano kasariwa? (hindi kailangan)</string>
+    <string name="review_saved">Salamat sa review mo!</string>
+    <string name="review_deleted">Nabura ang review</string>
+    <string name="review_pick_rating">Pumili muna ng 1 hanggang 5 bituin</string>
+    <string name="review_rate_title">I-rate ang binili mo</string>
+    <string name="review_rate_hint">Nakakatulong ang rating mo sa ibang mamimili at nalalaman ng mga magsasaka kung kumusta ang ani nila.</string>
+    <string name="review_rate">I-rate</string>
+    <string name="review_rated">%1$d sa 5</string>
+    <string name="review_star">%1$d bituin</string>
+    <string-array name="review_words">
+        <item>Hindi maganda</item>
+        <item>Puwede na</item>
+        <item>Maganda</item>
+        <item>Napakaganda</item>
+        <item>Napakahusay</item>
+    </string-array>
+
+    <!-- Courier -->
+    <string name="courier_title">Aking mga delivery</string>
+    <string name="courier_hint">Mga order na ibinigay sa iyo ng co-op. Tawagan ang mamimili kung kailangan mo ng direksyon, tapos markahan ang bawat hakbang.</string>
+    <string name="courier_signed_in">Naka-sign in bilang %1$s (courier)</string>
+    <string name="courier_none">Wala pang delivery. Ibibigay ito sa iyo ng co-op.</string>
+    <string name="courier_map">Mapa</string>
+    <string name="courier_call">Tawagan si %1$s</string>
+    <string name="courier_no_phone">Walang numero</string>
+    <string name="courier_picked_up">Nakuha ko na</string>
+    <string name="courier_delivered">Naihatid na</string>
+    <string name="courier_failed">Hindi naihatid</string>
+    <string name="courier_failed_title">Hindi naihatid ang %1$s</string>
+    <string name="courier_failed_hint">Ano ang nangyari? Makikita ito ng co-op.</string>
+    <string name="courier_delivered_question">Markahang naihatid ang %1$s kay %2$s?</string>
+    <string name="courier_collect">Maningil ng %1$s na cash</string>
+    <string name="courier_paid">Bayad na, walang sisingilin</string>
+    <string name="courier_status_assigned">Kukunin pa</string>
+    <string name="courier_status_picked_up">Papunta na</string>
+    <string name="courier_status_delivered">Naihatid na</string>
+    <string name="courier_status_failed">Hindi naihatid</string>
+    <string name="courier_status_closed">Sarado na</string>
+    <string name="courier_updated">Na-save. Makikita ito ng co-op.</string>
+    <string name="courier_finished">Tapos na</string>
+
+    <!-- First-launch tour -->
+    <string name="tour_customer_1_title">Sariwa mula sa mga lokal na magsasaka</string>
+    <string name="tour_customer_1_body">Lahat ng narito ay itinanim ng sariling mga magsasaka ng co-op. Maghanap, o pumili ng uri sa Tahanan para magsimula.</string>
+    <string name="tour_customer_2_title">Lagyan ng tsek ang gusto mong bilhin</string>
+    <string name="tour_customer_2_body">Ilagay ang mga produkto sa Cart. Ang mga item lang na may tsek ang iche-checkout, at mababago mo ang dami gamit ang − at +.</string>
+    <string name="tour_customer_3_title">Kunin o ipadeliver</string>
+    <string name="tour_customer_3_body">Magbayad online o cash, tapos sundan ang bawat order sa Mga order hanggang makarating sa iyo.</string>
+    <string name="tour_customer_4_title">Tumulong sa magsasaka</string>
+    <string name="tour_customer_4_body">Sa tab na Mag-donate, matutulungan mo ang mga magsasaka ng co-op. Makikita mo ulit ang gabay na ito anumang oras sa Profile.</string>
+    <string name="tour_courier_1_title">Ang mga delivery mo</string>
+    <string name="tour_courier_1_body">Ang co-op ang nagbibigay ng mga order sa iyo. Makikita sa bawat isa ang mamimili, numero niya, address at anumang paalala.</string>
+    <string name="tour_courier_2_title">Singilin ang tamang halaga</string>
+    <string name="tour_courier_2_body">Sa mga order na cash, makikita sa delivery ang halagang sisingilin. Bayad na ang mga order na online.</string>
+    <string name="tour_courier_3_title">Markahan ang bawat hakbang</string>
+    <string name="tour_courier_3_body">Pindutin ang Nakuha ko na pag-alis mo sa co-op, tapos Naihatid na o Hindi naihatid pagdating sa pinto. Makikita ulit ang gabay na ito sa Profile.</string>
+
+    <!-- Labels from code (Ui, Browse, Pickup, Payouts) -->
+    <string name="unit_pack">Pakete</string>
+    <string name="unit_kilogram">Kilo (kg)</string>
+    <string name="unit_sack">Sako</string>
+    <string name="unit_bundle">Tali</string>
+    <string name="unit_piece">Piraso</string>
+    <string name="unit_tray">Tray</string>
+    <string name="unit_crate">Kahon</string>
+    <string name="unit_dozen">Dosena</string>
+    <string name="status_pending">Naghihintay</string>
+    <string name="status_accepted">Tinanggap</string>
+    <string name="status_rejected">Tinanggihan</string>
+    <string name="status_cancelled">Kinansela</string>
+    <string name="status_out_for_delivery">Papunta na</string>
+    <string name="status_ready_for_pickup">Handa nang kunin</string>
+    <string name="status_completed">Tapos na</string>
+    <string name="pay_status_unpaid">Hindi pa bayad</string>
+    <string name="pay_status_verification">Hinihintay pang suriin ng asosasyon ang lumang bayad sa GCash</string>
+    <string name="pay_status_paid">Bayad na</string>
+    <string name="pay_status_refund_pending">May ibabalik na bayad sa mamimili</string>
+    <string name="pay_status_refunded">Naibalik na ang bayad</string>
+    <string name="pay_method_cash">Cash</string>
+    <string name="pay_method_online">Online (HitPay)</string>
+    <string name="fulfillment_delivery">Delivery</string>
+    <string name="fulfillment_pickup">Kukunin</string>
+    <string name="payment_ref">%1$s · ref %2$s</string>
+    <string name="pickup_not_paid">%1$s · hindi pa bayad</string>
+    <string name="sort_name">A hanggang Z</string>
+    <string name="sort_price_low">Pinakamurang presyo</string>
+    <string name="sort_price_high">Pinakamataas na presyo</string>
+    <string name="sort_newest">Pinakabago</string>
+
+    <!-- Language setting -->
+    <string name="settings_language">Wika</string>
+    <string-array name="language_names">
+        <item>English</item>
+        <item>Tagalog</item>
+    </string-array>
 </resources>

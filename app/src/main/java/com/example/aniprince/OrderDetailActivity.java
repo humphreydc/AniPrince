@@ -106,7 +106,7 @@ public class OrderDetailActivity extends BaseActivity {
         View root = findViewById(R.id.main);
         Ui.set(root, R.id.tvOrderNo, o.getOrderNo());
         TextView status = findViewById(R.id.tvStatus);
-        status.setText(Ui.status(o.getStatus()));
+        status.setText(Ui.status(this, o.getStatus()));
         status.setBackgroundResource(Ui.statusBackground(o.getStatus()));
         Ui.set(root, R.id.tvPlaced, getString(R.string.order_detail_placed, Ui.date(o.getPlacedAt())));
         if (o.getOrderReceiptNo() != null) {
@@ -155,15 +155,15 @@ public class OrderDetailActivity extends BaseActivity {
         Ui.set(root, R.id.tvDeliveryFee, Ui.money(o.getDeliveryFeeCentavos()));
         Ui.set(root, R.id.tvTotal, Ui.money(o.getTotalCentavos()));
         String ref = o.getPaymentReference();
-        Ui.set(root, R.id.tvPayment, Ui.payment(o.getPaymentMethod()) + (ref == null ? "" : " · ref " + ref));
-        Ui.set(root, R.id.tvPaymentStatus, Ui.paymentStatus(o.getPaymentStatus())
+        Ui.set(root, R.id.tvPayment, ref == null ? Ui.payment(this, o.getPaymentMethod()) : getString(R.string.payment_ref, Ui.payment(this, o.getPaymentMethod()), ref));
+        Ui.set(root, R.id.tvPaymentStatus, Ui.paymentStatus(this, o.getPaymentStatus())
                 + (o.getPaymentReceiptNo() == null ? "" : " · " + o.getPaymentReceiptNo()));
 
         LinearLayout history = findViewById(R.id.llHistory);
         history.removeAllViews();
         for (StatusChange c : o.getStatusHistory()) {
             String why = c.getReason() != null ? c.getReason() : c.getNote();
-            View row = Rows.row(history, Ui.status(c.getTo()), who(c) + (why == null ? "" : " · " + why), Ui.date(c.getAt()));
+            View row = Rows.row(history, Ui.status(this, c.getTo()), who(c) + (why == null ? "" : " · " + why), Ui.date(c.getAt()));
             TextView step = row.findViewById(R.id.tvRowTitle);
             step.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_status_dot, 0, 0, 0);
             step.setCompoundDrawablePadding(Ui.dp(this, 8));

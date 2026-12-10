@@ -120,7 +120,8 @@ public class PickupActivity extends BaseActivity {
             }
         }
         LazyRows.show(list, shown, (l, o) -> {
-            String paid = o.getPaymentStatus() == PaymentStatus.PAID ? "Paid" : Ui.payment(o.getPaymentMethod()) + " · not paid yet";
+            String paid = o.getPaymentStatus() == PaymentStatus.PAID ? getString(R.string.pay_status_paid)
+                    : getString(R.string.pickup_not_paid, Ui.payment(this, o.getPaymentMethod()));
             View row = Rows.row(l, o.getOrderNo() + " · " + o.getBuyerName(),
                     Rows.summary(o) + "\n" + paid, Ui.money(o.getTotalCentavos()));
             row.setOnClickListener(v -> OrderDetailActivity.open(this, o.getId()));

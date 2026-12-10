@@ -288,7 +288,7 @@ final class Ui {
         t.setGravity(android.view.Gravity.CENTER_VERTICAL);
     }
 
-    /** Category name in the screen's language (Tagalog for farmers). */
+    /** Category name in the screen's language (English or Tagalog, see BaseActivity). */
     static String categoryName(Context c, Category cat) {
         return switch (cat) {
             case VEGETABLES -> c.getString(R.string.buyer_vegetables);
@@ -298,32 +298,32 @@ final class Ui {
         };
     }
 
-    static String unitLabel(Unit u) {
-        return switch (u) {
-            case PACK -> "Pack";
-            case KILOGRAM -> "Kilogram (kg)";
-            case SACK -> "Sack";
-            case BUNDLE -> "Bundle";
-            case PIECE -> "Piece";
-            case TRAY -> "Tray";
-            case CRATE -> "Crate";
-            case DOZEN -> "Dozen";
-        };
+    static String unitLabel(Context c, Unit u) {
+        return c.getString(switch (u) {
+            case PACK -> R.string.unit_pack;
+            case KILOGRAM -> R.string.unit_kilogram;
+            case SACK -> R.string.unit_sack;
+            case BUNDLE -> R.string.unit_bundle;
+            case PIECE -> R.string.unit_piece;
+            case TRAY -> R.string.unit_tray;
+            case CRATE -> R.string.unit_crate;
+            case DOZEN -> R.string.unit_dozen;
+        });
     }
 
-    static String status(OrderStatus s) {
+    static String status(Context c, OrderStatus s) {
         if (s == null) {
             return "";
         }
-        return switch (s) {
-            case PENDING -> "Pending";
-            case ACCEPTED -> "Accepted";
-            case REJECTED -> "Rejected";
-            case CANCELLED -> "Cancelled";
-            case OUT_FOR_DELIVERY -> "Out for delivery";
-            case READY_FOR_PICKUP -> "Ready for pickup";
-            case COMPLETED -> "Completed";
-        };
+        return c.getString(switch (s) {
+            case PENDING -> R.string.status_pending;
+            case ACCEPTED -> R.string.status_accepted;
+            case REJECTED -> R.string.status_rejected;
+            case CANCELLED -> R.string.status_cancelled;
+            case OUT_FOR_DELIVERY -> R.string.status_out_for_delivery;
+            case READY_FOR_PICKUP -> R.string.status_ready_for_pickup;
+            case COMPLETED -> R.string.status_completed;
+        });
     }
 
     static int statusBackground(OrderStatus s) {
@@ -338,25 +338,35 @@ final class Ui {
         };
     }
 
-    static String payment(PaymentMethod m) {
-        return m == null ? "" : m.label();
+    /** Payment method in the screen's language. Receipts use {@link PaymentMethod#label()} (English). */
+    static String payment(Context c, PaymentMethod m) {
+        if (m == null) {
+            return "";
+        }
+        return switch (m) {
+            case HITPAY -> c.getString(R.string.pay_method_online);
+            case CASH -> c.getString(R.string.pay_method_cash);
+            case CASH_ON_DELIVERY -> c.getString(R.string.checkout_cash_delivery);
+            case CASH_ON_PICKUP -> c.getString(R.string.checkout_cash_pickup);
+            default -> m.label();
+        };
     }
 
-    static String fulfillment(FulfillmentMethod f) {
-        return f == FulfillmentMethod.DELIVERY ? "Delivery" : "Pickup";
+    static String fulfillment(Context c, FulfillmentMethod f) {
+        return c.getString(f == FulfillmentMethod.DELIVERY ? R.string.fulfillment_delivery : R.string.fulfillment_pickup);
     }
 
-    static String paymentStatus(PaymentStatus s) {
+    static String paymentStatus(Context c, PaymentStatus s) {
         if (s == null) {
             return "";
         }
-        return switch (s) {
-            case UNPAID -> "Not paid yet";
-            case FOR_VERIFICATION -> "Waiting for the association to check the old GCash payment";
-            case PAID -> "Paid";
-            case REFUND_PENDING -> "Refund due to the buyer";
-            case REFUNDED -> "Refunded";
-        };
+        return c.getString(switch (s) {
+            case UNPAID -> R.string.pay_status_unpaid;
+            case FOR_VERIFICATION -> R.string.pay_status_verification;
+            case PAID -> R.string.pay_status_paid;
+            case REFUND_PENDING -> R.string.pay_status_refund_pending;
+            case REFUNDED -> R.string.pay_status_refunded;
+        });
     }
 
     static String date(Timestamp t) {

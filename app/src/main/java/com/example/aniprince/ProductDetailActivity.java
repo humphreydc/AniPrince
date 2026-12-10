@@ -97,12 +97,12 @@ public class ProductDetailActivity extends BaseActivity {
                     ? getString(R.string.my_products_sell_by, Ui.isoDay(p.getSellByDate()))
                     : getString(R.string.common_harvested_on, Ui.isoDay(p.getHarvestDate())));
             Ui.set(root, R.id.tvMinOrder, getString(R.string.product_detail_min_order, Ui.qty(p.getMinOrderHundredths(), p.getUnit())));
-            Ui.set(root, R.id.tvCategory, p.getCategory().label());
+            Ui.set(root, R.id.tvCategory, Ui.categoryName(this, p.getCategory()));
             Ui.categoryLabel(findViewById(R.id.tvCategory), p.getCategory());
             String savings = savings(p);
             Ui.set(root, R.id.tvDescription, (p.getDescription() == null ? "" : p.getDescription())
                     + (savings == null ? "" : (p.getDescription() == null ? "" : "\n\n") + savings));
-            Ui.set(root, R.id.tvUnit, Ui.unitLabel(p.getUnit()));
+            Ui.set(root, R.id.tvUnit, Ui.unitLabel(this, p.getUnit()));
             boolean canBuy = user.role().isBuyer() && !user.uid().equals(p.getFarmerId())
                     && p.getStatus() == ProductStatus.ACTIVE && p.isInStock();
             findViewById(R.id.llBuy).setVisibility(canBuy ? View.VISIBLE : View.GONE);

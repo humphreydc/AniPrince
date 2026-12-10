@@ -132,7 +132,7 @@ final class Rows {
         int bg = Ui.statusBackground(st);
         int ink = a.getColor(statusInk(st));
         TextView status = row.findViewById(R.id.tvStatus);
-        status.setText(Ui.status(st));
+        status.setText(Ui.status(a, st));
         status.setBackgroundResource(bg);
         status.setTextColor(ink);
         android.widget.ImageView icon = row.findViewById(R.id.ivStatus);
@@ -200,8 +200,8 @@ final class Rows {
             d.setBounds(0, 0, sz, sz);
             party.setCompoundDrawablesRelative(d, null, null, null);
         }
-        String paid = Ui.paymentStatus(o.getPaymentStatus());
-        String method = Ui.payment(o.getPaymentMethod());
+        String paid = Ui.paymentStatus(a, o.getPaymentStatus());
+        String method = Ui.payment(a, o.getPaymentMethod());
         Ui.set(row, R.id.tvPaid, method.isEmpty() ? paid : method + " · " + paid);
         TextView paidView = row.findViewById(R.id.tvPaid);
         paidView.setTextColor(a.getColor(o.getPaymentStatus() == PaymentStatus.PAID ? R.color.leaf : R.color.muted));

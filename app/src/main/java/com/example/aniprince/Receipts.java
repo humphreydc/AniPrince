@@ -38,11 +38,11 @@ final class Receipts {
                 .append("Subtotal: ").append(Ui.money(o.getSubtotalCentavos())).append('\n')
                 .append("Delivery fee: ").append(Ui.money(o.getDeliveryFeeCentavos())).append('\n')
                 .append("TOTAL: ").append(Ui.money(o.getTotalCentavos())).append('\n')
-                .append("Payment: ").append(Ui.payment(o.getPaymentMethod())).append('\n');
+                .append("Payment: ").append((o.getPaymentMethod() == null ? "" : o.getPaymentMethod().label())).append('\n');
         if (o.getPaymentReceiptNo() != null) {
             b.append("\nPAYMENT RECEIPT ").append(o.getPaymentReceiptNo()).append('\n')
                     .append("Received ").append(Ui.money(o.getTotalCentavos())).append(" by ")
-                    .append(Ui.payment(o.getPaymentMethod()));
+                    .append((o.getPaymentMethod() == null ? "" : o.getPaymentMethod().label()));
             String ref = o.getPaymentReference();
             if (ref != null) {
                 b.append(" (ref ").append(ref).append(')');

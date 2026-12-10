@@ -1,5 +1,7 @@
 package com.example.aniprince;
 
+import android.content.Context;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
@@ -36,17 +38,18 @@ public class CartActivity extends BaseActivity {
 
     /** A cart row with its product read fresh (null when the product no longer exists). */
     record Line(CartItem item, Product product) {
-        String problem() {
+        /** What stops this line from checking out, in the screen's language, or null when it is fine. */
+        String problem(Context c) {
             if (product == null || product.getStatus() != ProductStatus.ACTIVE) {
-                return "No longer for sale. Remove it to check out.";
+                return c.getString(R.string.cart_issue_unavailable);
             }
             if (item.getQuantityHundredths() > product.getAvailableHundredths()) {
-                return "Only " + Qty.format(product.getAvailableHundredths()) + " " + product.getUnit().symbol()
-                        + " left. Lower the quantity.";
+                return c.getString(R.string.cart_issue_only_left,
+                        Qty.format(product.getAvailableHundredths()) + " " + product.getUnit().symbol());
             }
             if (item.getQuantityHundredths() < product.getMinOrderHundredths()) {
-                return "Minimum order is " + Qty.format(product.getMinOrderHundredths()) + " "
-                        + product.getUnit().symbol() + ".";
+                return c.getString(R.string.cart_issue_minimum,
+                        Qty.format(product.getMinOrderHundredths()) + " " + product.getUnit().symbol());
             }
             return null;
         }
@@ -165,7 +168,7 @@ public class CartActivity extends BaseActivity {
             for (Line line : lines) {
                 String id = line.item().getProductId();
                 ids.add(id);
-                if (seen.add(id) && line.problem() == null) selected.add(id);
+                if (seen.add(id) && line.problem(this) == null) selected.add(id);
             }
             selected.retainAll(ids);
             seen.retainAll(ids);
@@ -187,7 +190,7 @@ public class CartActivity extends BaseActivity {
             if (line.product() != null) {
                 subtotal += Money.lineTotal(line.product().getPriceCentavos(), line.item().getQuantityHundredths());
             }
-            blocked |= line.problem() != null;
+            blocked |= line.problem(this) != null;
         }
         Ui.set(findViewById(R.id.main), R.id.tvSubtotal, Ui.money(subtotal));
         Ui.set(findViewById(R.id.main), R.id.tvItemsLabel,
@@ -246,7 +249,7 @@ public class CartActivity extends BaseActivity {
 
     private boolean matches(Line line) {
         Product p = line.product();
-        if (attentionOnly && line.problem() == null) return false;
+        if (attentionOnly && line.problem(this) == null) return false;
         if (category != null && (p == null || p.getCategory() != category)) return false;
         if (query.isEmpty()) return true;
         if (p == null) return false;
@@ -273,7 +276,7 @@ public class CartActivity extends BaseActivity {
             row.findViewById(R.id.btnMinus).setEnabled(q - 100 >= Math.max(1, p.getMinOrderHundredths()));
             row.findViewById(R.id.btnPlus).setEnabled(q + 100 <= p.getAvailableHundredths());
         }
-        String problem = line.problem();
+        String problem = line.problem(this);
         TextView warning = row.findViewById(R.id.tvWarning);
         warning.setVisibility(problem == null ? View.GONE : View.VISIBLE);
         warning.setText(problem == null ? "" : problem);
