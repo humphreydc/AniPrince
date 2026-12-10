@@ -55,4 +55,10 @@
         </LinearLayout>
     </ScrollView>
 
+    <!-- Only the courier's home (My deliveries) shows this; BottomNav.setup makes it visible. -->
+    <include
+        android:id="@+id/bottomNav"
+        layout="@layout/view_bottom_nav"
+        android:visibility="gone" />
+
 </LinearLayout>

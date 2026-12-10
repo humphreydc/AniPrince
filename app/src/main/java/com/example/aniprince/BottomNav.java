@@ -12,11 +12,11 @@ import com.example.aniprince.data.model.Role;
 
 /**
  * The bottom bar on every main screen. Farmers: Dashboard, Products, Sales, Profile.
- * Customers and business buyers: Home, Orders, Cart, Donate, Profile.
+ * Customers and business buyers: Home, Orders, Cart, Donate, Profile. Couriers: Deliveries, Profile.
  */
 final class BottomNav {
 
-    enum Tab { HOME, PRODUCTS, SALES, ORDERS, CART, DONATE, PROFILE }
+    enum Tab { HOME, PRODUCTS, SALES, ORDERS, CART, DONATE, PROFILE, DELIVERIES }
 
     private record Item(Tab tab, int label, int icon, Class<? extends Activity> screen) {
     }
@@ -29,10 +29,19 @@ final class BottomNav {
     }
 
     static void setup(Activity activity, Role role, Tab current) {
-        if (activity.findViewById(R.id.bottomNav) == null) {
+        View bar = activity.findViewById(R.id.bottomNav);
+        if (bar == null) {
             return;
         }
-        Item[] items = role == Role.FARMER
+        if (bar.getVisibility() != View.VISIBLE) {
+            bar.setVisibility(View.VISIBLE);   // hidden by default where a layout is shared (activity_list)
+            androidx.core.view.ViewCompat.requestApplyInsets(activity.findViewById(R.id.main));
+        }
+        Item[] items = role == Role.COURIER
+                ? new Item[]{
+                        new Item(Tab.DELIVERIES, R.string.nav_deliveries, R.drawable.ic_truck, CourierActivity.class),
+                        new Item(Tab.PROFILE, R.string.nav_profile, R.drawable.ic_person, ProfileActivity.class)}
+                : role == Role.FARMER
                 ? new Item[]{
                         new Item(Tab.HOME, R.string.nav_dashboard, R.drawable.ic_dashboard, FarmerHomeActivity.class),
                         new Item(Tab.PRODUCTS, R.string.nav_products, R.drawable.ic_store, MyProductsActivity.class),

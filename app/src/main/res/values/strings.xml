@@ -687,4 +687,7 @@
     <string name="courier_finished">Finished</string>
     <string name="order_courier">Courier: %1$s</string>
     <string name="common_no_app">No app on this phone can open that.</string>
+    <string name="nav_deliveries">Deliveries</string>
+    <string name="profile_section_deliveries">Deliveries</string>
+    <string name="profile_hint_deliveries">Orders the co-op handed to you</string>
 </resources>

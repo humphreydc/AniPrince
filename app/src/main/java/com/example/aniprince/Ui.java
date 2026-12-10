@@ -60,7 +60,9 @@ final class Ui {
         int bottomPad = bottom == null ? 0 : bottom.getPaddingBottom();
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
-            v.setPadding(bars.left, top == null ? bars.top : 0, bars.right, bottom == null ? bars.bottom : 0);
+            // A bottom bar that is hidden (shared layouts) leaves the root to keep clear of the system bar.
+            boolean barShown = bottom != null && bottom.getVisibility() == View.VISIBLE;
+            v.setPadding(bars.left, top == null ? bars.top : 0, bars.right, barShown ? 0 : bars.bottom);
             if (top != null) {
                 top.setPadding(top.getPaddingLeft(), topPad + bars.top, top.getPaddingRight(), top.getPaddingBottom());
             }

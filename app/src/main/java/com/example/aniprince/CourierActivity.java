@@ -42,18 +42,6 @@ public class CourierActivity extends BaseActivity {
         findViewById(R.id.btnBack).setVisibility(View.GONE); // this is the courier home screen
         ((TextView) findViewById(R.id.tvEmpty)).setText(R.string.courier_none);
 
-        LinearLayout content = findViewById(R.id.content);
-        Button signOut = new Button(this);
-        signOut.setText(R.string.profile_sign_out);
-        signOut.setAllCaps(false);
-        signOut.setBackgroundResource(R.drawable.bg_button_outline_green);
-        signOut.setTextColor(getColor(R.color.leaf));
-        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 48));
-        blp.topMargin = Ui.dp(this, 16);
-        content.addView(signOut, blp);
-        signOut.setOnClickListener(v -> Ui.confirm(this, getString(R.string.profile_sign_out),
-                getString(R.string.profile_sign_out_question), getString(R.string.profile_sign_out),
-                () -> Session.signOut(this)));
     }
 
     @Override
@@ -69,6 +57,7 @@ public class CourierActivity extends BaseActivity {
                 return;
             }
             user = u;
+            BottomNav.setup(this, u.role(), BottomNav.Tab.DELIVERIES);
             TextView hint = findViewById(R.id.tvListHint);
             hint.setText(getString(R.string.courier_hint) + "\n"
                     + getString(R.string.courier_signed_in, u.displayName() == null ? "" : u.displayName()));

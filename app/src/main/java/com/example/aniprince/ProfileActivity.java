@@ -416,6 +416,11 @@ public class ProfileActivity extends BaseActivity {
                     () -> ListActivity.openMarketPrices(this));
             item(second, R.drawable.ic_agriculture, getString(R.string.unsold_title), getString(R.string.profile_hint_unsold),
                     () -> ListActivity.openUnsold(this));
+        } else if (user.role() == Role.COURIER) {
+            secondTitle.setText(R.string.profile_section_deliveries);
+            item(second, R.drawable.ic_truck, getString(R.string.courier_title), getString(R.string.profile_hint_deliveries),
+                    () -> startActivity(new Intent(this, CourierActivity.class)
+                            .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)));
         } else {
             secondTitle.setText(R.string.profile_section_shopping);
             item(second, R.drawable.ic_location, getString(R.string.profile_addresses), getString(R.string.profile_hint_addresses),
