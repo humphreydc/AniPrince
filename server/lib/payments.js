@@ -65,7 +65,24 @@ export async function callHitpay(method, path, form) {
 
 /** The payment request as HitPay has it now (never trust a webhook body for money). */
 export async function fetchRequest(requestId) {
-  return callHitpay('GET', `/payment-requests/${encodeURIComponent(requestId)}`);
+  const pr = await callHitpay('GET', `/payment-requests/${encodeURIComponent(requestId)}`);
+  if (hitpay.isPaid(pr) || hitpay.isDead(pr)) {
+    return pr;
+  }
+  // HitPay can take the money (a succeeded charge) while the request itself still says "pending"
+  // and lists no payments, so a buyer who paid was told HitPay hadn't confirmed it. Look at the
+  // request's charges too. A failure here only means we fall back to the request as it was.
+  try {
+    const charges = await callHitpay('GET', `/charges?payment_request_id=${encodeURIComponent(requestId)}&per_page=50`);
+    const merged = hitpay.withCharges(pr, charges && charges.data);
+    if (hitpay.isPaid(merged)) {
+      console.log('HitPay request', requestId, 'is', pr.status, 'but has a succeeded charge');
+    }
+    return merged;
+  } catch (e) {
+    console.error('Could not list HitPay charges for', requestId, e.message);
+    return pr;
+  }
 }
 
 /** True when APPCHECK_ENFORCE is "true": only the real app (valid App Check token) may call. */

@@ -43,6 +43,10 @@ public class OrderDetailActivity extends BaseActivity {
     private HitPayRepository hitpay;
     /** The buyer went to HitPay's page; check the payment when they come back. */
     private boolean awaitingPayment;
+    /** Extra automatic payment checks left after the buyer comes back from HitPay. */
+    private int recheckTries;
+    private static final int RECHECKS = 3;
+    private static final long RECHECK_DELAY_MS = 3000;
     private AuthUser user;
     private Settings settings;
 
@@ -86,6 +90,7 @@ public class OrderDetailActivity extends BaseActivity {
         super.onResume();
         if (awaitingPayment && user != null) {
             awaitingPayment = false;
+            recheckTries = RECHECKS;   // HitPay can take a few seconds to confirm, so ask again if needed
             load();   // back from HitPay: the order is shown again and its payment checked
         }
     }
@@ -291,24 +296,52 @@ public class OrderDetailActivity extends BaseActivity {
         pay.setOnClickListener(v -> openHitpay(pay, o.getId()));
         if (o.getHitpayMode() != null) {
             // A HitPay page was opened before. Ask HitPay first, so a paid order is never paid again.
-            Busy.set(pay, true);
-            TextView note = hintView(actions, "");
-            hitpay.check(o.getId()).addOnCompleteListener(this, t -> {
-                if (t.isSuccessful() && ("PAID".equals(t.getResult()) || "REFUND_PENDING".equals(t.getResult()))) {
-                    Ui.toast(this, getString(R.string.order_hitpay_paid));
-                    load();
-                    return;
-                }
-                pay.setText(getString(R.string.order_action_continue_hitpay, Ui.money(o.getTotalCentavos())));
-                note.setText(t.isSuccessful() ? getString(R.string.order_hitpay_not_yet) : Fs.message(t.getException()));
-                Busy.set(pay, false);
-            });
+            TextView note = hintView(actions, getString(R.string.order_hitpay_checking));
+            Button again = button(actions, getString(R.string.order_hitpay_check_again), false);
+            again.setVisibility(View.GONE);
+            again.setOnClickListener(v -> checkPayment(o, pay, note, again));
+            checkPayment(o, pay, note, again);
             return;
         }
         if (getIntent().getBooleanExtra(EXTRA_PAY, false)) {
             getIntent().putExtra(EXTRA_PAY, false);   // only once, straight after checkout
             openHitpay(pay, o.getId());
         }
+    }
+
+    /**
+     * Asks the server (which asks HitPay) whether the order is paid. Right after the buyer comes
+     * back from HitPay it asks again a few times, because HitPay can take a moment to confirm.
+     */
+    private void checkPayment(Order o, Button pay, TextView note, Button again) {
+        Busy.set(pay, true);
+        Busy.set(again, true);
+        note.setText(getString(R.string.order_hitpay_checking));
+        hitpay.check(o.getId()).addOnCompleteListener(this, t -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+            if (t.isSuccessful() && ("PAID".equals(t.getResult()) || "REFUND_PENDING".equals(t.getResult()))) {
+                recheckTries = 0;
+                Ui.toast(this, getString(R.string.order_hitpay_paid));
+                load();
+                return;
+            }
+            if (t.isSuccessful() && recheckTries > 0) {
+                recheckTries--;
+                note.postDelayed(() -> {
+                    if (!isFinishing() && !isDestroyed()) {
+                        checkPayment(o, pay, note, again);
+                    }
+                }, RECHECK_DELAY_MS);
+                return;
+            }
+            pay.setText(getString(R.string.order_action_continue_hitpay, Ui.money(o.getTotalCentavos())));
+            note.setText(t.isSuccessful() ? getString(R.string.order_hitpay_not_yet) : Fs.message(t.getException()));
+            Busy.set(pay, false);
+            Busy.set(again, false);
+            again.setVisibility(View.VISIBLE);
+        });
     }
 
     /** Opens HitPay's page. The button stays off until the buyer is back and the payment is checked. */

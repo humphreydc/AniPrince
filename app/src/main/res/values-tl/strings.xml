@@ -445,6 +445,8 @@
     <string name="order_hitpay_paid">Natanggap na ang bayad. Salamat!</string>
     <string name="order_hitpay_no_browser">Walang browser na makakapagbukas ng pahina ng bayad.</string>
     <string name="order_hitpay_not_yet">Hindi pa kinukumpirma ng HitPay ang bayad. Kung kababayad mo lang, maghintay sandali at tingnan ulit.</string>
+    <string name="order_hitpay_checking">Tinitingnan ang bayad mo sa HitPay…</string>
+    <string name="order_hitpay_check_again">Nakapagbayad na ako, tingnan ulit</string>
     <string name="order_action_receipts">Tingnan ang mga resibo</string>
     <string name="order_receipts_title">Mga resibo</string>
     <string name="order_action_cash_received">Natanggap ang cash (%1$s)</string>

@@ -122,3 +122,25 @@ test('a completed donation payment is recorded once', () => {
   // an order with the same id never matches a donation reference
   assert.equal(h.paymentOutcome(order, 'd1', donationPr).action, 'ignore');
 });
+
+test('a succeeded charge counts even while the request still says pending', () => {
+  const pr = { id: 'pr1', status: 'pending', amount: '150.00', currency: 'php', reference_number: 'o1', payments: [] };
+  assert.equal(h.isPaid(pr), false);
+  const paid = h.withCharges(pr, [
+    { id: 'c0', payment_request_id: 'other', status: 'succeeded', amount: 150, currency: 'php' },
+    { id: 'c1', payment_request_id: 'pr1', status: 'failed', amount: 150, currency: 'php' },
+    { id: 'c2', payment_request_id: 'pr1', status: 'succeeded', amount: 150, currency: 'php' },
+  ]);
+  assert.equal(h.isPaid(paid), true);
+  assert.equal(h.paymentIdOf(paid), 'c2');
+  assert.deepEqual(h.paymentOutcome({ paymentMethod: 'HITPAY', paymentStatus: 'UNPAID', status: 'PENDING', totalCentavos: 15000, hitpayRequestId: 'pr1' }, 'o1', paid), { action: 'paid' });
+  // wrong amount or another request's charge never counts
+  assert.equal(h.isPaid(h.withCharges(pr, [{ id: 'c3', payment_request_id: 'pr1', status: 'succeeded', amount: 1.5, currency: 'php' }])), false);
+  assert.equal(h.withCharges(pr, undefined), pr);
+});
+
+test('amounts with commas or as numbers still match', () => {
+  assert.equal(h.toCentavos('1,234.50'), 123450);
+  assert.equal(h.toCentavos(70.56), 7056);
+  assert.equal(h.toCentavos(1000), 100000);
+});

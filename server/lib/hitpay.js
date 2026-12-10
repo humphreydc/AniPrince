@@ -41,9 +41,10 @@ export function toAmount(centavos) {
   return `${Math.floor(centavos / 100)}.${String(centavos % 100).padStart(2, '0')}`;
 }
 
-/** "123.45", 123.45 or "123.4" -> 12345 centavos; null when it is not an amount. */
+/** "123.45", 123.45, "1,234.50" or "123.4" -> centavos; null when it is not an amount. */
 export function toCentavos(amount) {
-  const s = String(amount ?? '').trim();
+  const s = (typeof amount === 'number' && Number.isFinite(amount) ? amount.toFixed(2) : String(amount ?? ''))
+    .trim().replace(/,/g, '');
   const m = s.match(/^(\d+)(?:\.(\d{1,2}))?$/);
   if (!m) {
     return null;
@@ -114,6 +115,26 @@ export function isPaid(pr) {
 /** A request that can no longer be paid, so a new one is needed. */
 export function isDead(pr) {
   return Boolean(pr) && ['expired', 'canceled', 'cancelled', 'failed', 'inactive'].includes(String(pr.status).toLowerCase());
+}
+
+/**
+ * The payment request with its succeeded charges (from GET /charges?payment_request_id=) added as
+ * payments, so isPaid sees money HitPay took even while the request still reads "pending". Only
+ * charges of this request, in its currency and for its full amount, count.
+ */
+export function withCharges(pr, charges) {
+  if (!pr || !Array.isArray(charges)) return pr;
+  const want = toCentavos(pr.amount);
+  const currency = String(pr.currency || '').toUpperCase();
+  const known = new Set((pr.payments || []).map((p) => p && p.id));
+  const extra = charges
+    .filter((c) => c && c.payment_request_id === pr.id
+      && SUCCEEDED.includes(String(c.status).toLowerCase())
+      && String(c.currency || '').toUpperCase() === currency
+      && want !== null && toCentavos(c.amount) === want
+      && !known.has(c.id))
+    .map((c) => ({ id: c.id, status: String(c.status).toLowerCase(), amount: c.amount, currency: c.currency }));
+  return extra.length ? { ...pr, payments: [...(pr.payments || []), ...extra] } : pr;
 }
 
 export function paymentOutcome(order, orderId, pr) {

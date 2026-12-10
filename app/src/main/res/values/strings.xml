@@ -435,6 +435,8 @@
     <string name="order_hitpay_paid">Payment received. Thank you!</string>
     <string name="order_hitpay_no_browser">No browser found to open the payment page.</string>
     <string name="order_hitpay_not_yet">HitPay hasn\'t confirmed the payment yet. If you just paid, wait a moment and check again.</string>
+    <string name="order_hitpay_checking">Checking your payment with HitPay…</string>
+    <string name="order_hitpay_check_again">I already paid, check again</string>
     <string name="order_action_receipts">View receipts</string>
     <string name="order_receipts_title">Receipts</string>
     <string name="order_action_cash_received">Cash received (%1$s)</string>
