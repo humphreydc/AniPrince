@@ -7,6 +7,8 @@ rules_version = '2';
 //   CUSTOMER       uses the Android app: browses, orders, pays (online through HitPay, or cash), cancels.
 //                  BUSINESS_BUYER is an old role that is still treated as a customer.
 //   FARMER         uses the Android app read-only: own products, stock log, sales lines, payouts.
+//   Customers can also shop on the customer website (site/ on the customer-website branch), which
+//   makes the same writes as the app; everyone signed in can join its community board.
 //
 // There are no Cloud Functions (Spark plan), so these rules are what keep stock and money right.
 // The one server is the small HitPay server (server/ on main, on Vercel); it only records online
@@ -949,6 +951,128 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
         && request.resource.data.read == true;
       allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------ community
+
+    // The community board on the customer website: stories, recipes, tips and questions from
+    // customers and farmers, and co-op news from staff. Anyone can read it; signed-in, active
+    // customers, farmers and staff write. Likes and comments keep a count on the post that only
+    // moves by one together with the like or comment it counts. Staff moderate (delete posts and
+    // comments, read and close reports) from the staff website.
+
+    function communityMember() {
+      return hasRole(['CUSTOMER', 'BUSINESS_BUYER', 'FARMER', 'STAFF', 'ADMIN']);
+    }
+
+    // How the author is labelled on the board.
+    function communityRole() {
+      return me().role in ['STAFF', 'ADMIN'] ? 'STAFF' : (me().role == 'FARMER' ? 'FARMER' : 'CUSTOMER');
+    }
+
+    function postPath(postId) {
+      return /databases/$(database)/documents/communityPosts/$(postId);
+    }
+
+    function validPostContent(d) {
+      return d.topic in ['STORY', 'RECIPE', 'TIP', 'QUESTION', 'NEWS']
+        && (d.topic != 'NEWS' || isStaff())
+        && d.title is string && d.title.size() >= 3 && d.title.size() <= 120
+        && requiredText(d.body, 3000);
+    }
+
+    // A like or unlike: the count moves by one together with this person's like document.
+    function likeCountMoves(postId) {
+      let d = request.resource.data;
+      let r = resource.data;
+      let like = /databases/$(database)/documents/communityPosts/$(postId)/likes/$(request.auth.uid);
+      return signedIn()
+        && d.diff(r).affectedKeys().hasOnly(['likeCount'])
+        && ((d.likeCount == r.likeCount + 1 && existsAfter(like) && !exists(like))
+            || (d.likeCount == r.likeCount - 1 && !existsAfter(like) && exists(like)));
+    }
+
+    // A new or deleted comment: the count moves by one together with the comment named in lastCommentId.
+    function commentCountMoves(postId) {
+      let d = request.resource.data;
+      let r = resource.data;
+      let c = /databases/$(database)/documents/communityPosts/$(postId)/comments/$(d.lastCommentId);
+      return signedIn()
+        && d.diff(r).affectedKeys().hasOnly(['commentCount', 'lastCommentId'])
+        && d.lastCommentId is string
+        && ((d.commentCount == r.commentCount + 1 && existsAfter(c) && !exists(c))
+            || (d.commentCount == r.commentCount - 1 && !existsAfter(c) && exists(c)));
+    }
+
+    match /communityPosts/{postId} {
+      allow read: if true;
+      allow create: if communityMember()
+        && request.resource.data.keys().hasOnly(['authorId', 'authorName', 'authorRole', 'topic', 'title',
+                                                 'body', 'likeCount', 'commentCount', 'createdAt', 'updatedAt'])
+        && request.resource.data.authorId == uid()
+        && request.resource.data.authorName == me().fullName
+        && request.resource.data.authorRole == communityRole()
+        && validPostContent(request.resource.data)
+        && request.resource.data.likeCount == 0
+        && request.resource.data.commentCount == 0
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if (communityMember() && resource.data.authorId == uid()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['topic', 'title', 'body', 'updatedAt'])
+            && validPostContent(request.resource.data)
+            && request.resource.data.updatedAt == request.time)
+        || likeCountMoves(postId)
+        || commentCountMoves(postId);
+      allow delete: if (communityMember() && resource.data.authorId == uid()) || isStaff();
+
+      match /likes/{likerId} {
+        allow read: if true;
+        allow create: if isSelf(likerId) && communityMember()
+          && request.resource.data.keys().hasOnly(['createdAt'])
+          && request.resource.data.createdAt == request.time
+          && getAfter(postPath(postId)).data.likeCount == get(postPath(postId)).data.likeCount + 1;
+        allow delete: if isSelf(likerId)
+          && getAfter(postPath(postId)).data.likeCount == get(postPath(postId)).data.likeCount - 1;
+        allow update: if false;
+      }
+
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if communityMember()
+          && request.resource.data.keys().hasOnly(['authorId', 'authorName', 'authorRole', 'body', 'createdAt'])
+          && request.resource.data.authorId == uid()
+          && request.resource.data.authorName == me().fullName
+          && request.resource.data.authorRole == communityRole()
+          && requiredText(request.resource.data.body, 1000)
+          && request.resource.data.createdAt == request.time
+          && getAfter(postPath(postId)).data.commentCount == get(postPath(postId)).data.commentCount + 1
+          && getAfter(postPath(postId)).data.lastCommentId == commentId;
+        // the author or staff; once the post itself is gone, its leftover comments can go freely
+        allow delete: if (isSelf(resource.data.authorId) || isStaff())
+          && (!exists(postPath(postId))
+              || (getAfter(postPath(postId)).data.commentCount == get(postPath(postId)).data.commentCount - 1
+                  && getAfter(postPath(postId)).data.lastCommentId == commentId));
+        allow update: if false;
+      }
+    }
+
+    // Reports of posts or comments that break the community rules. Staff read and close them.
+    match /communityReports/{reportId} {
+      allow read, delete: if isStaff();
+      allow create: if communityMember()
+        && request.resource.data.keys().hasOnly(['postId', 'commentId', 'postTitle', 'excerpt', 'reason',
+                                                 'details', 'reporterId', 'reporterName', 'createdAt'])
+        && request.resource.data.reporterId == uid()
+        && requiredText(request.resource.data.postId, 128)
+        && exists(postPath(request.resource.data.postId))
+        && shortText(request.resource.data.get('commentId', null), 128)
+        && shortText(request.resource.data.get('postTitle', null), 120)
+        && shortText(request.resource.data.get('excerpt', null), 300)
+        && request.resource.data.reason in ['SPAM', 'RUDE', 'FALSE', 'SELLING', 'OTHER']
+        && shortText(request.resource.data.get('details', null), 300)
+        && shortText(request.resource.data.get('reporterName', null), 100)
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
     }
 
     // Typed market reference prices (optional, older farmer screen).

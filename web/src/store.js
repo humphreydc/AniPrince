@@ -12,6 +12,8 @@ export const store = {
   orders: [],
   users: [],
   reviews: [],
+  communityPosts: [],
+  communityReports: [],
   unpaidSales: [],
   ready: new Set(),
   errors: {},
@@ -60,6 +62,9 @@ export function startStore(db) {
   // Product reviews (products/{id}/reviews/{buyerUid}); productId comes from the path.
   watch('reviews', collectionGroup(db, 'reviews'),
     (snap) => snap.docs.map((d) => ({ id: d.id, productId: d.ref.parent.parent?.id, ...d.data() })));
+  // Community board (public website): newest posts and open reports.
+  watch('communityPosts', query(collection(db, 'communityPosts'), orderBy('createdAt', 'desc'), limit(300)), rows);
+  watch('communityReports', query(collection(db, 'communityReports'), orderBy('createdAt', 'desc'), limit(300)), rows);
   watch('unpaidSales', query(collection(db, 'farmerSales'), where('payoutId', '==', null)), rows);
 }
 
