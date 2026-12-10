@@ -47,6 +47,7 @@ public class FarmerHomeActivity extends BaseActivity {
         findViewById(R.id.actPayouts).setOnClickListener(v -> startActivity(new Intent(this, PayoutsActivity.class)));
         findViewById(R.id.actHarvest).setOnClickListener(v -> ListActivity.openUnsold(this));
         findViewById(R.id.actNotifications).setOnClickListener(v -> ListActivity.openNotifications(this));
+        findViewById(R.id.actContactCoop).setOnClickListener(v -> CoopHelp.show(this));
         findViewById(R.id.llLowStock).setOnClickListener(v -> startActivity(new Intent(this, MyProductsActivity.class)));
         findViewById(R.id.btnNotifications).setOnClickListener(v -> ListActivity.openNotifications(this));
     }

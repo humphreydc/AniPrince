@@ -35,8 +35,6 @@ public class ProfileActivity extends BaseActivity {
     private final AuthRepository auth = new AuthRepository();
     private AuthUser user;
     private UserProfile profile;
-    private final com.example.aniprince.data.repo.OrderRepository orders =
-            new com.example.aniprince.data.repo.OrderRepository();
 
     /** System photo picker (no storage permission needed). */
     private final androidx.activity.result.ActivityResultLauncher<androidx.activity.result.PickVisualMediaRequest>
@@ -283,7 +281,7 @@ public class ProfileActivity extends BaseActivity {
         item(list, R.drawable.ic_lock, getString(R.string.settings_password), getString(R.string.settings_password_hint),
                 this::changePassword);
         item(list, R.drawable.ic_help, getString(R.string.settings_help), getString(R.string.settings_help_hint),
-                this::showHelp);
+                () -> CoopHelp.show(this));
         if (user != null && TutorialActivity.hasTour(user.role())) {
             item(list, R.drawable.ic_tour, getString(R.string.settings_tour), getString(R.string.settings_tour_hint),
                     () -> TutorialActivity.open(this, user.role()));
@@ -344,31 +342,6 @@ public class ProfileActivity extends BaseActivity {
                         else Ui.error(this, t.getException());
                     });
                 });
-    }
-
-    /** Where and when to reach the co-op, from the association's settings. */
-    private void showHelp() {
-        android.app.Dialog spinner = Busy.screen(this);
-        orders.settings().addOnCompleteListener(this, t -> {
-            spinner.dismiss();
-            StringBuilder b = new StringBuilder(getString(R.string.settings_help_intro));
-            b.append("\n\n").append(getString(R.string.settings_help_phone));
-            if (t.isSuccessful() && t.getResult() != null) {
-                com.example.aniprince.data.model.Settings st = t.getResult();
-                if (st.pickupAddress() != null) b.append("\n").append(getString(R.string.settings_help_address, st.pickupAddress()));
-                if (st.pickupHours() != null) b.append("\n").append(getString(R.string.settings_help_hours, st.pickupHours()));
-            }
-            android.text.SpannableString text = new android.text.SpannableString(b.toString());
-            android.text.util.Linkify.addLinks(text, android.text.util.Linkify.PHONE_NUMBERS);
-            AlertDialog dialog = new AlertDialog.Builder(this)
-                    .setTitle(R.string.settings_help)
-                    .setMessage(text)
-                    .setPositiveButton(R.string.common_ok, null)
-                    .show();
-            // Let the number be tapped to call.
-            android.widget.TextView msg = dialog.findViewById(android.R.id.message);
-            if (msg != null) msg.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
-        });
     }
 
     /** Adds a label / value line to the details card; skips empty values. */

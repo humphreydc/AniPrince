@@ -481,11 +481,38 @@
                         android:gravity="center" />
                 </LinearLayout>
 
-                <!-- Keeps the two tiles in this row lined up with the three above. -->
-                <Space
+                <LinearLayout
+                    android:id="@+id/actContactCoop"
                     android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_weight="1" />
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="?attr/selectableItemBackground"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="10dp">
+
+                    <ImageView
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:src="@drawable/ic_phone"
+                        android:background="@drawable/bg_circle_light"
+                        android:padding="14dp"
+                        android:importantForAccessibility="no"
+                        app:tint="@color/leaf" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/farmer_home_contact_coop"
+                        android:textColor="@color/ink"
+                        android:textSize="13sp"
+                        android:fontFamily="@font/figtree_medium"
+                        android:gravity="center" />
+                </LinearLayout>
 
                 </LinearLayout>
             </LinearLayout>

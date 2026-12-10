@@ -123,6 +123,7 @@
     <string name="cart_remove">Remove</string>
     <string name="farmer_home_my_farm">My farm</string>
     <string name="farmer_home_notifications">Notifications</string>
+    <string name="farmer_home_contact_coop">Contact co-op</string>
     <string name="farmer_home_this_week_s_sales">This week\'s sales</string>
     <string name="farmer_home_add_product">Add product</string>
     <string name="farmer_home_my_products">My products</string>
@@ -728,7 +729,7 @@
     <string name="tour_farmer_3_title">Sales and payouts</string>
     <string name="tour_farmer_3_body">Sales shows what sold each day and week. Payouts in Profile shows what the co-op has paid you and what is still coming.</string>
     <string name="tour_farmer_4_title">Questions? The co-op is here</string>
-    <string name="tour_farmer_4_body">Open Profile, then Help, for the co-op\'s phone number and office hours. You can see this guide again there too.</string>
+    <string name="tour_farmer_4_body">Tap Contact co-op on Home for the co-op\'s phone number and office hours. You can see this guide again in Profile, under Settings.</string>
     <string name="tour_courier_1_title">Your deliveries</string>
     <string name="tour_courier_1_body">The co-op assigns orders to you. Each one shows the buyer, their number, the address and any notes.</string>
     <string name="tour_courier_2_title">Collect the right amount</string>

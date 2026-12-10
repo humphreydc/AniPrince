@@ -39,6 +39,7 @@
     <string name="farmer_home_payouts">Mga bayad sa akin</string>
     <string name="farmer_home_harvest_notice">Hindi naibenta</string>
     <string name="farmer_home_notifications">Mga abiso</string>
+    <string name="farmer_home_contact_coop">Tulong ng co-op</string>
     <string name="farmer_home_top_products">Pinakamabenta ngayong linggo</string>
     <string name="farmer_home_no_sales_yet">Wala pang benta ngayong linggo. Lalabas ito rito kapag naitala na ng co-op.</string>
     <string name="farmer_home_low_stock">Paubos na: %1$s. Magdala pa sa asosasyon kapag kaya mo.</string>
@@ -184,7 +185,7 @@
     <string name="tour_farmer_3_title">Benta at bayad</string>
     <string name="tour_farmer_3_body">Sa Benta makikita ang naibenta bawat araw at linggo. Sa Mga bayad sa akin (nasa Profile) makikita ang naibayad na ng co-op at ang parating pa.</string>
     <string name="tour_farmer_4_title">May tanong? Nandito ang co-op</string>
-    <string name="tour_farmer_4_body">Buksan ang Profile, tapos Tulong, para sa numero at oras ng opisina ng co-op. Doon mo rin makikita ulit ang gabay na ito.</string>
+    <string name="tour_farmer_4_body">Pindutin ang Tulong ng co-op sa Tahanan para sa numero at oras ng opisina ng co-op. Makikita mo ulit ang gabay na ito sa Profile, sa Settings.</string>
     <string name="my_products_search">Hanapin ang produkto mo</string>
     <string name="my_products_filter_all">Lahat</string>
     <string name="my_products_no_match">Walang produktong tugma.</string>
