@@ -26,7 +26,8 @@ import java.util.List;
 /**
  * The courier's home screen: the deliveries the co-op handed to them, each with the buyer's name,
  * contact number, address and notes, the cash to collect, and the next step (picked up, delivered,
- * or couldn't deliver). Order status and payments stay with staff on the website.
+ * or couldn't deliver). For cash orders the courier also records the cash they received (with a
+ * receipt number); online orders are already paid. Order status stays with staff on the website.
  */
 public class CourierActivity extends BaseActivity {
 
@@ -123,7 +124,11 @@ public class CourierActivity extends BaseActivity {
         Ui.set(card, R.id.tvItems, Rows.summary(o));
         TextView collect = card.findViewById(R.id.tvCollect);
         boolean cashDue = o.getPaymentMethod() == PaymentMethod.CASH && o.getPaymentStatus() == PaymentStatus.UNPAID;
-        collect.setText(cashDue ? getString(R.string.courier_collect, Ui.money(o.getTotalCentavos())) : getString(R.string.courier_paid));
+        boolean cashTaken = o.getPaymentMethod() == PaymentMethod.CASH && o.getPaymentStatus() == PaymentStatus.PAID
+                && o.getPaymentReceiptNo() != null;
+        collect.setText(cashDue ? getString(R.string.courier_collect, Ui.money(o.getTotalCentavos()))
+                : cashTaken ? getString(R.string.courier_cash_taken, o.getPaymentReceiptNo())
+                : getString(R.string.courier_paid));
         collect.setTextColor(getColor(cashDue ? R.color.gold_ink : R.color.muted));
         Ui.set(card, R.id.tvTotal, Ui.money(o.getTotalCentavos()));
 
@@ -135,17 +140,33 @@ public class CourierActivity extends BaseActivity {
 
         String step = o.getDeliveryStatus();
         View actions = card.findViewById(R.id.llDeliveryActions);
-        boolean done = closed || OrderRepository.DELIVERY_DELIVERED.equals(step);
+        boolean delivered = OrderRepository.DELIVERY_DELIVERED.equals(step);
+        // A cash order delivered earlier without recording the money still needs Cash received.
+        boolean done = closed || (delivered && !cashDue);
         actions.setVisibility(done ? View.GONE : View.VISIBLE);
         if (done) {
             return;
         }
         Button next = card.findViewById(R.id.btnNextStep);
+        String money = Ui.money(o.getTotalCentavos());
+        if (delivered) {
+            next.setText(R.string.courier_cash_received);
+            card.findViewById(R.id.btnFailed).setVisibility(View.GONE);
+            next.setOnClickListener(v -> Ui.confirm(this, getString(R.string.courier_cash_received),
+                    getString(R.string.courier_cash_question_after, money, Rows.title(this, o)),
+                    getString(R.string.courier_cash_received), () -> cash(next, o)));
+            return;
+        }
         boolean pickedUp = OrderRepository.DELIVERY_PICKED_UP.equals(step) || OrderRepository.DELIVERY_FAILED.equals(step);
-        next.setText(pickedUp ? R.string.courier_delivered : R.string.courier_picked_up);
+        int deliveredLabel = cashDue ? R.string.courier_cash_delivered : R.string.courier_delivered;
+        next.setText(pickedUp ? deliveredLabel : R.string.courier_picked_up);
         next.setOnClickListener(v -> {
             if (!pickedUp) {
                 report(next, o, OrderRepository.DELIVERY_PICKED_UP, null);
+            } else if (cashDue) {
+                Ui.confirm(this, getString(R.string.courier_cash_delivered),
+                        getString(R.string.courier_cash_question, Rows.title(this, o), who, money),
+                        getString(R.string.courier_cash_delivered), () -> cash(next, o));
             } else {
                 Ui.confirm(this, getString(R.string.courier_delivered),
                         getString(R.string.courier_delivered_question, Rows.title(this, o), who),
@@ -154,6 +175,20 @@ public class CourierActivity extends BaseActivity {
             }
         });
         card.findViewById(R.id.btnFailed).setOnClickListener(v -> askWhy(v, o));
+    }
+
+    /** Delivered and the buyer paid in cash: one save marks both and issues the receipt number. */
+    private void cash(View button, Order o) {
+        Busy.set(button, true);
+        orders.courierCashReceived(user, o.getId()).addOnCompleteListener(this, t -> {
+            Busy.set(button, false);
+            if (t.isSuccessful()) {
+                Ui.toast(this, getString(R.string.courier_cash_saved, t.getResult().getPaymentReceiptNo()));
+                load();
+            } else {
+                Ui.error(this, t.getException());
+            }
+        });
     }
 
     /** Status pill: To pick up, On the way, Delivered, Not delivered, or Closed. */

@@ -159,3 +159,25 @@ export async function courierUpdate(db, uid, orderId, deliveryStatus, note = nul
     updatedAt: serverTimestamp(), updatedBy: uid,
   });
 }
+
+/** The app's courier "Delivered, cash received": delivered + paid with a PR- receipt, one transaction. */
+export async function courierCashDelivered(db, uid, name, orderId) {
+  const key = `PR-${manilaDayKey()}`;
+  await runTransaction(db, async (tx) => {
+    const oRef = doc(db, 'orders', orderId);
+    const o = (await tx.get(oRef)).data();
+    const c = await tx.get(doc(db, 'counters', key));
+    const n = c.exists() ? c.data().next : 1;
+    const receiptNo = `${key}-${String(n).padStart(4, '0')}`;
+    tx.set(doc(db, 'counters', key), { next: n + 1, updatedAt: serverTimestamp() });
+    tx.update(oRef, { deliveryStatus: 'DELIVERED', deliveryNote: null, deliveryUpdatedAt: serverTimestamp(),
+      paymentStatus: 'PAID', paymentReceiptNo: receiptNo, paidAt: serverTimestamp(), paidBy: uid, paidByName: name,
+      updatedBy: uid, updatedAt: serverTimestamp() });
+    tx.set(doc(db, 'transactions', `${orderId}-PAYMENT_RECEIVED`), { type: 'PAYMENT_RECEIVED', orderId, orderNo: o.orderNo,
+      buyerId: o.buyerId, amountCentavos: o.totalCentavos, paymentMethod: o.paymentMethod, orderStatusAfter: o.status,
+      paymentStatusAfter: 'PAID', by: uid, byName: name, role: 'COURIER', note: 'Cash on delivery', createdAt: serverTimestamp() });
+    tx.set(doc(collection(db, 'notifications')), { userId: o.buyerId, recipientId: o.buyerId, senderId: uid, type: 'PAYMENT',
+      title: 'Payment received', message: `Cash received for order ${o.orderNo}. Receipt ${receiptNo}.`, orderId,
+      read: false, createdAt: serverTimestamp() });
+  });
+}

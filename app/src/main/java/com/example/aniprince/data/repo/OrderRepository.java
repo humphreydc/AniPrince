@@ -455,6 +455,71 @@ public class OrderRepository {
         });
     }
 
+    /**
+     * The courier handed over a cash order and took the money: delivered and paid in one step, with
+     * a payment receipt number (PR-…), a PAYMENT_RECEIVED record and a note to the buyer. Also used
+     * when the order was marked delivered earlier and the cash is recorded afterwards.
+     */
+    public Task<Order> courierCashReceived(AuthUser user, String orderId) {
+        return Fs.background(() -> {
+            AuthUser c = user.requireCourier();
+            String name = c.displayName() == null || c.displayName().trim().isEmpty() ? "Courier" : c.displayName().trim();
+            Date now = new Date(clock.getAsLong());
+            return Fs.await(db.runTransaction((Transaction.Function<Order>) tx -> {
+                DocumentReference ref = db.collection(Fs.ORDERS).document(orderId);
+                Order order = tx.get(ref).toObject(Order.class);
+                if (order == null) {
+                    throw AppException.notFound("Order");
+                }
+                if (!c.uid().equals(order.getCourierId())) {
+                    throw AppException.forbidden("This delivery is no longer assigned to you");
+                }
+                if (order.getPaymentMethod() != PaymentMethod.CASH) {
+                    throw new AppException(ErrorCode.PAYMENT_STATE, "This order is paid online, not in cash.");
+                }
+                if (order.getPaymentStatus() != PaymentStatus.UNPAID) {
+                    throw new AppException(ErrorCode.PAYMENT_STATE, "This order is already paid");
+                }
+                if (order.getStatus().isFinal()) {
+                    throw new AppException(ErrorCode.PAYMENT_STATE, "This order is already closed");
+                }
+                DocumentReference counterRef = db.collection(Fs.COUNTERS).document(DocumentNumbers.counterId("PR", now));
+                DocumentSnapshot counter = tx.get(counterRef);
+                long n = counter.exists() && counter.getLong("next") != null ? counter.getLong("next") : 1;
+                String receiptNo = DocumentNumbers.receiptNo(counterRef.getId(), n);
+
+                Map<String, Object> next = new HashMap<>();
+                next.put("next", n + 1);
+                next.put("updatedAt", FieldValue.serverTimestamp());
+                tx.set(counterRef, next);
+                Map<String, Object> fields = new HashMap<>();
+                fields.put("deliveryStatus", DELIVERY_DELIVERED);
+                fields.put("deliveryNote", null);
+                fields.put("deliveryUpdatedAt", FieldValue.serverTimestamp());
+                fields.put("paymentStatus", PaymentStatus.PAID.name());
+                fields.put("paymentReceiptNo", receiptNo);
+                fields.put("paidAt", FieldValue.serverTimestamp());
+                fields.put("paidBy", c.uid());
+                fields.put("paidByName", name);
+                fields.put("updatedBy", c.uid());
+                fields.put("updatedAt", FieldValue.serverTimestamp());
+                tx.update(ref, fields);
+                tx.set(transactionRef(orderId, TransactionType.PAYMENT_RECEIVED), Records.transaction(orderId,
+                        order.getOrderNo(), order.getBuyerId(), order.getTotalCentavos(), order.getPaymentMethod().name(),
+                        order.getStatus().name(), PaymentStatus.PAID.name(), TransactionType.PAYMENT_RECEIVED,
+                        c.uid(), name, "COURIER", "Cash on delivery"));
+                tx.set(db.collection(Fs.NOTIFICATIONS).document(), Records.notification(order.getBuyerId(), c.uid(),
+                        "PAYMENT", "Payment received", "Our courier received your cash payment for order "
+                                + order.getOrderNo() + ". Receipt " + receiptNo + ".", orderId));
+                order.setPaymentStatus(PaymentStatus.PAID);
+                order.setPaymentReceiptNo(receiptNo);
+                order.setPaidByName(name);
+                order.setDeliveryStatus(DELIVERY_DELIVERED);
+                return order;
+            }));
+        });
+    }
+
     /** Staff took the cash for a pickup order: paid, with a payment receipt number (PR-…). */
     public Task<Order> cashReceived(AuthUser user, String staffName, String orderId) {
         return Fs.background(() -> {
