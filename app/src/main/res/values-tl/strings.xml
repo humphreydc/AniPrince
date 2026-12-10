@@ -573,8 +573,9 @@
     <string name="courier_delivered_question">Markahang naihatid ang %1$s kay %2$s?</string>
     <string name="courier_collect">Maningil ng %1$s na cash</string>
     <string name="courier_paid">Bayad na, walang sisingilin</string>
-    <string name="courier_cash_taken">Natanggap ang cash, resibo %1$s</string>
-    <string name="courier_cash_delivered">Naihatid, natanggap ang bayad</string>
+    <string name="courier_cash_taken">Natanggap ang cash</string>
+    <string name="courier_cash_delivered">Naihatid at bayad na</string>
+    <string name="courier_receipt">Resibo %1$s</string>
     <string name="courier_cash_received">Natanggap ang bayad</string>
     <string name="courier_cash_question">Naiabot mo ba ang %1$s kay %2$s at natanggap ang %3$s na cash? Makakatanggap ng numero ng resibo ang mamimili.</string>
     <string name="courier_cash_question_after">Natanggap mo ba ang %1$s na cash para sa %2$s? Makakatanggap ng numero ng resibo ang mamimili.</string>
@@ -599,9 +600,9 @@
     <string name="tour_courier_1_title">Ang mga delivery mo</string>
     <string name="tour_courier_1_body">Ang co-op ang nagbibigay ng mga order sa iyo. Makikita sa bawat isa ang mamimili, numero niya, address at anumang paalala.</string>
     <string name="tour_courier_2_title">Singilin ang tamang halaga</string>
-    <string name="tour_courier_2_body">Sa mga order na cash, makikita sa delivery ang halagang sisingilin. Pagkabayad ng mamimili, pindutin ang Naihatid, natanggap ang bayad. Bayad na ang mga order na online.</string>
+    <string name="tour_courier_2_body">Sa mga order na cash, makikita sa delivery ang halagang sisingilin. Pagkabayad ng mamimili, pindutin ang Naihatid at bayad na. Bayad na ang mga order na online.</string>
     <string name="tour_courier_3_title">Markahan ang bawat hakbang</string>
-    <string name="tour_courier_3_body">Pindutin ang Nakuha ko na pag-alis mo sa co-op, tapos Naihatid na (o Naihatid, natanggap ang bayad) o Hindi naihatid pagdating sa pinto. Makikita ulit ang gabay na ito sa Profile.</string>
+    <string name="tour_courier_3_body">Pindutin ang Nakuha ko na pag-alis mo sa co-op, tapos Naihatid na (o Naihatid at bayad na) o Hindi naihatid pagdating sa pinto. Makikita ulit ang gabay na ito sa Profile.</string>
 
     <!-- Labels from code (Ui, Browse, Pickup, Payouts) -->
     <string name="unit_pack">Pakete</string>

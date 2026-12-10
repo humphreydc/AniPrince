@@ -127,14 +127,15 @@ public class CourierActivity extends BaseActivity {
         boolean cashTaken = o.getPaymentMethod() == PaymentMethod.CASH && o.getPaymentStatus() == PaymentStatus.PAID
                 && o.getPaymentReceiptNo() != null;
         collect.setText(cashDue ? getString(R.string.courier_collect, Ui.money(o.getTotalCentavos()))
-                : cashTaken ? getString(R.string.courier_cash_taken, o.getPaymentReceiptNo())
+                : cashTaken ? getString(R.string.courier_cash_taken)
                 : getString(R.string.courier_paid));
         collect.setTextColor(getColor(cashDue ? R.color.gold_ink : R.color.muted));
         Ui.set(card, R.id.tvTotal, Ui.money(o.getTotalCentavos()));
 
         TextView note = card.findViewById(R.id.tvDeliveryNote);
         String when = o.getDeliveryUpdatedAt() != null ? Ui.date(o.getDeliveryUpdatedAt()) : "";
-        String noteText = join(o.getDeliveryNote(), when);
+        String receipt = cashTaken ? getString(R.string.courier_receipt, o.getPaymentReceiptNo()) : null;
+        String noteText = join(receipt, o.getDeliveryNote(), when);
         note.setText(noteText);
         note.setVisibility(noteText.isEmpty() ? View.GONE : View.VISIBLE);
 

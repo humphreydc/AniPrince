@@ -692,8 +692,9 @@
     <string name="courier_delivered_question">Mark %1$s as delivered to %2$s?</string>
     <string name="courier_collect">Collect %1$s cash</string>
     <string name="courier_paid">Paid, nothing to collect</string>
-    <string name="courier_cash_taken">Cash received, receipt %1$s</string>
-    <string name="courier_cash_delivered">Delivered, cash received</string>
+    <string name="courier_cash_taken">Cash received</string>
+    <string name="courier_cash_delivered">Delivered &amp; paid</string>
+    <string name="courier_receipt">Receipt %1$s</string>
     <string name="courier_cash_received">Cash received</string>
     <string name="courier_cash_question">Did you hand %1$s to %2$s and receive %3$s in cash? The buyer gets a receipt number.</string>
     <string name="courier_cash_question_after">Did you receive %1$s in cash for %2$s? The buyer gets a receipt number.</string>
@@ -737,9 +738,9 @@
     <string name="tour_courier_1_title">Your deliveries</string>
     <string name="tour_courier_1_body">The co-op assigns orders to you. Each one shows the buyer, their number, the address and any notes.</string>
     <string name="tour_courier_2_title">Collect the right amount</string>
-    <string name="tour_courier_2_body">For cash orders, the amount to collect is shown on the delivery. When the buyer pays you, tap Delivered, cash received. Online orders are already paid.</string>
+    <string name="tour_courier_2_body">For cash orders, the amount to collect is shown on the delivery. When the buyer pays you, tap Delivered &amp; paid. Online orders are already paid.</string>
     <string name="tour_courier_3_title">Mark each step</string>
-    <string name="tour_courier_3_body">Tap I picked it up when you leave the co-op, then Delivered (or Delivered, cash received) or Couldn\'t deliver at the door. See this guide again in Profile.</string>
+    <string name="tour_courier_3_body">Tap I picked it up when you leave the co-op, then Delivered (or Delivered &amp; paid) or Couldn\'t deliver at the door. See this guide again in Profile.</string>
     <string name="my_products_search">Search your products</string>
     <string name="my_products_filter_all">All</string>
     <string name="my_products_no_match">No products match.</string>
