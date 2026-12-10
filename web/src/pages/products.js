@@ -1,7 +1,8 @@
 // Products: everything listed for sale (spec section 5).
 import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore';
 import { h, clear, pageHead, field, select, dataTable, openModal, run, toast, errorText, badge, compressImage, download } from '../ui/dom.js';
-import { store, on, farmers } from '../store.js';
+import { store, on, farmers, ratingOf } from '../store.js';
+import { stars, reviewDetail } from './reviews.js';
 import {
   CATEGORIES, UNITS, categoryLabel, unitLabel, peso, units, qtyText, toCentavos, toHundredths, centavosToInput,
   dateTime, manilaDate, daysBetween, toCsv,
@@ -22,6 +23,7 @@ export function render(root, ctx, params) {
       { key: 'avail', label: 'Available', num: true, sort: (p) => p.availableHundredths, render: (p) => stockCell(p) },
       { key: 'res', label: 'Reserved', num: true, sort: (p) => p.reservedHundredths, render: (p) => units(p.reservedHundredths) },
       { key: 'sellby', label: 'Sell by', sort: (p) => p.sellByDate ?? '9999', render: (p) => sellByCell(p) },
+      { key: 'rating', label: 'Rating', sort: (p) => ratingOf(p.id).avg, render: (p) => { const r = ratingOf(p.id); return r.count ? [stars(r.avg, 13), h('span', { class: 'sub' }, `${r.avg.toFixed(1)} · ${r.count} review${r.count === 1 ? '' : 's'}`)] : h('span', { class: 'muted small' }, 'No reviews'); } },
       { key: 'status', label: 'Status', render: (p) => (p.status === 'ACTIVE' ? badge('Active', 'b-green') : badge('Archived')) },
     ],
   });
@@ -96,13 +98,29 @@ export function openProduct(ctx, productId, startTab = 'details') {
     const p = store.products.find((x) => x.id === productId);
     if (!p) { clear(body, h('p', { class: 'empty' }, 'This listing was not found.')); return; }
     m.modal.querySelector('h2').textContent = `${p.name} — ${p.farmName}`;
-    clear(tabs, [['details', 'Details'], ['price', 'Price'], ['stock', 'Stock'], ['photo', 'Photo'], ['log', 'History']].map(([id, label]) =>
+    clear(tabs, [['details', 'Details'], ['price', 'Price'], ['stock', 'Stock'], ['photo', 'Photo'], ['reviews', 'Reviews'], ['log', 'History']].map(([id, label]) =>
       h('button', { type: 'button', class: tab === id ? 'active' : '', onclick: () => { tab = id; draw(); } }, label)));
-    const panel = { details, price, stock, photo, log }[tab](ctx, p, draw);
+    const panel = { details, price, stock, photo, reviews, log }[tab](ctx, p, draw);
     clear(body, panel);
   }
   draw();
   return m;
+}
+
+/** What buyers said about this listing. */
+function reviews(ctx, p, redraw) {
+  const list = store.reviews.filter((r) => r.productId === p.id)
+    .sort((a, b) => (b.updatedAt?.seconds ?? 0) - (a.updatedAt?.seconds ?? 0));
+  const { avg, count } = ratingOf(p.id);
+  if (!count) return h('p', { class: 'empty' }, 'No reviews yet. Buyers can rate it after their order is completed.');
+  const t = dataTable({ rows: list, pageSize: 10, empty: '', onRow: (r) => reviewDetail(ctx, r, redraw), columns: [
+    { key: 'w', label: 'When', render: (r) => dateTime(r.updatedAt) },
+    { key: 'r', label: 'Rating', render: (r) => stars(r.rating) },
+    { key: 'c', label: 'Comment', render: (r) => r.comment ?? '' },
+    { key: 'b', label: 'Buyer', render: (r) => r.buyerName ?? '' },
+  ] });
+  return h('div', { class: 'stack' }, h('div', { class: 'row', style: 'gap:10px;align-items:center' },
+    h('span', { style: 'font-size:26px;font-weight:700' }, avg.toFixed(1)), stars(avg, 18), h('span', { class: 'muted' }, `${count} review${count === 1 ? '' : 's'}`)), t.el);
 }
 
 function details(ctx, p) {

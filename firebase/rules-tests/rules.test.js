@@ -610,6 +610,14 @@ describe('product reviews', () => {
     await assertFails(setDoc(doc(as(BUYER), 'products', 'p1', 'reviews', BUYER), review({ helpful: 99 })));
   });
 
+  it('lets staff list every review across products, never a buyer', async () => {
+    await seed('COMPLETED');
+    await assertSucceeds(setDoc(doc(as(BUYER), 'products', 'p1', 'reviews', BUYER), review()));
+    const all = await assertSucceeds(getDocs(F.collectionGroup(as(STAFF), 'reviews')));
+    assert.equal(all.size, 1);
+    await assertFails(getDocs(F.collectionGroup(as(BUYER), 'reviews')));
+  });
+
   it('lets staff remove a review, never another buyer', async () => {
     await seed('COMPLETED');
     await assertSucceeds(setDoc(doc(as(BUYER), 'products', 'p1', 'reviews', BUYER), review()));

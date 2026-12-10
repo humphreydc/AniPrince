@@ -23,6 +23,7 @@ import * as reports from './pages/reports.js';
 import * as settings from './pages/settings.js';
 import * as staff from './pages/staff.js';
 import * as couriers from './pages/couriers.js';
+import * as reviews from './pages/reviews.js';
 
 const NAV = [
   { group: 'Today' },
@@ -34,6 +35,7 @@ const NAV = [
   { path: 'intake', label: 'Intake', icon: 'intake', page: intake },
   { path: 'products', label: 'Products', icon: 'products', page: products },
   { path: 'unsold', label: 'Unsold goods', icon: 'unsold', page: unsold },
+  { path: 'reviews', label: 'Reviews', icon: 'reviews', page: reviews },
   { group: 'People and money' },
   { path: 'payouts', label: 'Payouts', icon: 'payouts', page: payouts },
   { path: 'donations', label: 'Donations', icon: 'donations', page: donations },

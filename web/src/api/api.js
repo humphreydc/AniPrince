@@ -609,8 +609,23 @@ export function makeApi(F, db, getMe) {
     });
   }
 
+  // ---------------------------------------------------------------- reviews
+
+  /** Staff remove a review (spam, rude, wrong product), with an audit entry keeping what it said. */
+  async function deleteReview(productId, reviewerId) {
+    const r = F.doc(db, 'products', productId, 'reviews', reviewerId);
+    const cur = await F.getDoc(r);
+    if (!cur.exists()) return;
+    const d = cur.data();
+    const b = F.writeBatch(db);
+    b.delete(r);
+    audit(b, 'REVIEW_REMOVED', `products/${productId}/reviews/${reviewerId}`,
+      { rating: d.rating ?? null, comment: d.comment ?? null, buyerName: d.buyerName ?? null }, null);
+    await b.commit();
+  }
+
   return {
-    assignCourier,
+    assignCourier, deleteReview,
     getSettings, saveSettings,
     createProfile, updateProfile, setActive, setStaffRole, farmerBlockers,
     recordIntake, editListing, changePrice, changeStock, savePhoto,

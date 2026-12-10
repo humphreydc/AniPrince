@@ -1,7 +1,7 @@
 // Live data shared by every page. Each collection is watched with a real-time listener once staff
 // sign in, so a new order from the app shows up on every open page within a second or two.
 // Queries use at most one equality filter or one orderBy, so no composite indexes are needed.
-import { collection, doc, limit, onSnapshot, orderBy, query, where } from 'firebase/firestore';
+import { collection, collectionGroup, doc, limit, onSnapshot, orderBy, query, where } from 'firebase/firestore';
 import { DEFAULT_SETTINGS } from './domain/core.js';
 
 const ORDER_WINDOW = 1000; // newest orders kept live; older ones are loaded on the Reports page
@@ -11,6 +11,7 @@ export const store = {
   products: [],
   orders: [],
   users: [],
+  reviews: [],
   unpaidSales: [],
   ready: new Set(),
   errors: {},
@@ -56,6 +57,9 @@ export function startStore(db) {
   watch('products', collection(db, 'products'), rows);
   watch('orders', query(collection(db, 'orders'), orderBy('placedAt', 'desc'), limit(ORDER_WINDOW)), rows);
   watch('users', collection(db, 'users'), rows);
+  // Product reviews (products/{id}/reviews/{buyerUid}); productId comes from the path.
+  watch('reviews', collectionGroup(db, 'reviews'),
+    (snap) => snap.docs.map((d) => ({ id: d.id, productId: d.ref.parent.parent?.id, ...d.data() })));
   watch('unpaidSales', query(collection(db, 'farmerSales'), where('payoutId', '==', null)), rows);
 }
 
@@ -74,4 +78,11 @@ export function userById(id) {
 
 export function productById(id) {
   return store.products.find((p) => p.id === id);
+}
+
+/** Average rating and count for one product, from store.reviews. */
+export function ratingOf(productId) {
+  const list = store.reviews.filter((r) => r.productId === productId);
+  const avg = list.length ? list.reduce((s, r) => s + (r.rating ?? 0), 0) / list.length : 0;
+  return { avg, count: list.length };
 }

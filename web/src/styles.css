@@ -281,3 +281,10 @@ dl.kv dd { margin: 0; font-weight: 500; }
   body { background: #fff; }
 }
 .quote { font-style: italic; color: var(--muted); display: inline-block; max-width: 320px; white-space: normal; }
+
+/* Reviews */
+.stars { color: var(--gold); letter-spacing: 1px; white-space: nowrap; line-height: 1; }
+.stars .stars-off { color: var(--line); }
+.clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 420px; }
+.rbar { flex: 1; height: 8px; border-radius: 4px; background: var(--line-soft, #EFEBE4); overflow: hidden; display: inline-block; min-width: 140px; }
+.rbar > span { display: block; height: 100%; background: var(--gold); }
