@@ -12,7 +12,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 
-/** Turns a picked photo into a small, upright JPEG for uploading (well under Storage's 2 MB rule). */
+/** Turns a picked photo into a small, upright JPEG to keep on the phone. */
 final class PhotoResize {
 
     private PhotoResize() {

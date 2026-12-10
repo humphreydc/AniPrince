@@ -82,8 +82,14 @@ public class ProfileActivity extends BaseActivity {
         String name = profile.getFullName() == null ? "" : profile.getFullName();
         Ui.set(root, R.id.tvAvatar, initials(name));
         ImageView photo = findViewById(R.id.ivAvatar);
+        java.io.File local = avatarFile();
         String photoUrl = profile.getPhotoUrl();
-        if (photoUrl != null && !photoUrl.isEmpty()) {
+        if (local.exists()) {
+            photo.setVisibility(View.VISIBLE);
+            com.bumptech.glide.Glide.with(this).load(local)
+                    .signature(new com.bumptech.glide.signature.ObjectKey(local.lastModified()))
+                    .circleCrop().into(photo);
+        } else if (photoUrl != null && !photoUrl.isEmpty()) {
             photo.setVisibility(View.VISIBLE);
             com.bumptech.glide.Glide.with(this).load(photoUrl).circleCrop().into(photo);
         } else {
@@ -179,7 +185,7 @@ public class ProfileActivity extends BaseActivity {
         if (profile == null) {
             return;
         }
-        boolean hasPhoto = profile.getPhotoUrl() != null && !profile.getPhotoUrl().isEmpty();
+        boolean hasPhoto = avatarFile().exists() || hasOnlinePhoto();
         if (!hasPhoto) {
             launchPicker();
             return;
@@ -200,26 +206,38 @@ public class ProfileActivity extends BaseActivity {
                 .build());
     }
 
-    /** Shrinks the picture to 720 px, uploads it to users/{uid}/avatar.jpg and saves its link. */
+    /** The profile picture is kept only on this phone, in the app's private files (no upload). */
+    private java.io.File avatarFile() {
+        java.io.File dir = new java.io.File(getFilesDir(), "avatars");
+        return new java.io.File(dir, user.uid() + ".jpg");
+    }
+
+    private boolean hasOnlinePhoto() {
+        return profile.getPhotoUrl() != null && !profile.getPhotoUrl().isEmpty();
+    }
+
+    /** Shrinks the picture to 720 px and saves it on this phone. */
     private void uploadPhoto(android.net.Uri uri) {
         android.app.Dialog spinner = Busy.screen(this);
-        String uid = user.uid();
-        com.example.aniprince.data.Fs.background(() -> PhotoResize.jpeg(getContentResolver(), uri, 720))
-                .continueWithTask(t -> {
-                    com.google.firebase.storage.StorageReference ref = com.google.firebase.storage.FirebaseStorage
-                            .getInstance().getReference("users/" + uid + "/avatar.jpg");
-                    com.google.firebase.storage.StorageMetadata meta = new com.google.firebase.storage.StorageMetadata.Builder()
-                            .setContentType("image/jpeg").build();
-                    return ref.putBytes(t.getResult(), meta).continueWithTask(u -> {
-                        if (!u.isSuccessful()) throw u.getException();
-                        return ref.getDownloadUrl();
-                    });
+        java.io.File target = avatarFile();
+        com.example.aniprince.data.Fs.background(() -> {
+                    byte[] jpeg = PhotoResize.jpeg(getContentResolver(), uri, 720);
+                    java.io.File dir = target.getParentFile();
+                    if (dir != null && !dir.exists() && !dir.mkdirs()) {
+                        throw new java.io.IOException("Could not save the picture on this phone");
+                    }
+                    java.io.File tmp = new java.io.File(dir, target.getName() + ".tmp");
+                    try (java.io.FileOutputStream out = new java.io.FileOutputStream(tmp)) {
+                        out.write(jpeg);
+                    }
+                    if (!tmp.renameTo(target)) {
+                        throw new java.io.IOException("Could not save the picture on this phone");
+                    }
+                    return target;
                 })
-                .continueWithTask(t -> auth.updateProfile(user, Commands.ProfileUpdate.photo(t.getResult().toString())))
                 .addOnCompleteListener(this, t -> {
                     spinner.dismiss();
                     if (t.isSuccessful()) {
-                        profile = t.getResult();
                         render();
                         Ui.toast(this, getString(R.string.profile_photo_saved));
                     } else {
@@ -229,14 +247,19 @@ public class ProfileActivity extends BaseActivity {
     }
 
     private void removePhoto() {
+        //noinspection ResultOfMethodCallIgnored
+        avatarFile().delete();
+        if (!hasOnlinePhoto()) {
+            render();
+            return;
+        }
+        // Clears a picture uploaded online by an older version of the app.
         android.app.Dialog spinner = Busy.screen(this);
         auth.updateProfile(user, Commands.ProfileUpdate.photo("")).addOnCompleteListener(this, t -> {
             spinner.dismiss();
             if (t.isSuccessful()) {
                 profile = t.getResult();
                 render();
-                com.google.firebase.storage.FirebaseStorage.getInstance()
-                        .getReference("users/" + user.uid() + "/avatar.jpg").delete();
             } else {
                 Ui.error(this, t.getException());
             }
