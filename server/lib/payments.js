@@ -17,8 +17,22 @@ export function mode() {
   return (process.env.HITPAY_MODE || 'sandbox').trim().toLowerCase();
 }
 
+// The customer website (another origin) calls the server from the browser. Callers prove who they
+// are with a Firebase ID token in the Authorization header, never with cookies, so any origin may call.
+export const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Firebase-AppCheck',
+  'Access-Control-Max-Age': '86400',
+};
+
 export function json(status, body) {
-  return Response.json(body, { status });
+  return Response.json(body, { status, headers: CORS_HEADERS });
+}
+
+/** The browser's CORS preflight (OPTIONS) for the website's calls. */
+export function preflight() {
+  return new Response(null, { status: 204, headers: CORS_HEADERS });
 }
 
 /** Runs an endpoint, turning thrown errors into { error } JSON the app shows. */
@@ -145,7 +159,7 @@ export async function buyerOrder(request) {
   }
   const ref = db().collection('orders').doc(orderId);
   const snap = await ref.get();
-  return { user, orderId, ref, order: snap.exists ? snap.data() : null };
+  return { user, orderId, ref, order: snap.exists ? snap.data() : null, body };
 }
 
 /**

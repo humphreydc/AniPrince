@@ -2,7 +2,9 @@
 // Asks HitPay whether the donation is paid and records it: { status, receiptNo, reason }.
 // The app calls this when the donor comes back from HitPay, so the thank-you shows even without the webhook.
 import { db } from '../../lib/firebase.js';
-import { fetchRequest, handle, HttpError, json, recordDonation, signedIn } from '../../lib/payments.js';
+import { fetchRequest, handle, HttpError, json, recordDonation, signedIn, preflight } from '../../lib/payments.js';
+
+export const OPTIONS = preflight;
 
 export async function POST(request) {
   return handle(async () => {

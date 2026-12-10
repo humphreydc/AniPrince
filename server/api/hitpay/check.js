@@ -2,7 +2,9 @@
 // Asks HitPay whether the order's payment request is paid and records it:
 // { paymentStatus, hitpayStatus, reason }. The app calls this when the buyer comes back from
 // HitPay and whenever it shows an unpaid online order, so a payment shows even without the webhook.
-import { buyerOrder, fetchRequest, handle, HttpError, json, recordPayment } from '../../lib/payments.js';
+import { buyerOrder, fetchRequest, handle, HttpError, json, recordPayment, preflight } from '../../lib/payments.js';
+
+export const OPTIONS = preflight;
 
 export async function POST(request) {
   return handle(async () => {

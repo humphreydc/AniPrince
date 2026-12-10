@@ -229,13 +229,34 @@ export function donationOutcome(donation, donationId, pr) {
 
 
 /** Where HitPay sends the buyer after paying: this server's return page, which opens the app again. */
-export function returnUrl(requestUrl) {
+export function returnUrl(requestUrl, from = 'app') {
   try {
     const u = new URL(requestUrl);
-    return u.protocol === 'https:' ? `${u.origin}/api/hitpay/return` : null;
+    if (u.protocol !== 'https:') return null;
+    return `${u.origin}/api/hitpay/${from === 'web' ? 'web-return' : 'return'}`;
   } catch (e) {
     return null;
   }
+}
+
+/** Where a buyer who paid from the website goes back to: WEBSITE_URL (set on Vercel) or the GitHub Pages site. */
+export function websiteUrl() {
+  const raw = (process.env.WEBSITE_URL || '').trim() || 'https://humphreydc.github.io/AniPrince/';
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== 'https:' && u.hostname !== 'localhost' && u.hostname !== '127.0.0.1') throw new Error('not https');
+    u.hash = '';
+    u.search = '';
+    return u.toString();
+  } catch (e) {
+    return 'https://humphreydc.github.io/AniPrince/';
+  }
+}
+
+/** The website page a returning web buyer lands on; the page checks the payment itself. */
+export function webReturnLink(reference) {
+  const ref = typeof reference === 'string' && /^(DON-)?[A-Za-z0-9]{1,128}$/.test(reference) ? reference : '';
+  return `${websiteUrl()}#/payment-return${ref ? `?reference=${ref}` : ''}`;
 }
 
 /** The app link the return page opens: aniprince://payment-return?reference=... (Android intent form too). */

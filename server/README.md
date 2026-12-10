@@ -15,6 +15,7 @@ environment variables. Never put them in the app, in this repo, or in a chat.
 | `POST /api/hitpay/donation-check` | the app, when the donor returns | asks HitPay if the donation is paid and records it |
 | `GET /api/hitpay/return` | HitPay, after paying (`redirect_url`) | a short page that opens the app again (`aniprince://payment-return`); marks nothing paid |
 | `POST /api/hitpay/webhook` | HitPay | `payment_request.completed`, signature checked with the salt |
+| `GET /api/hitpay/web-return` | HitPay, after paying on the customer website | sends the buyer back to the website's payment page (`WEBSITE_URL#/payment-return?reference=…`); marks nothing paid |
 | `POST /api/auth/phone-login` | the app's login screen (no sign-in yet) | `{ phone, password }`: finds the account with that mobile number, checks the password with Firebase, returns `{ token }` (a Firebase custom token). Never returns the email. |
 
 Donations are saved in `donations/{id}` (status `PENDING` then `PAID`, receipt `DR-YYYYMMDD-0001`) and
@@ -55,6 +56,12 @@ app says "Mobile number login isn't set up yet", add `FIREBASE_WEB_API_KEY` on V
 **Web API key** from Firebase console > Project settings > General, then redeploy. Accounts that
 share a number: the password decides which one opens. Accounts with only Google sign-in (no
 password) can't use it.
+
+**Customer website.** The customer website (`customer-website` branch, `site/`) calls the same
+endpoints from the browser, so they answer CORS preflight requests (any origin; every call still
+needs the person's Firebase ID token). Payments started there (`"from": "web"`) return to
+`/api/hitpay/web-return`, which sends the buyer to the website. It goes to
+`https://humphreydc.github.io/AniPrince/` unless you set `WEBSITE_URL` on Vercel (https only).
 
 **Check the setup:** open `https://<your-vercel-address>/api/hitpay/status` in a browser. It shows
 which settings are present (never their values) and `"ready": true` when Firebase and HitPay both

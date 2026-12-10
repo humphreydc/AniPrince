@@ -1,12 +1,14 @@
-// POST /api/hitpay/donate  { amountCentavos, message?, donationId? }  (Authorization: Bearer <Firebase ID token>)
+// POST /api/hitpay/donate  { amountCentavos, message?, donationId?, from? }  (Authorization: Bearer <Firebase ID token>)
 // Starts a donation to AniPrince farmers and returns { url, donationId, mode }: the HitPay checkout page.
 // With donationId it resumes that pending donation (same page while it is still open), so going
 // back to HitPay never makes a second payment for one gift.
 import { db, FieldValue } from '../../lib/firebase.js';
 import * as hitpay from '../../lib/hitpay.js';
-import { callHitpay, fetchRequest, handle, HttpError, json, mode, recordDonation, signedIn } from '../../lib/payments.js';
+import { callHitpay, fetchRequest, handle, HttpError, json, mode, recordDonation, signedIn, preflight } from '../../lib/payments.js';
 
 const BUYER_ROLES = ['CUSTOMER', 'BUSINESS_BUYER'];
+
+export const OPTIONS = preflight;
 
 export async function POST(request) {
   return handle(async () => {
@@ -43,7 +45,7 @@ export async function POST(request) {
           return json(200, { url: d.hitpayUrl, donationId: resumeId, mode: mode() });
         }
       }
-      return json(200, { ...(await openRequest(ref, d, user.email, hitpay.returnUrl(request.url))), donationId: resumeId });
+      return json(200, { ...(await openRequest(ref, d, user.email, hitpay.returnUrl(request.url, body && body.from))), donationId: resumeId });
     }
 
     const amountCentavos = body && body.amountCentavos;
@@ -63,7 +65,7 @@ export async function POST(request) {
       updatedAt: FieldValue.serverTimestamp(),
     };
     await ref.set(donation);
-    return json(200, { ...(await openRequest(ref, donation, user.email, hitpay.returnUrl(request.url))), donationId: ref.id });
+    return json(200, { ...(await openRequest(ref, donation, user.email, hitpay.returnUrl(request.url, body && body.from))), donationId: ref.id });
   });
 }
 

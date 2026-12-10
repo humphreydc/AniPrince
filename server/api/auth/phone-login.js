@@ -1,7 +1,7 @@
 // POST /api/auth/phone-login  { phone, password }  (no sign-in needed; App Check token if the app has one)
 // Answers { token }: a Firebase custom token the app signs in with. See lib/phone-login.js.
 import { auth, db, SetupError } from '../../lib/firebase.js';
-import { handle, HttpError, json, requireApp } from '../../lib/payments.js';
+import { handle, HttpError, json, requireApp, preflight } from '../../lib/payments.js';
 import { checkPassword, phoneLogin } from '../../lib/phone-login.js';
 
 const deps = {
@@ -19,6 +19,8 @@ const deps = {
   checkPassword: (email, password) => checkPassword(email, password),
   createToken: (uid) => auth().createCustomToken(uid),
 };
+
+export const OPTIONS = preflight;
 
 export async function POST(request) {
   return handle(async () => {

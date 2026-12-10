@@ -1,0 +1,55 @@
+# Builds the Android app and publishes it as AniPrince.apk on the "app-latest" release, so the
+# customer website's "Download the app" button always gets the newest build:
+#   https://github.com/humphreydc/AniPrince/releases/download/app-latest/AniPrince.apk
+# Runs on every push to main that changes the app, or by hand from the Actions tab.
+#
+# The APK is a debug-signed build (installable by "allow unknown apps"). For the Play Store, sign
+# a release build with your own key instead. Google sign-in needs this build's SHA-1 added to the
+# Firebase Android app (Project settings > Your apps); email and mobile number sign-in work as is.
+name: Android APK for the website
+
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', 'gradle/**', '*.gradle.kts', 'gradle.properties', '.github/workflows/android-apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build the APK
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk AniPrince.apk
+
+      - name: Publish on the app-latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git tag -f app-latest
+          git push -f origin app-latest
+          notes="Newest AniPrince Android app, built from ${GITHUB_SHA::7} on $(date -u +'%Y-%m-%d %H:%M UTC'). Download AniPrince.apk on your Android phone and open it to install (allow installing from this source when asked)."
+          if gh release view app-latest >/dev/null 2>&1; then
+            gh release edit app-latest --title "AniPrince app (latest)" --notes "$notes" --latest
+          else
+            gh release create app-latest --title "AniPrince app (latest)" --notes "$notes" --latest
+          fi
+          gh release upload app-latest AniPrince.apk --clobber
