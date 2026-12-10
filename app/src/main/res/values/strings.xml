@@ -313,6 +313,12 @@
     <string name="settings_help_phone">Phone: 09158337157</string>
     <string name="settings_help_address">Address: %1$s</string>
     <string name="settings_help_hours">Office hours: %1$s</string>
+    <string name="orders_search_hint">Search order no., product or farm</string>
+    <string name="orders_no_match">No orders match your search.</string>
+    <string name="cart_search_hint">Search your cart</string>
+    <string name="cart_filter_attention">Needs attention</string>
+    <string name="cart_showing">Showing %1$d of %2$d items. The total covers your whole cart.</string>
+    <string name="cart_no_match">No items match. Clear the search or pick All.</string>
     <string name="orders_summary">%1$d in progress</string>
     <string name="order_card_number">Order %1$s</string>
     <string name="order_card_placed">%1$s · %2$d item%3$s</string>

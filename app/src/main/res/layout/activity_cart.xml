@@ -36,6 +36,156 @@
         </LinearLayout>
     </LinearLayout>
 
+    <!-- Search and filter the cart (display only: the total and checkout always cover the whole cart). -->
+    <LinearLayout
+        android:id="@+id/llCartFilters"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="12dp"
+        android:visibility="gone">
+
+        <EditText
+            android:id="@+id/etSearchCart"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_input_filled"
+            android:drawableStart="@drawable/ic_search_field"
+            android:drawablePadding="10dp"
+            android:hint="@string/cart_search_hint"
+            android:importantForAutofill="no"
+            android:inputType="text"
+            android:maxLines="1"
+            android:imeOptions="actionSearch"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:textColor="@color/ink"
+            android:textColorHint="@color/hint"
+            android:textSize="15sp" />
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/chipCartAll"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_chip"
+                    android:gravity="center"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:text="@string/browse_all"
+                    android:textColor="@color/chip_text"
+                    android:textSize="13sp"
+                    android:fontFamily="@font/figtree_medium" />
+
+                <TextView
+                    android:id="@+id/chipCartAttention"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_chip"
+                    android:gravity="center"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:text="@string/cart_filter_attention"
+                    android:textColor="@color/chip_text"
+                    android:textSize="13sp"
+                    android:fontFamily="@font/figtree_medium" />
+
+                <TextView
+                    android:id="@+id/chipCartVegetables"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_chip"
+                    android:gravity="center"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="16dp"
+                    android:drawableStart="@drawable/ic_cat_vegetables_small"
+                    android:drawablePadding="6dp"
+                    android:drawableTint="@color/chip_text"
+                    android:text="@string/buyer_vegetables"
+                    android:textColor="@color/chip_text"
+                    android:textSize="13sp"
+                    android:fontFamily="@font/figtree_medium" />
+
+                <TextView
+                    android:id="@+id/chipCartFruits"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_chip"
+                    android:gravity="center"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="16dp"
+                    android:drawableStart="@drawable/ic_cat_fruits_small"
+                    android:drawablePadding="6dp"
+                    android:drawableTint="@color/chip_text"
+                    android:text="@string/buyer_fruits"
+                    android:textColor="@color/chip_text"
+                    android:textSize="13sp"
+                    android:fontFamily="@font/figtree_medium" />
+
+                <TextView
+                    android:id="@+id/chipCartGrains"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_chip"
+                    android:gravity="center"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="16dp"
+                    android:drawableStart="@drawable/ic_cat_grains_small"
+                    android:drawablePadding="6dp"
+                    android:drawableTint="@color/chip_text"
+                    android:text="@string/buyer_grains"
+                    android:textColor="@color/chip_text"
+                    android:textSize="13sp"
+                    android:fontFamily="@font/figtree_medium" />
+
+                <TextView
+                    android:id="@+id/chipCartRootCrops"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_chip"
+                    android:gravity="center"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="16dp"
+                    android:drawableStart="@drawable/ic_cat_root_crops_small"
+                    android:drawablePadding="6dp"
+                    android:drawableTint="@color/chip_text"
+                    android:text="@string/buyer_root_crops"
+                    android:textColor="@color/chip_text"
+                    android:textSize="13sp"
+                    android:fontFamily="@font/figtree_medium" />
+
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <TextView
+            android:id="@+id/tvCartShowing"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text=""
+            android:textColor="@color/muted"
+            android:textSize="12sp"
+            android:visibility="gone" />
+    </LinearLayout>
+
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -47,7 +197,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="16dp">
 
             <LinearLayout
                 android:id="@+id/llItems"

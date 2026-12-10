@@ -1,13 +1,17 @@
 package com.example.aniprince;
 
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 
 import com.example.aniprince.data.AuthUser;
 import com.example.aniprince.data.model.Order;
+import com.example.aniprince.data.model.OrderLine;
 import com.example.aniprince.data.model.OrderStatus;
 import com.example.aniprince.data.model.Role;
 import com.example.aniprince.data.repo.OrderRepository;
@@ -15,6 +19,7 @@ import com.example.aniprince.data.repo.OrderRepository;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 /** The buyer's orders, filtered by status. Farmers have no orders screen; the co-op handles orders. */
@@ -24,6 +29,7 @@ public class OrdersActivity extends BaseActivity {
     private List<Order> all = new ArrayList<>();
     private Set<OrderStatus> filter = EnumSet.allOf(OrderStatus.class);
     private List<View> chips;
+    private String query = "";
     private AuthUser user;
 
     @Override
@@ -45,6 +51,15 @@ public class OrdersActivity extends BaseActivity {
         done.setOnClickListener(v -> filter(v, EnumSet.of(OrderStatus.COMPLETED)));
         closed.setOnClickListener(v -> filter(v, EnumSet.of(OrderStatus.CANCELLED, OrderStatus.REJECTED)));
         Ui.select(chips, all);
+        EditText search = findViewById(R.id.etSearchOrders);
+        search.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void afterTextChanged(Editable s) {
+                query = s.toString().trim().toLowerCase(Locale.ROOT);
+                show();
+            }
+        });
     }
 
     @Override
@@ -100,11 +115,29 @@ public class OrdersActivity extends BaseActivity {
         LinearLayout list = findViewById(R.id.llOrders);
         List<Order> shown = new ArrayList<>();
         for (Order o : all) {
-            if (filter.contains(o.getStatus())) {
+            if (filter.contains(o.getStatus()) && matches(o)) {
                 shown.add(o);
             }
         }
         LazyRows.show(list, shown, (l, o) -> Rows.order(this, l, o));
+        TextView empty = findViewById(R.id.tvEmpty);
+        empty.setText(query.isEmpty() ? R.string.orders_no_orders_here : R.string.orders_no_match);
         Ui.empty(this, list, shown.isEmpty());
+    }
+
+    /** Search by order number, receipt number, farm or product name. */
+    private boolean matches(Order o) {
+        if (query.isEmpty()) return true;
+        if (has(o.getOrderNo()) || has(o.getOrderReceiptNo()) || has(o.getFarmName())) return true;
+        if (o.getItems() != null) {
+            for (OrderLine line : o.getItems().values()) {
+                if (line != null && (has(line.getProductName()) || has(line.getFarmName()))) return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean has(String text) {
+        return text != null && text.toLowerCase(Locale.ROOT).contains(query);
     }
 }
