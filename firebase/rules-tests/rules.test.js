@@ -112,6 +112,17 @@ describe('accounts and roles', () => {
     await assertSucceeds(updateDoc(doc(db, 'users', BUYER), { isBusiness: true, businessName: 'Kusina ni Maria', updatedAt: serverTimestamp() }));
   });
 
+  it('lets a person add a photo, birthday, gender and bio to their own profile', async () => {
+    const me = doc(as(BUYER), 'users', BUYER);
+    await assertSucceeds(updateDoc(me, { birthDate: '1990-05-21', gender: 'Female', bio: 'Buys for her carinderia',
+      photoUrl: 'https://firebasestorage.googleapis.com/x.jpg', updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(as(FARMER), 'users', FARMER), { gender: 'Male', birthDate: '1968-01-02', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(me, { gender: 'Robot', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(me, { birthDate: 'May 21', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(me, { bio: 'x'.repeat(201), updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(me, { birthDate: null, gender: null, bio: null, photoUrl: null, updatedAt: serverTimestamp() }));
+  });
+
   it('lets staff create farmers but only an admin create staff', async () => {
     const farmerProfile = { role: 'FARMER', fullName: 'Lito', phone: '09175550000', email: 'lito@x.ph',
       farmProfile: farm('Lito Farm'), payoutMethod: 'GCASH', gcashNumber: '09175550000', gcashName: 'Lito' };
@@ -560,6 +571,48 @@ describe('donations', () => {
     await assertFails(setDoc(doc(as(BUYER), 'donations', 'd3'), { donorId: BUYER, amountCentavos: 10000, status: 'PAID' }));
     await assertFails(updateDoc(doc(as(BUYER2), 'donations', 'd2'), { status: 'PAID' }));
     await assertFails(updateDoc(doc(as(ADMIN), 'donations', 'd2'), { status: 'PAID' }));
+  });
+});
+
+describe('product reviews', () => {
+  const review = (extra = {}) => ({ buyerId: BUYER, buyerName: 'Maria Santos', rating: 5, comment: 'Very fresh',
+    orderId: 'o1', createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...extra });
+  const seed = async (status) => env.withSecurityRulesDisabled(async (c) => {
+    const db = c.firestore();
+    await setDoc(doc(db, 'products', 'p1'), { name: 'Pechay', status: 'ACTIVE', farmerId: FARMER });
+    await setDoc(doc(db, 'products', 'p2'), { name: 'Kangkong', status: 'ACTIVE', farmerId: FARMER });
+    await setDoc(doc(db, 'orders', 'o1'), { buyerId: BUYER, status, productIds: ['p1'] });
+  });
+
+  it('lets a buyer review a product from their completed order, and edit or delete it', async () => {
+    await seed('COMPLETED');
+    const ref = doc(as(BUYER), 'products', 'p1', 'reviews', BUYER);
+    await assertSucceeds(setDoc(ref, review()));
+    const created = (await peek(`products/p1/reviews/${BUYER}`)).createdAt;
+    await assertSucceeds(updateDoc(ref, { rating: 4, comment: 'Good', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(ref, { createdAt: serverTimestamp(), updatedAt: serverTimestamp() }));
+    assert.deepEqual((await peek(`products/p1/reviews/${BUYER}`)).createdAt, created);
+    await assertSucceeds(getDocs(collection(env.unauthenticatedContext().firestore(), 'products', 'p1', 'reviews')));
+    await assertSucceeds(F.deleteDoc(ref));
+  });
+
+  it('refuses a review before the order is completed, for another product, or as someone else', async () => {
+    await seed('ACCEPTED');
+    await assertFails(setDoc(doc(as(BUYER), 'products', 'p1', 'reviews', BUYER), review()));
+    await seed('COMPLETED');
+    await assertFails(setDoc(doc(as(BUYER), 'products', 'p2', 'reviews', BUYER), review()));
+    await assertFails(setDoc(doc(as(BUYER2), 'products', 'p1', 'reviews', BUYER2), review({ buyerId: BUYER2 })));
+    await assertFails(setDoc(doc(as(BUYER2), 'products', 'p1', 'reviews', BUYER), review()));
+    await assertFails(setDoc(doc(as(BUYER), 'products', 'p1', 'reviews', BUYER), review({ rating: 6 })));
+    await assertFails(setDoc(doc(as(BUYER), 'products', 'p1', 'reviews', BUYER), review({ comment: 'x'.repeat(301) })));
+    await assertFails(setDoc(doc(as(BUYER), 'products', 'p1', 'reviews', BUYER), review({ helpful: 99 })));
+  });
+
+  it('lets staff remove a review, never another buyer', async () => {
+    await seed('COMPLETED');
+    await assertSucceeds(setDoc(doc(as(BUYER), 'products', 'p1', 'reviews', BUYER), review()));
+    await assertFails(F.deleteDoc(doc(as(BUYER2), 'products', 'p1', 'reviews', BUYER)));
+    await assertSucceeds(F.deleteDoc(doc(as(STAFF), 'products', 'p1', 'reviews', BUYER)));
   });
 });
 

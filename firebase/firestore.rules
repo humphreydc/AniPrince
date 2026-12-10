@@ -143,6 +143,13 @@ service cloud.firestore {
         && shortText(d.get('email', null), 200)
         && (d.role != 'FARMER' || (validFarm(d.farmProfile) && validPayoutPrefs(d)))
         && (d.get('isBusiness', false) != true || requiredText(d.businessName, 150))
+        // optional personal details from the app's profile screen
+        && (d.get('birthDate', null) == null
+            || (d.birthDate is string && d.birthDate.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')))
+        && (d.get('gender', null) == null
+            || d.gender in ['Female', 'Male', 'Non-binary', 'Prefer not to say'])
+        && shortText(d.get('bio', null), 200)
+        && shortText(d.get('photoUrl', null), 500)
         && d.updatedAt == request.time;
     }
 
@@ -150,7 +157,7 @@ service cloud.firestore {
     // the account are managed by the association.
     function ownEditableKeys() {
       return ['fullName', 'phone', 'photoUrl', 'isBusiness', 'businessName', 'businessProfile',
-              'updatedAt', 'mustChangePassword'];
+              'updatedAt', 'mustChangePassword', 'birthDate', 'gender', 'bio'];
     }
 
     function validAddress(d) {
@@ -397,6 +404,34 @@ service cloud.firestore {
             || existsAfter(path('stockMovements', request.resource.data.lastMovementId)));
       allow update: if checkoutReserves(productId) || orderMovesStock(productId) || staffEditsListing();
       allow delete: if false;   // archive instead; orders point here
+
+      // Customer reviews: one per buyer (doc id = their uid), only for a product in one of
+      // their completed orders. Anyone can read them; the buyer can edit or delete their own,
+      // staff can delete any.
+      match /reviews/{reviewerId} {
+        allow read: if true;
+        allow create: if validReview(productId, reviewerId)
+          && request.resource.data.createdAt == request.time;
+        allow update: if validReview(productId, reviewerId)
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if isSelf(reviewerId) || isStaff();
+      }
+    }
+
+    function validReview(productId, reviewerId) {
+      let d = request.resource.data;
+      let o = get(path('orders', d.orderId)).data;
+      return isSelf(reviewerId) && isBuyer()
+        && d.keys().hasOnly(['buyerId', 'buyerName', 'rating', 'comment', 'orderId', 'createdAt', 'updatedAt'])
+        && d.buyerId == reviewerId
+        && d.rating is int && d.rating >= 1 && d.rating <= 5
+        && shortText(d.get('comment', null), 300)
+        && shortText(d.get('buyerName', null), 80)
+        && d.orderId is string
+        && d.updatedAt == request.time
+        && o.buyerId == reviewerId
+        && o.status == 'COMPLETED'
+        && productId in o.productIds;
     }
 
     // One compressed photo per product, stored as a data URL (no Firebase Storage on Spark).
