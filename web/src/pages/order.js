@@ -172,7 +172,7 @@ function courierCard(ctx, o) {
   remove?.addEventListener('click', () => run(remove, () => ctx.api.assignCourier(o.id, null), 'Courier removed.').catch(() => {}));
   const hint = o.deliveryStatus === 'DELIVERED'
     ? h('p', { class: 'small', style: 'margin-top:10px' }, o.paymentStatus === 'PAID' ? 'Delivered. You can complete the order now.'
-      : 'Delivered, but the cash is not recorded yet. The courier marks Cash received in the app.') : null;
+      : 'Delivered, but the cash is not recorded yet. The courier taps Delivered & paid in the app.') : null;
   return h('div', { class: 'card card-pad no-print' }, head, info, hint,
     h('div', { class: 'row', style: 'margin-top:12px' }, pick, assign, remove));
 }
