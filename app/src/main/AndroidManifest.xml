@@ -61,6 +61,10 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".CourierActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".PayoutsActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

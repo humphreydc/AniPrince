@@ -411,6 +411,48 @@ public class OrderRepository {
         });
     }
 
+    // ------------------------------------------------------------------------------- couriers
+
+    public static final String DELIVERY_ASSIGNED = "ASSIGNED";
+    public static final String DELIVERY_PICKED_UP = "PICKED_UP";
+    public static final String DELIVERY_DELIVERED = "DELIVERED";
+    public static final String DELIVERY_FAILED = "FAILED";
+
+    /** The orders handed to this courier, open ones first, then newest. */
+    public Task<List<Order>> courierDeliveries(AuthUser user) {
+        return Fs.background(() -> {
+            AuthUser c = user.requireCourier();
+            List<Order> list = Fs.await(db.collection(Fs.ORDERS).whereEqualTo("courierId", c.uid()).get())
+                    .toObjects(Order.class);
+            list.sort(Comparator.<Order, Boolean>comparing(o -> o.getStatus() != null && o.getStatus().isFinal())
+                    .thenComparing(Order::getCourierAssignedAt, Comparator.nullsLast(Comparator.reverseOrder())));
+            return list;
+        });
+    }
+
+    /** The courier reports PICKED_UP, DELIVERED or FAILED (a reason is needed for FAILED). */
+    public Task<Void> courierUpdate(AuthUser user, String orderId, String deliveryStatus, String note) {
+        return Fs.background(() -> {
+            AuthUser c = user.requireCourier();
+            String text = Fs.clean(note, 300);
+            if (DELIVERY_FAILED.equals(deliveryStatus) && text == null) {
+                throw AppException.invalid("Say why it couldn't be delivered");
+            }
+            if (!DELIVERY_PICKED_UP.equals(deliveryStatus) && !DELIVERY_DELIVERED.equals(deliveryStatus)
+                    && !DELIVERY_FAILED.equals(deliveryStatus)) {
+                throw AppException.invalid("Unknown delivery step");
+            }
+            Map<String, Object> changes = new HashMap<>();
+            changes.put("deliveryStatus", deliveryStatus);
+            changes.put("deliveryNote", text);
+            changes.put("deliveryUpdatedAt", FieldValue.serverTimestamp());
+            changes.put("updatedAt", FieldValue.serverTimestamp());
+            changes.put("updatedBy", c.uid());
+            Fs.await(db.collection(Fs.ORDERS).document(orderId).update(changes));
+            return null;
+        });
+    }
+
     /** Staff took the cash for a pickup order: paid, with a payment receipt number (PR-…). */
     public Task<Order> cashReceived(AuthUser user, String staffName, String orderId) {
         return Fs.background(() -> {
@@ -521,7 +563,8 @@ public class OrderRepository {
             if (order == null) {
                 throw AppException.notFound("Order");
             }
-            if (!u.role().isStaff() && !u.uid().equals(order.getBuyerId())) {
+            if (!u.role().isStaff() && !u.uid().equals(order.getBuyerId())
+                    && !u.uid().equals(order.getCourierId())) {
                 throw AppException.forbidden("This order belongs to someone else");
             }
             return order;

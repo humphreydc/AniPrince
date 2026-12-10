@@ -122,7 +122,9 @@ public class OrderDetailActivity extends BaseActivity {
         DeliveryAddress a = o.getDeliveryAddress();
         Ui.set(root, R.id.tvAddress, a == null ? "" : a.getRecipientName() + " · " + a.getPhone() + "\n" + a.getStreet()
                 + ", " + (a.getBarangay() == null ? "" : a.getBarangay() + ", ") + a.getMunicipality() + ", "
-                + a.getProvince() + (a.getNotes() == null ? "" : "\n" + a.getNotes()));
+                + a.getProvince() + (a.getNotes() == null ? "" : "\n" + a.getNotes())
+                + (o.getCourierName() == null ? "" : "\n" + getString(R.string.order_courier, o.getCourierName()
+                        + (o.getCourierPhone() == null ? "" : " · " + o.getCourierPhone()))));
         StringBuilder note = new StringBuilder();
         if (o.getBuyerNote() != null) {
             note.append(getString(R.string.order_detail_buyer_note, o.getBuyerNote()));

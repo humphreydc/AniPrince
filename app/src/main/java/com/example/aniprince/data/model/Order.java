@@ -61,6 +61,15 @@ public class Order {
     private long shareRateBps;
     private String paymentNote;
     private String paymentReceiptNo;
+    // Courier hand-over (staff assign on the website; the courier reports progress in the app).
+    // deliveryStatus is text (ASSIGNED, PICKED_UP, DELIVERED, FAILED) so a new value never breaks loading.
+    private String courierId;
+    private String courierName;
+    private String courierPhone;
+    private Timestamp courierAssignedAt;
+    private String deliveryStatus;
+    private String deliveryNote;
+    private Timestamp deliveryUpdatedAt;
     private Timestamp paidAt;
     private String paidByName;
     private String refundReceiptNo;
@@ -447,5 +456,61 @@ public class Order {
 
     public void setUpdatedBy(String updatedBy) {
         this.updatedBy = updatedBy;
+    }
+
+    public String getCourierId() {
+        return courierId;
+    }
+
+    public void setCourierId(String courierId) {
+        this.courierId = courierId;
+    }
+
+    public String getCourierName() {
+        return courierName;
+    }
+
+    public void setCourierName(String courierName) {
+        this.courierName = courierName;
+    }
+
+    public String getCourierPhone() {
+        return courierPhone;
+    }
+
+    public void setCourierPhone(String courierPhone) {
+        this.courierPhone = courierPhone;
+    }
+
+    public Timestamp getCourierAssignedAt() {
+        return courierAssignedAt;
+    }
+
+    public void setCourierAssignedAt(Timestamp courierAssignedAt) {
+        this.courierAssignedAt = courierAssignedAt;
+    }
+
+    public String getDeliveryStatus() {
+        return deliveryStatus;
+    }
+
+    public void setDeliveryStatus(String deliveryStatus) {
+        this.deliveryStatus = deliveryStatus;
+    }
+
+    public String getDeliveryNote() {
+        return deliveryNote;
+    }
+
+    public void setDeliveryNote(String deliveryNote) {
+        this.deliveryNote = deliveryNote;
+    }
+
+    public Timestamp getDeliveryUpdatedAt() {
+        return deliveryUpdatedAt;
+    }
+
+    public void setDeliveryUpdatedAt(Timestamp deliveryUpdatedAt) {
+        this.deliveryUpdatedAt = deliveryUpdatedAt;
     }
 }

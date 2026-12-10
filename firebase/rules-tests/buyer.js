@@ -2,7 +2,7 @@
 // app/src/main/java/com/example/aniprince/data/repo/OrderRepository.java.
 import * as F from 'firebase/firestore';
 
-const { doc, collection, runTransaction, serverTimestamp, Timestamp } = F;
+const { doc, collection, runTransaction, serverTimestamp, Timestamp, updateDoc } = F;
 
 function manilaDayKey(d = new Date()) {
   const t = new Date(d.getTime() + 8 * 3600 * 1000);
@@ -149,5 +149,13 @@ export async function collectAtPickup(db, uid, orderId) {
     tx.set(doc(db, 'transactions', `${orderId}-ORDER_COMPLETED`), { type: 'ORDER_COMPLETED', orderId, orderNo: o.orderNo,
       buyerId: o.buyerId, amountCentavos: o.totalCentavos, paymentMethod: o.paymentMethod, orderStatusAfter: 'COMPLETED',
       paymentStatusAfter: o.paymentStatus, by: uid, role: 'STAFF', note: null, createdAt: serverTimestamp() });
+  });
+}
+
+// The courier's report from the app (OrderRepository.courierUpdate): picked up, delivered or failed.
+export async function courierUpdate(db, uid, orderId, deliveryStatus, note = null) {
+  return updateDoc(doc(db, 'orders', orderId), {
+    deliveryStatus, deliveryNote: note, deliveryUpdatedAt: serverTimestamp(),
+    updatedAt: serverTimestamp(), updatedBy: uid,
   });
 }

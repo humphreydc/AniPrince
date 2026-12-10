@@ -7,12 +7,12 @@ import assert from 'node:assert/strict';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import * as F from 'firebase/firestore';
 import { makeApi } from '../../web/src/api/api.js';
-import { placeOrder, buyerCancel, collectAtPickup } from './buyer.js';
+import { placeOrder, buyerCancel, collectAtPickup, courierUpdate } from './buyer.js';
 
 const { doc, getDoc, getDocs, setDoc, updateDoc, writeBatch, serverTimestamp, Timestamp, collection, query, where, limit } = F;
 
 let env;
-const ADMIN = 'ana', STAFF = 'sam', STAFF2 = 'tess', FARMER = 'ador', OTHER_FARMER = 'nena', BUYER = 'maria',
+const COURIER = 'carlo', COURIER2 = 'dina', ADMIN = 'ana', STAFF = 'sam', STAFF2 = 'tess', FARMER = 'ador', OTHER_FARMER = 'nena', BUYER = 'maria',
   BUYER2 = 'jose', GONE = 'gone';
 
 before(async () => {
@@ -42,6 +42,8 @@ beforeEach(async () => {
       farmProfile: farm('Nena Farm'), payoutMethod: 'CASH' });
     await setDoc(doc(db, 'users', BUYER), { ...base, role: 'CUSTOMER', fullName: 'Maria Santos', phone: '09181112222' });
     await setDoc(doc(db, 'users', BUYER2), { ...base, role: 'CUSTOMER', fullName: 'Jose', phone: '09181113333' });
+    await setDoc(doc(db, 'users', COURIER), { ...base, role: 'COURIER', fullName: 'Carlo Rider', phone: '09191234567' });
+    await setDoc(doc(db, 'users', COURIER2), { ...base, role: 'COURIER', fullName: 'Dina Rider', phone: '09191234568' });
     await setDoc(doc(db, 'users', GONE), { ...base, role: 'CUSTOMER', fullName: 'Gone', phone: '09181114444', active: false });
     await setDoc(doc(db, 'settings', 'main'), {
       shareRateBps: 800, deliveryEnabled: true, deliveryFeeCentavos: 5000, deliveryArea: 'Within Malolos only',
@@ -613,6 +615,66 @@ describe('product reviews', () => {
     await assertSucceeds(setDoc(doc(as(BUYER), 'products', 'p1', 'reviews', BUYER), review()));
     await assertFails(F.deleteDoc(doc(as(BUYER2), 'products', 'p1', 'reviews', BUYER)));
     await assertSucceeds(F.deleteDoc(doc(as(STAFF), 'products', 'p1', 'reviews', BUYER)));
+  });
+});
+
+describe('couriers', () => {
+  async function deliveryOrder(opts = {}) {
+    const t = await listTomatoes(50);
+    const { orderId } = await placeOrder(as(BUYER), BUYER, [{ productId: t, units: 2 }], { fulfillment: 'DELIVERY', ...opts });
+    await api(STAFF, 'Sam Staff').changeStatus(orderId, 'ACCEPTED');
+    return orderId;
+  }
+  const courier = (id) => ({ id });
+
+  it('lets staff create a courier account, never the courier themselves', async () => {
+    const p = { role: 'COURIER', fullName: 'New Rider', phone: '09191230000', email: 'r@x.ph' };
+    await assertSucceeds(api(STAFF, 'Sam Staff').createProfile('newrider', p));
+    await assertFails(setDoc(doc(as('selfrider'), 'users', 'selfrider'), { ...p, active: true, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }));
+  });
+
+  it('assigns a delivery order to a courier, who sees it with the buyer contact and reports progress', async () => {
+    const orderId = await deliveryOrder();
+    await assertSucceeds(api(STAFF, 'Sam Staff').assignCourier(orderId, courier(COURIER)));
+    const o = await peek(`orders/${orderId}`);
+    assert.equal(o.courierName, 'Carlo Rider');
+    assert.equal(o.deliveryStatus, 'ASSIGNED');
+    const mine = await assertSucceeds(getDocs(query(collection(as(COURIER), 'orders'), where('courierId', '==', COURIER))));
+    assert.equal(mine.size, 1);
+    assert.equal(mine.docs[0].data().buyerPhone, '09181112222');
+    await assertSucceeds(courierUpdate(as(COURIER), COURIER, orderId, 'PICKED_UP'));
+    await assertSucceeds(courierUpdate(as(COURIER), COURIER, orderId, 'DELIVERED', 'Left with the guard'));
+    assert.equal((await peek(`orders/${orderId}`)).deliveryStatus, 'DELIVERED');
+  });
+
+  it('keeps other orders away from couriers and limits what they can change', async () => {
+    const orderId = await deliveryOrder();
+    await api(STAFF, 'Sam Staff').assignCourier(orderId, courier(COURIER));
+    await assertFails(getDoc(doc(as(COURIER2), 'orders', orderId)));
+    await assertFails(getDocs(query(collection(as(COURIER), 'orders'), where('status', '==', 'ACCEPTED'))));
+    await assertFails(courierUpdate(as(COURIER2), COURIER2, orderId, 'DELIVERED'));
+    await assertFails(courierUpdate(as(COURIER), COURIER, orderId, 'FAILED'));            // needs a reason
+    await assertSucceeds(courierUpdate(as(COURIER), COURIER, orderId, 'FAILED', 'Nobody home'));
+    await assertFails(courierUpdate(as(COURIER), COURIER, orderId, 'COMPLETED'));
+    await assertFails(updateDoc(doc(as(COURIER), 'orders', orderId), { status: 'COMPLETED', updatedAt: serverTimestamp(), updatedBy: COURIER }));
+    await assertFails(updateDoc(doc(as(COURIER), 'orders', orderId), { paymentStatus: 'PAID', updatedAt: serverTimestamp(), updatedBy: COURIER }));
+  });
+
+  it('assigns only active couriers, only on open delivery orders, and lets staff take it back', async () => {
+    const orderId = await deliveryOrder();
+    await assert.rejects(api(STAFF).assignCourier(orderId, courier(FARMER)), /not a courier/);
+    const sdb = as(STAFF);
+    const b = writeBatch(sdb);
+    b.update(doc(sdb, 'orders', orderId), { courierId: FARMER, courierName: 'Ador', courierAssignedAt: serverTimestamp(),
+      deliveryStatus: 'ASSIGNED', updatedAt: serverTimestamp(), updatedBy: STAFF });
+    await assertFails(b.commit());
+    await assertSucceeds(api(STAFF).assignCourier(orderId, courier(COURIER)));
+    await assertSucceeds(api(STAFF).assignCourier(orderId, null));
+    assert.equal((await peek(`orders/${orderId}`)).courierId, null);
+    await assertFails(courierUpdate(as(COURIER), COURIER, orderId, 'DELIVERED'));
+    const t = await listMangoes(10);
+    const { orderId: pickup } = await placeOrder(as(BUYER), BUYER, [{ productId: t, units: 1 }], { fulfillment: 'PICKUP' });
+    await assert.rejects(api(STAFF).assignCourier(pickup, courier(COURIER)), /Only delivery/);
   });
 });
 

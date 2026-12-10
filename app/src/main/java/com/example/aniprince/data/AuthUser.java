@@ -21,6 +21,13 @@ public record AuthUser(String uid, Role role, String email, String displayName) 
         return this;
     }
 
+    public AuthUser requireCourier() {
+        if (role != Role.COURIER) {
+            throw AppException.forbidden("Only couriers can do this");
+        }
+        return this;
+    }
+
     public AuthUser requireStaff() {
         if (role == null || !role.isStaff()) {
             throw AppException.forbidden("Only association staff can do this");
