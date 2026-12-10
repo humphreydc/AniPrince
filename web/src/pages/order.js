@@ -29,7 +29,8 @@ export function render(root, ctx, [orderId]) {
       actionsCard(ctx, o),
       h('div', { class: 'grid grid-2' },
         h('div', { class: 'stack' }, itemsCard(o), historyCard(o)),
-        h('div', { class: 'stack' }, buyerCard(o), paymentCard(ctx, o), notesCard(ctx, o, notes))));
+        h('div', { class: 'stack' }, buyerCard(o), o.fulfillment === 'DELIVERY' ? courierCard(ctx, o) : null,
+          paymentCard(ctx, o), notesCard(ctx, o, notes))));
   }
 
   return () => { unsub(); unsubNotes(); };
@@ -124,6 +125,51 @@ function buyerCard(o) {
       o.fulfillment === 'DELIVERY' && a ? [h('dt', 'Deliver to'), h('dd', [a.recipientName, a.phone, a.street, a.barangay, a.municipality, a.province].filter(Boolean).join(', '), a.notes ? h('span', { class: 'sub' }, a.notes) : null)]
         : [h('dt', 'Pickup at'), h('dd', o.pickupAddress || store.settings.pickupAddress || 'The association')],
       o.buyerNote ? [h('dt', 'Buyer note'), h('dd', o.buyerNote)] : null));
+}
+
+const DELIVERY = {
+  ASSIGNED: ['Waiting for pickup by courier', 'b-gray'],
+  PICKED_UP: ['Courier has it', 'b-blue'],
+  DELIVERED: ['Delivered by courier', 'b-green'],
+  FAILED: ["Courier couldn't deliver", 'b-red'],
+};
+
+/** The courier's progress on a delivery order, as a badge (nothing when no courier). */
+export function deliveryBadge(o) {
+  const d = DELIVERY[o.deliveryStatus];
+  return d ? badge(d[0], d[1]) : null;
+}
+
+/** Delivery orders: who delivers it, and how it is going. Staff hand it to a courier here. */
+function courierCard(ctx, o) {
+  const open = ['PENDING', 'ACCEPTED', 'OUT_FOR_DELIVERY', 'READY_FOR_PICKUP'].includes(o.status);
+  const couriers = store.users.filter((u) => u.role === 'COURIER' && u.active !== false)
+    .sort((a, b) => (a.fullName ?? '').localeCompare(b.fullName ?? ''));
+  const head = h('h2', { style: 'margin-bottom:10px' }, 'Courier');
+  const info = o.courierId ? h('dl', { class: 'kv' },
+    h('dt', 'Courier'), h('dd', o.courierName ?? '', o.courierPhone ? [' · ', h('a', { href: `tel:${o.courierPhone}` }, o.courierPhone)] : null),
+    h('dt', 'Assigned'), h('dd', dateTime(o.courierAssignedAt)),
+    h('dt', 'Progress'), h('dd', deliveryBadge(o), o.deliveryUpdatedAt ? h('span', { class: 'sub' }, dateTime(o.deliveryUpdatedAt)) : null),
+    o.deliveryNote ? [h('dt', 'Courier note'), h('dd', o.deliveryNote)] : null)
+    : h('p', { class: 'muted small' }, open ? 'No courier yet. Pick one so they get the address and contact number in the app.' : 'No courier was assigned.');
+  if (!open) return h('div', { class: 'card card-pad' }, head, info);
+  if (!couriers.length) {
+    return h('div', { class: 'card card-pad' }, head, info,
+      h('p', { class: 'muted small' }, 'No courier accounts yet. ', h('a', { href: '#/couriers' }, 'Create one'), '.'));
+  }
+  const pick = select([{ value: '', label: 'Choose a courier' }, ...couriers.map((c) => ({ value: c.id, label: `${c.fullName}${c.phone ? ` · ${c.phone}` : ''}` }))], o.courierId ?? '');
+  const assign = h('button', { class: 'small' }, o.courierId ? 'Change courier' : 'Assign courier');
+  assign.addEventListener('click', () => {
+    if (!pick.value) return;
+    run(assign, () => ctx.api.assignCourier(o.id, { id: pick.value }), 'Courier assigned. They can see it in the app now.').catch(() => {});
+  });
+  const remove = o.courierId ? h('button', { class: 'secondary small' }, 'Remove courier') : null;
+  remove?.addEventListener('click', () => run(remove, () => ctx.api.assignCourier(o.id, null), 'Courier removed.').catch(() => {}));
+  const hint = o.deliveryStatus === 'DELIVERED'
+    ? h('p', { class: 'small', style: 'margin-top:10px' }, o.paymentStatus === 'PAID' ? 'Delivered. You can complete the order now.'
+      : 'Delivered. When the courier hands in the cash, mark Cash received, then complete the order.') : null;
+  return h('div', { class: 'card card-pad no-print' }, head, info, hint,
+    h('div', { class: 'row', style: 'margin-top:12px' }, pick, assign, remove));
 }
 
 function paymentCard(ctx, o) {

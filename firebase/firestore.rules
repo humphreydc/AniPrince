@@ -73,6 +73,10 @@ service cloud.firestore {
       return hasRole(['FARMER']);
     }
 
+    function isCourier() {
+      return hasRole(['COURIER']);
+    }
+
     function isSelf(id) {
       return signedIn() && request.auth.uid == id;
     }
@@ -136,7 +140,7 @@ service cloud.firestore {
     }
 
     function validProfile(d) {
-      return d.role in ['ADMIN', 'STAFF', 'FARMER', 'CUSTOMER', 'BUSINESS_BUYER']
+      return d.role in ['ADMIN', 'STAFF', 'FARMER', 'CUSTOMER', 'BUSINESS_BUYER', 'COURIER']
         && requiredText(d.fullName, 100)
         && (d.role in ['ADMIN', 'STAFF'] ? optPhone(d.get('phone', null)) : validPhone(d.phone))
         && d.get('active', true) is bool
@@ -182,7 +186,7 @@ service cloud.firestore {
       allow create: if validProfile(request.resource.data) && request.resource.data.createdAt == request.time
         && ((isSelf(userId) && request.resource.data.role == 'CUSTOMER'
               && request.resource.data.get('active', true) == true)
-          || (isStaff() && request.resource.data.role in ['FARMER', 'CUSTOMER']
+          || (isStaff() && request.resource.data.role in ['FARMER', 'CUSTOMER', 'COURIER']
               && request.resource.data.createdBy == uid())
           || (isAdmin() && request.resource.data.role in ['STAFF', 'ADMIN']
               && request.resource.data.createdBy == uid()));
@@ -193,9 +197,9 @@ service cloud.firestore {
           // a person edits their own profile; role and active never change this way
           (isSelf(userId) && active(resource.data)
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(ownEditableKeys()))
-          // staff manage farmers and customers (details, payout method, active), never their role
+          // staff manage farmers, customers and couriers (details, payout method, active), never their role
           || (isStaff() && !isSelf(userId)
-            && resource.data.role in ['FARMER', 'CUSTOMER', 'BUSINESS_BUYER']
+            && resource.data.role in ['FARMER', 'CUSTOMER', 'BUSINESS_BUYER', 'COURIER']
             && request.resource.data.role == resource.data.role
             && request.resource.data.updatedBy == uid())
           // an admin manages staff accounts (role STAFF <-> ADMIN, active); never their own
@@ -693,7 +697,23 @@ service cloud.firestore {
       return ['status', 'statusHistory', 'acceptedAt', 'dispatchedAt', 'completedAt', 'closedAt',
               'rejectReason', 'cancelReason', 'paymentStatus', 'paymentNote', 'paymentReceiptNo',
               'paidAt', 'paidBy', 'paidByName', 'refundReceiptNo', 'refundMethod', 'refundReference',
-              'refundedAt', 'refundedBy', 'refundedByName', 'items', 'updatedAt', 'updatedBy'];
+              'refundedAt', 'refundedBy', 'refundedByName', 'items', 'updatedAt', 'updatedBy',
+              'courierId', 'courierName', 'courierPhone', 'courierAssignedAt', 'deliveryStatus',
+              'deliveryNote', 'deliveryUpdatedAt'];
+    }
+
+    // Staff hand a delivery order to an active courier (or take it back). A new hand-over starts at
+    // ASSIGNED; the courier then reports PICKED_UP, DELIVERED or FAILED from the app.
+    function courierAssignOk(o, n) {
+      let cid = n.get('courierId', null);
+      return cid == o.get('courierId', null)
+        || (cid == null && n.get('deliveryStatus', null) == null)
+        || (o.fulfillment == 'DELIVERY' && isOpen(o) && cid is string
+            && get(path('users', cid)).data.role == 'COURIER'
+            && active(get(path('users', cid)).data)
+            && requiredText(n.courierName, 100)
+            && n.courierAssignedAt == request.time
+            && n.deliveryStatus == 'ASSIGNED');
     }
 
     function validStaffOrderUpdate(orderId) {
@@ -705,7 +725,24 @@ service cloud.firestore {
         && (n.status == o.status || validStatusChange(orderId, true))
         && (n.status != o.status || n.paymentStatus == o.paymentStatus || validStaffPayment(orderId, o, n))
         && ((n.status == o.status && n.paymentStatus == o.paymentStatus) || n.items == o.items)
-        && itemsOk(o, n);
+        && itemsOk(o, n)
+        && courierAssignOk(o, n);
+    }
+
+    // The assigned courier reports how the delivery is going. Status, payment and everything else
+    // stay with staff (they complete the order and record cash on the website).
+    function validCourierOrderUpdate() {
+      let o = resource.data;
+      let n = request.resource.data;
+      return isCourier() && o.get('courierId', null) == uid()
+        && o.fulfillment == 'DELIVERY' && isOpen(o)
+        && n.diff(o).affectedKeys().hasOnly(['deliveryStatus', 'deliveryNote', 'deliveryUpdatedAt',
+                                            'updatedAt', 'updatedBy'])
+        && n.deliveryStatus in ['PICKED_UP', 'DELIVERED', 'FAILED']
+        && (n.deliveryStatus != 'FAILED' || requiredText(n.deliveryNote, 300))
+        && shortText(n.get('deliveryNote', null), 300)
+        && n.deliveryUpdatedAt == request.time
+        && n.updatedBy == uid() && n.updatedAt == request.time;
     }
 
     // The buyer cancels (while PENDING or ACCEPTED).
@@ -721,9 +758,12 @@ service cloud.firestore {
     }
 
     match /orders/{orderId} {
-      allow read: if isStaff() || (signedIn() && resource.data.buyerId == request.auth.uid);
+      // Couriers read only the orders handed to them (their list query filters courierId == uid).
+      allow read: if isStaff() || (signedIn() && resource.data.buyerId == request.auth.uid)
+        || (signedIn() && resource.data.get('courierId', null) == request.auth.uid);
       allow create: if validNewOrder(orderId);
-      allow update: if validStaffOrderUpdate(orderId) || validBuyerOrderUpdate(orderId);
+      allow update: if validStaffOrderUpdate(orderId) || validBuyerOrderUpdate(orderId)
+        || validCourierOrderUpdate();
       allow delete: if false;
 
       // Staff's internal notes. Buyers and farmers never see them.

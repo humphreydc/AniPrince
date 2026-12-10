@@ -571,7 +571,46 @@ export function makeApi(F, db, getMe) {
     });
   }
 
+  // ---------------------------------------------------------------- couriers
+
+  const OPEN = ['PENDING', 'ACCEPTED', 'OUT_FOR_DELIVERY', 'READY_FOR_PICKUP'];
+
+  /**
+   * Hands a delivery order to a courier (or takes it back with courier = null). The courier sees it
+   * in the app with the buyer's name, phone and address, and reports picked up / delivered / failed.
+   */
+  async function assignCourier(orderId, courier) {
+    const m = me();
+    const oRef = ref('orders', orderId);
+    return F.runTransaction(db, async (tx) => {
+      const o = await mustGet(tx, oRef, 'Order');
+      if (o.fulfillment !== 'DELIVERY') fail('Only delivery orders get a courier.');
+      if (!OPEN.includes(o.status)) fail('This order is closed.');
+      if (courier) {
+        const c = await mustGet(tx, ref('users', courier.id), 'Courier');
+        if (c.role !== 'COURIER') fail('That account is not a courier.');
+        if (c.active === false) fail('That courier account is deactivated.');
+        tx.update(oRef, {
+          courierId: courier.id, courierName: c.fullName, courierPhone: c.phone ?? null, courierAssignedAt: now(),
+          deliveryStatus: 'ASSIGNED', deliveryNote: null, deliveryUpdatedAt: null, updatedAt: now(), updatedBy: m.uid,
+        });
+        audit(tx, 'COURIER_ASSIGNED', `orders/${orderId}`, { courierId: o.courierId ?? null }, { courierId: courier.id },
+          { orderNo: o.orderNo });
+        notify(tx, courier.id, 'NEW_ORDER', `Delivery ${o.orderNo}`,
+          `Deliver to ${o.deliveryAddress?.recipientName ?? o.buyerName}, ${o.deliveryAddress?.municipality ?? ''}. Open the app for the address and contact number.`);
+      } else {
+        if (!o.courierId) return;
+        tx.update(oRef, {
+          courierId: null, courierName: null, courierPhone: null, courierAssignedAt: null,
+          deliveryStatus: null, deliveryNote: null, deliveryUpdatedAt: null, updatedAt: now(), updatedBy: m.uid,
+        });
+        audit(tx, 'COURIER_UNASSIGNED', `orders/${orderId}`, { courierId: o.courierId }, { courierId: null }, { orderNo: o.orderNo });
+      }
+    });
+  }
+
   return {
+    assignCourier,
     getSettings, saveSettings,
     createProfile, updateProfile, setActive, setStaffRole, farmerBlockers,
     recordIntake, editListing, changePrice, changeStock, savePhoto,

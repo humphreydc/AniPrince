@@ -1,6 +1,7 @@
 // Orders: every order, live (spec section 6).
 import { h, clear, pageHead, select, dataTable, statusBadge, paymentBadge, methodText, fulfillmentText, download } from '../ui/dom.js';
 import { store, on } from '../store.js';
+import { deliveryBadge } from './order.js';
 import { STATUS, PAYMENT_STATUS, ago, dateTime, hoursLeft, manilaDate, peso, toCsv, toDate, orderLines, units } from '../domain/core.js';
 
 const TABS = [
@@ -15,7 +16,7 @@ export function render(root) {
   const tabs = h('div', { class: 'tabs' });
   const filterBar = h('div', { class: 'filters' });
   const table = dataTable({
-    search: { placeholder: 'Order no., buyer or payment ref.', text: (o) => `${o.orderNo} ${o.orderReceiptNo ?? ''} ${o.buyerName} ${o.businessName ?? ''} ${o.paymentReference ?? ''} ${o.buyerPhone ?? ''}` },
+    search: { placeholder: 'Order no., buyer, courier or payment ref.', text: (o) => `${o.orderNo} ${o.orderReceiptNo ?? ''} ${o.buyerName} ${o.businessName ?? ''} ${o.paymentReference ?? ''} ${o.buyerPhone ?? ''} ${o.courierName ?? ''}` },
     empty: 'No orders here.',
     onRow: (o) => { location.hash = `#/order/${o.id}`; },
     sort: { key: 'placed', dir: -1 },
@@ -26,7 +27,7 @@ export function render(root) {
       { key: 'ful', label: 'Fulfillment', render: (o) => fulfillmentText(o.fulfillment) },
       { key: 'total', label: 'Total', num: true, sort: (o) => o.totalCentavos, render: (o) => peso(o.totalCentavos) },
       { key: 'pay', label: 'Payment', render: (o) => [paymentBadge(o.paymentStatus), h('span', { class: 'sub' }, methodText(o.paymentMethod))] },
-      { key: 'status', label: 'Status', render: (o) => [statusBadge(o.status), flag(o)] },
+      { key: 'status', label: 'Status', render: (o) => [statusBadge(o.status), flag(o), o.courierId ? [' ', deliveryBadge(o)] : null] },
     ],
   });
   const card = h('div', { class: 'card' }, tabs, h('div', { class: 'card-head' }, h('div', { class: 'row grow' }, table.searchBox, filterBar)), table.el);

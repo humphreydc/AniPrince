@@ -15,13 +15,15 @@ function header(title, no) {
 function buyerBlock(o) {
   const addr = o.deliveryAddress;
   const where = o.fulfillment === 'DELIVERY' && addr
-    ? [addr.recipientName, addr.street, addr.barangay, addr.municipality, addr.province].filter(Boolean).join(', ')
+    ? [addr.recipientName, addr.phone, addr.street, addr.barangay, addr.municipality, addr.province].filter(Boolean).join(', ')
+      + (addr.notes ? ` (${addr.notes})` : '')
     : (o.pickupAddress || store.settings.pickupAddress || 'At the association');
   return `<div class="kv">
     <span>Order no.</span><span>${e(o.orderNo)}</span>
     <span>Date</span><span>${e(dateTime(o.placedAt))}</span>
     <span>Buyer</span><span>${e(o.isBusiness && o.businessName ? `${o.businessName} (${o.buyerName})` : o.buyerName)}</span>
     <span>Phone</span><span>${e(o.buyerPhone ?? '')}</span>
+    ${o.courierName ? `<span>Courier</span><span>${e(o.courierName)}${o.courierPhone ? ` · ${e(o.courierPhone)}` : ''}</span>` : ''}
     <span>Fulfillment</span><span>${e(FULFILLMENT[o.fulfillment] ?? '')} — ${e(where)}</span>
     <span>Payment</span><span>${e(PAYMENT_METHOD[o.paymentMethod] ?? o.paymentMethod)} · ${e(PAYMENT_STATUS[o.paymentStatus] ?? '')}</span>
   </div>`;

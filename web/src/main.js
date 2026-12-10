@@ -22,6 +22,7 @@ import * as customers from './pages/customers.js';
 import * as reports from './pages/reports.js';
 import * as settings from './pages/settings.js';
 import * as staff from './pages/staff.js';
+import * as couriers from './pages/couriers.js';
 
 const NAV = [
   { group: 'Today' },
@@ -38,6 +39,7 @@ const NAV = [
   { path: 'donations', label: 'Donations', icon: 'donations', page: donations },
   { path: 'farmers', label: 'Farmers', icon: 'farmers', page: farmers },
   { path: 'customers', label: 'Customers', icon: 'customers', page: customers },
+  { path: 'couriers', label: 'Couriers', icon: 'couriers', page: couriers },
   { path: 'reports', label: 'Reports', icon: 'reports', page: reports },
   { group: 'Admin', admin: true },
   { path: 'settings', label: 'Settings', icon: 'settings', page: settings, admin: true },
@@ -67,7 +69,7 @@ async function boot() {
       const snap = await F.getDoc(F.doc(fb.db, 'users', user.uid));
       const p = snap.exists() ? snap.data() : null;
       if (!p || !['STAFF', 'ADMIN'].includes(p.role)) {
-        showLogin(fb, { error: 'This account is not a staff account. Farmers and customers use the AniPrince app.', uid: user.uid });
+        showLogin(fb, { error: 'This account is not a staff account. Farmers, couriers and customers use the AniPrince app.', uid: user.uid });
         await signOut(fb.auth);
         return;
       }
