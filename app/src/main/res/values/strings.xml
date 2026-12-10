@@ -653,4 +653,14 @@
         <item>Very good</item>
         <item>Excellent</item>
     </string-array>
+    <string name="checkout_your_details">Your details</string>
+    <string name="checkout_edit_details">Edit</string>
+    <string name="checkout_detail_name">Name</string>
+    <string name="checkout_detail_phone">Contact number</string>
+    <string name="checkout_detail_email">Email</string>
+    <string name="checkout_detail_business">Business</string>
+    <string name="checkout_detail_deliver_to">Deliver to</string>
+    <string name="checkout_detail_pickup_at">Pick up at</string>
+    <string name="checkout_detail_no_phone">No number yet. Tap Edit to add one so the co-op can reach you.</string>
+    <string name="checkout_detail_choose_address">Choose or add a delivery address below.</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.example.aniprince;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -45,6 +46,10 @@ public class CheckoutActivity extends BaseActivity {
     /** Ticked product ids, or null for the whole cart. */
     private List<String> productIds;
     private AuthUser user;
+    /** The buyer's profile (name, phone, email, business), for the Your details card. Null until loaded. */
+    private com.example.aniprince.data.model.UserProfile me;
+    /** Addresses shown as choices, by id, so the details card can show the chosen one. */
+    private final Map<String, Address> addressById = new HashMap<>();
     /** settings/main: delivery on or off, the fee, the pickup address and hours. Null until loaded. */
     private Settings settings;
 
@@ -57,7 +62,10 @@ public class CheckoutActivity extends BaseActivity {
         ((RadioGroup) findViewById(R.id.rgFulfillment)).setOnCheckedChangeListener((g, id) -> {
             showFulfillment();
             preview();
+            showCustomer();
         });
+        ((RadioGroup) findViewById(R.id.rgAddresses)).setOnCheckedChangeListener((g, id) -> showCustomer());
+        findViewById(R.id.tvEditDetails).setOnClickListener(v -> startActivity(new Intent(this, ProfileActivity.class)));
         ((RadioGroup) findViewById(R.id.rgPayment)).setOnCheckedChangeListener((g, id) -> showPayment());
         findViewById(R.id.btnAddAddress).setOnClickListener(v -> Ui.addressDialog(this, a ->
                 auth.addAddress(user, a).addOnCompleteListener(this, t -> {
@@ -71,6 +79,7 @@ public class CheckoutActivity extends BaseActivity {
         showFulfillment();
         Session.require(this, u -> {
             user = u;
+            loadCustomer();
             loadAddresses(null);
             orders.settings().addOnCompleteListener(this, t -> {
                 if (!t.isSuccessful()) {
@@ -80,6 +89,7 @@ public class CheckoutActivity extends BaseActivity {
                 settings = t.getResult();
                 showFulfillment();
                 preview();
+                showCustomer();
             });
             CartActivity.loadLines(u).addOnCompleteListener(this, t -> {
                 if (!t.isSuccessful()) {
@@ -103,12 +113,14 @@ public class CheckoutActivity extends BaseActivity {
                 Ui.error(this, t.getException());
                 return;
             }
+            addressById.clear();
             for (Address a : t.getResult()) {
+                addressById.put(a.getId(), a);
                 RadioButton rb = new RadioButton(this);
                 rb.setId(View.generateViewId());
-                rb.setText((a.getLabel() == null ? "" : a.getLabel() + " · ") + a.getRecipientName() + "\n"
-                        + a.getStreet() + ", " + (a.getBarangay() == null ? "" : a.getBarangay() + ", ")
-                        + a.getMunicipality() + ", " + a.getProvince());
+                rb.setText((a.getLabel() == null ? "" : a.getLabel() + " · ") + a.getRecipientName()
+                        + (a.getPhone() == null || a.getPhone().isEmpty() ? "" : " · " + a.getPhone()) + "\n"
+                        + addressLine(a));
                 rb.setTag(a.getId());
                 group.addView(rb);
                 if (a.getId().equals(select) || (select == null && group.getChildCount() == 1)) {
@@ -118,7 +130,70 @@ public class CheckoutActivity extends BaseActivity {
             boolean none = t.getResult().isEmpty();
             group.setVisibility(none ? View.GONE : View.VISIBLE);
             findViewById(R.id.tvNoAddress).setVisibility(none ? View.VISIBLE : View.GONE);
+            showCustomer();
         });
+    }
+
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        // Back from Profile (Edit) or Addresses: show the latest details.
+        if (user != null) {
+            loadCustomer();
+            loadAddresses(selectedAddress());
+        }
+    }
+
+    private void loadCustomer() {
+        auth.me(user).addOnCompleteListener(this, t -> {
+            if (t.isSuccessful()) {
+                me = t.getResult();
+            }
+            showCustomer();
+        });
+    }
+
+    private static String addressLine(Address a) {
+        return a.getStreet() + ", " + (a.getBarangay() == null ? "" : a.getBarangay() + ", ")
+                + a.getMunicipality() + ", " + a.getProvince();
+    }
+
+    private static boolean blank(String s) {
+        return s == null || s.trim().isEmpty();
+    }
+
+    /** Your details: name, contact number, email, business, and where the order goes. */
+    private void showCustomer() {
+        LinearLayout list = findViewById(R.id.llCustomer);
+        list.removeAllViews();
+        if (me == null) {
+            Rows.row(list, getString(R.string.loading), null, "");
+            return;
+        }
+        Rows.row(list, getString(R.string.checkout_detail_name), blank(me.getFullName()) ? "" : me.getFullName(), "");
+        View phone = Rows.row(list, getString(R.string.checkout_detail_phone),
+                blank(me.getPhone()) ? getString(R.string.checkout_detail_no_phone) : me.getPhone(), "");
+        if (blank(me.getPhone())) {
+            ((TextView) phone.findViewById(R.id.tvRowSubtitle)).setTextColor(getColor(R.color.danger));
+        }
+        if (!blank(me.getEmail())) {
+            Rows.row(list, getString(R.string.checkout_detail_email), me.getEmail(), "");
+        }
+        String business = me.getBusinessName() != null ? me.getBusinessName()
+                : me.getBusinessProfile() == null ? null : me.getBusinessProfile().getBusinessName();
+        if (Boolean.TRUE.equals(me.getIsBusiness()) && !blank(business)) {
+            Rows.row(list, getString(R.string.checkout_detail_business), business, "");
+        }
+        if (fulfillment() == FulfillmentMethod.DELIVERY) {
+            Address a = addressById.get(selectedAddress());
+            String to = a == null ? getString(R.string.checkout_detail_choose_address)
+                    : a.getRecipientName() + (blank(a.getPhone()) ? "" : " · " + a.getPhone()) + "\n" + addressLine(a)
+                    + (blank(a.getNotes()) ? "" : "\n" + a.getNotes());
+            Rows.row(list, getString(R.string.checkout_detail_deliver_to), to, "");
+        } else if (settings != null && !blank(settings.pickupAddress())) {
+            Rows.row(list, getString(R.string.checkout_detail_pickup_at), settings.pickupAddress()
+                    + (blank(settings.pickupHours()) ? "" : "\n" + settings.pickupHours()), "");
+        }
     }
 
     /** Pickup is always offered; delivery only when the association turned it on in Settings. */
