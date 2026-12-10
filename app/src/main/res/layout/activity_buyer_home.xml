@@ -108,8 +108,8 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <!-- Harvest banner: market-stall photo under a dark leaf scrim (deep on the left where the
-                 text sits on the left, centred vertically). BuyerHomeActivity clips the frame to the rounded corners. -->
+            <!-- Harvest banner: market-stall photo under an even dark leaf scrim, compact, with the text
+                 centred in the container. BuyerHomeActivity clips the frame to the rounded corners. -->
             <FrameLayout
                 android:id="@+id/flHomeBanner"
                 android:layout_width="match_parent"
@@ -132,10 +132,13 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="150dp"
-                    android:gravity="center_vertical"
+                    android:minHeight="108dp"
+                    android:gravity="center"
                     android:orientation="vertical"
-                    android:padding="18dp">
+                    android:paddingLeft="16dp"
+                    android:paddingRight="16dp"
+                    android:paddingTop="14dp"
+                    android:paddingBottom="14dp">
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -143,27 +146,29 @@
                         android:letterSpacing="0.08"
                         android:text="@string/banner_tag"
                         android:textColor="@color/gold"
-                        android:textSize="11sp"
+                        android:textSize="10sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="2dp"
+                        android:gravity="center"
+                        android:textAlignment="center"
                         android:text="@string/buyer_home_fresh_from_local_farms_at_fair_prices"
                         android:textColor="@color/white"
-                        android:textSize="21sp"
+                        android:textSize="17sp"
                         android:fontFamily="@font/fraunces_semibold" />
 
                     <TextView
                         android:id="@+id/tvBrowseAll"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="6dp"
                         android:includeFontPadding="false"
                         android:text="@string/buyer_home_browse_all_products"
                         android:textColor="@color/gold"
-                        android:textSize="14sp"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </FrameLayout>
