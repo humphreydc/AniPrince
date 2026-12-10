@@ -350,6 +350,15 @@
     <string name="list_title_inventory_for">Stock log: %1$s</string>
     <string name="list_title_notifications">Notifications</string>
     <string name="list_title_transactions">Transaction records</string>
+    <string name="transactions_search_hint">Search record no., order no. or amount</string>
+    <string name="transactions_filter_all">All</string>
+    <string name="transactions_filter_payments">Payments</string>
+    <string name="transactions_filter_placed">Placed</string>
+    <string name="transactions_filter_in_progress">In progress</string>
+    <string name="transactions_filter_completed">Completed</string>
+    <string name="transactions_filter_cancelled">Cancelled</string>
+    <string name="transactions_filter_refunds">Refunds</string>
+    <string name="transactions_no_match">No records match your search or filter.</string>
     <string name="my_products_add_harvest_hint">How much did you harvest? (%1$s)</string>
     <string name="my_products_add_harvest_title">Add harvest: %1$s</string>
     <string name="my_products_adjust_hint">Unreserved stock now: %1$s</string>

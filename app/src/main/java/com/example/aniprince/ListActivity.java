@@ -3,12 +3,17 @@ package com.example.aniprince;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.util.ArrayList;
+import java.util.List;
 
 import com.example.aniprince.data.AuthUser;
+import com.example.aniprince.data.domain.TransactionFilter;
 import com.example.aniprince.data.model.InventoryMovement;
 import com.example.aniprince.data.model.MarketPrice;
 import com.example.aniprince.data.model.MovementType;
@@ -34,6 +39,10 @@ public class ListActivity extends BaseActivity {
     private final NotificationRepository notifications = new NotificationRepository();
     private final OrderRepository orders = new OrderRepository();
     private final FarmerRepository farmer = new FarmerRepository();
+
+    /** Transaction records as loaded, before the search and chip filter. */
+    private List<TransactionRecord> allTransactions = new ArrayList<>();
+    private TransactionFilter.Kind transactionKind = TransactionFilter.Kind.ALL;
 
     static void openNotifications(Activity from) {
         from.startActivity(new Intent(from, ListActivity.class).putExtra(EXTRA_MODE, NOTIFICATIONS));
@@ -64,6 +73,59 @@ public class ListActivity extends BaseActivity {
             default -> getString(R.string.list_title_notifications);
         };
         Ui.topBar(this, title);
+        if (TRANSACTIONS.equals(mode)) {
+            setUpTransactionFilters();
+        }
+    }
+
+    /** Search box (live, like Browse) and one row of chips for the kind of record. */
+    private void setUpTransactionFilters() {
+        findViewById(R.id.llListFilters).setVisibility(View.VISIBLE);
+        EditText search = findViewById(R.id.etListSearch);
+        Ui.searchBox(this, search, this::showTransactions);
+        Runnable liveSearch = this::showTransactions;
+        search.addTextChangedListener(new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                search.removeCallbacks(liveSearch);
+                search.postDelayed(liveSearch, 300);
+            }
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+            }
+        });
+
+        LinearLayout row = findViewById(R.id.llListChips);
+        List<View> chips = new ArrayList<>();
+        for (TransactionFilter.Kind kind : TransactionFilter.Kind.values()) {
+            TextView chip = (TextView) LayoutInflater.from(this).inflate(R.layout.view_filter_chip, row, false);
+            chip.setText(kindLabel(kind));
+            chip.setOnClickListener(v -> {
+                transactionKind = kind;
+                Ui.select(chips, chip);
+                showTransactions();
+            });
+            row.addView(chip);
+            chips.add(chip);
+        }
+        Ui.select(chips, chips.get(transactionKind.ordinal()));
+    }
+
+    private String kindLabel(TransactionFilter.Kind kind) {
+        return getString(switch (kind) {
+            case ALL -> R.string.transactions_filter_all;
+            case PAYMENTS -> R.string.transactions_filter_payments;
+            case PLACED -> R.string.transactions_filter_placed;
+            case IN_PROGRESS -> R.string.transactions_filter_in_progress;
+            case COMPLETED -> R.string.transactions_filter_completed;
+            case CANCELLED -> R.string.transactions_filter_cancelled;
+            case REFUNDS -> R.string.transactions_filter_refunds;
+        });
     }
 
     @Override
@@ -125,20 +187,31 @@ public class ListActivity extends BaseActivity {
 
     private void loadTransactions(AuthUser user) {
         hint(getString(R.string.list_hint_transactions));
-        orders.transactions(user, 100).addOnCompleteListener(this, t -> {
+        orders.transactions(user, OrderRepository.MAX_TRANSACTIONS).addOnCompleteListener(this, t -> {
             Refresh.done(this);
-            LinearLayout list = list();
             if (!t.isSuccessful()) {
+                list();
                 Ui.error(this, t.getException());
                 return;
             }
-            LazyRows.<TransactionRecord>show(list, t.getResult(), (l, r) -> {
-                View row = Rows.row(l, label(r) + " · " + r.getOrderNo(), r.getTxnNo() + "\n" + Ui.date(r.getCreatedAt()),
-                        Ui.money(r.getAmountCentavos()));
-                row.setOnClickListener(v -> OrderDetailActivity.open(this, r.getOrderId()));
-            });
-            Ui.empty(this, list, t.getResult().isEmpty());
+            allTransactions = new ArrayList<>(t.getResult());
+            showTransactions();
         });
+    }
+
+    /** Shows the loaded records that match the search box and the selected chip. */
+    private void showTransactions() {
+        LinearLayout list = findViewById(R.id.llList);
+        List<TransactionRecord> shown = TransactionFilter.apply(allTransactions, transactionKind,
+                Ui.text(findViewById(R.id.etListSearch)));
+        LazyRows.<TransactionRecord>show(list, shown, (l, r) -> {
+            View row = Rows.row(l, TransactionFilter.label(r.getType()) + " · " + r.getOrderNo(),
+                    r.getTxnNo() + "\n" + Ui.date(r.getCreatedAt()), Ui.money(r.getAmountCentavos()));
+            row.setOnClickListener(v -> OrderDetailActivity.open(this, r.getOrderId()));
+        });
+        TextView empty = findViewById(R.id.tvEmpty);
+        empty.setText(allTransactions.isEmpty() ? R.string.list_nothing_here_yet : R.string.transactions_no_match);
+        Ui.empty(this, list, shown.isEmpty());
     }
 
     /** Farmers: goods given back to them or thrown away (logged by the association as stock movements). */
@@ -191,19 +264,5 @@ public class ListActivity extends BaseActivity {
             });
             Ui.empty(this, list, t.getResult().isEmpty());
         });
-    }
-
-    private static String label(TransactionRecord r) {
-        return switch (r.getType()) {
-            case ORDER_PLACED -> "Order placed";
-            case ORDER_ACCEPTED -> "Order accepted";
-            case ORDER_REJECTED -> "Order rejected";
-            case ORDER_CANCELLED -> "Order cancelled";
-            case ORDER_OUT_FOR_DELIVERY -> "Out for delivery";
-            case ORDER_READY_FOR_PICKUP -> "Ready for pickup";
-            case ORDER_COMPLETED -> "Order completed";
-            case PAYMENT_RECEIVED -> "Payment received";
-            case REFUND -> "Refund";
-        };
     }
 }

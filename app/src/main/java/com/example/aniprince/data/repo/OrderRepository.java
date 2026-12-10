@@ -70,6 +70,8 @@ import java.util.function.LongSupplier;
 public class OrderRepository {
 
     private static final int MAX_LIST = 100;
+    /** Transaction records are searched on the phone, so the screen reads more of them. */
+    public static final int MAX_TRANSACTIONS = 500;
 
     private final FirebaseFirestore db;
     private final LongSupplier clock;
@@ -592,8 +594,8 @@ public class OrderRepository {
                     .whereEqualTo("buyerId", user.requireBuyer().uid())
                     .get()).toObjects(TransactionRecord.class);
             list.sort((a, b) -> Objects.compare(b.getCreatedAt(), a.getCreatedAt(), Comparator.nullsLast(Comparator.naturalOrder())));
-            int max = clamp(limit);
-            return list.size() > max ? list.subList(0, max) : list;
+            int max = limit <= 0 ? 20 : Math.min(limit, MAX_TRANSACTIONS);
+            return list.size() > max ? new ArrayList<>(list.subList(0, max)) : list;
         });
     }
 
