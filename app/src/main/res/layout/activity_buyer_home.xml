@@ -135,7 +135,10 @@
                     android:minHeight="150dp"
                     android:gravity="bottom"
                     android:orientation="vertical"
-                    android:padding="18dp">
+                    android:paddingStart="18dp"
+                    android:paddingEnd="18dp"
+                    android:paddingTop="18dp"
+                    android:paddingBottom="12dp">
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -159,7 +162,8 @@
                         android:id="@+id/tvBrowseAll"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="8dp"
+                        android:includeFontPadding="false"
                         android:text="@string/buyer_home_browse_all_products"
                         android:textColor="@color/gold"
                         android:textSize="14sp"
