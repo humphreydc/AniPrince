@@ -226,12 +226,52 @@ public class OrderDetailActivity extends BaseActivity {
                     reason -> orders.cancel(user, id, reason));
         }
         if (o.getStatus() == OrderStatus.COMPLETED && user.role().isBuyer()) {
+            rateSection(o, actions);
             // The moment a buyer is happiest with the farmers: a quiet invitation, never in the way.
             hint(actions, getString(R.string.order_donate_hint));
             Button give = button(actions, getString(R.string.donate_title), false);
             give.setBackgroundResource(R.drawable.bg_button_outline_green);
             give.setTextColor(getColor(R.color.leaf));
             give.setOnClickListener(v -> DonateActivity.open(this));
+        }
+    }
+
+    /** Completed order: one row per product to rate it, or to see and edit the rating already given. */
+    private void rateSection(Order o, LinearLayout actions) {
+        TextView title = new TextView(this);
+        title.setText(R.string.review_rate_title);
+        title.setTextSize(16);
+        title.setTextColor(getColor(R.color.ink));
+        Ui.display(title);
+        title.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 2));
+        actions.addView(title);
+        hint(actions, getString(R.string.review_rate_hint));
+        com.example.aniprince.data.repo.ReviewRepository reviews = new com.example.aniprince.data.repo.ReviewRepository();
+        for (String productId : o.getProductIds()) {
+            OrderLine l = o.getItems().get(productId);
+            if (l == null) {
+                continue;
+            }
+            View row = Rows.row(actions, l.getProductName(), l.getFarmName(), getString(R.string.review_rate));
+            TextView meta = row.findViewById(R.id.tvRowMeta);
+            meta.setTextColor(getColor(R.color.leaf));
+            Runnable refresh = new Runnable() {
+                @Override
+                public void run() {
+                    Runnable self = this;
+                    reviews.myReview(user, productId).addOnCompleteListener(OrderDetailActivity.this, t -> {
+                        com.example.aniprince.data.model.Review mine = t.isSuccessful() ? t.getResult() : null;
+                        meta.setText(mine == null ? getString(R.string.review_rate)
+                                : getString(R.string.review_rated, (int) mine.getRating()));
+                        meta.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                                mine == null ? 0 : R.drawable.ic_star_small_gold, 0, 0, 0);
+                        meta.setCompoundDrawablePadding(Ui.dp(OrderDetailActivity.this, 4));
+                        row.setOnClickListener(v -> ReviewUi.edit(OrderDetailActivity.this, user, productId,
+                                l.getProductName(), o.getId(), mine, self));
+                    });
+                }
+            };
+            refresh.run();
         }
     }
 

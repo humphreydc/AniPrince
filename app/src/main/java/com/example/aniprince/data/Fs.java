@@ -37,6 +37,7 @@ public final class Fs {
     public static final String SETTINGS = "settings";
     public static final String COUNTERS = "counters";
     public static final String DONATIONS = "donations";
+    public static final String REVIEWS = "reviews";
 
     private static final ExecutorService IO = Executors.newCachedThreadPool();
 

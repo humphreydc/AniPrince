@@ -108,6 +108,68 @@ public class ProductDetailActivity extends BaseActivity {
             findViewById(R.id.llBuy).setVisibility(canBuy ? View.VISIBLE : View.GONE);
             ((EditText) findViewById(R.id.etQty)).setText(Qty.format(p.getMinOrderHundredths()));
             updateStepper();
+            loadReviews();
+        });
+    }
+
+    // ------------------------------------------------------------------ reviews
+
+    private final com.example.aniprince.data.repo.ReviewRepository reviews =
+            new com.example.aniprince.data.repo.ReviewRepository();
+    private boolean showAllReviews;
+
+    private void loadReviews() {
+        String productId = product.getId();
+        reviews.list(productId).addOnCompleteListener(this, t -> {
+            if (!t.isSuccessful()) {
+                return;   // reviews are extra; the product screen still works without them
+            }
+            showReviews(t.getResult());
+        });
+        reviews.mine(user, productId).addOnCompleteListener(this, t -> {
+            android.widget.Button write = findViewById(R.id.btnWriteReview);
+            if (!t.isSuccessful() || !t.getResult().canReview()) {
+                write.setVisibility(View.GONE);
+                return;
+            }
+            com.example.aniprince.data.repo.ReviewRepository.Mine mine = t.getResult();
+            write.setVisibility(View.VISIBLE);
+            write.setText(mine.review() == null ? R.string.review_write : R.string.review_edit);
+            write.setOnClickListener(v -> ReviewUi.edit(this, user, productId, product.getName(),
+                    mine.orderId(), mine.review(), this::loadReviews));
+        });
+    }
+
+    private void showReviews(com.example.aniprince.data.repo.ReviewRepository.Summary s) {
+        findViewById(R.id.llReviewsCard).setVisibility(View.VISIBLE);
+        boolean none = s.count() == 0;
+        findViewById(R.id.llReviewSummary).setVisibility(none ? View.GONE : View.VISIBLE);
+        findViewById(R.id.tvNoReviews).setVisibility(none ? View.VISIBLE : View.GONE);
+        View root = findViewById(R.id.main);
+        Ui.set(root, R.id.tvRatingAverage, String.format(java.util.Locale.US, "%.1f", s.average()));
+        ReviewUi.stars(findViewById(R.id.llAverageStars), s.average(), 18);
+        Ui.set(root, R.id.tvRatingCount, s.count() == 1 ? getString(R.string.review_count_one)
+                : getString(R.string.review_count, s.count()));
+        android.widget.LinearLayout list = findViewById(R.id.llReviews);
+        list.removeAllViews();
+        int max = showAllReviews ? s.count() : Math.min(3, s.count());
+        for (int i = 0; i < max; i++) {
+            com.example.aniprince.data.model.Review r = s.reviews().get(i);
+            View row = Ui.inflate(list, R.layout.item_review);
+            row.setBackgroundResource(R.drawable.bg_row_divider);
+            Ui.set(row, R.id.tvReviewer, r.getBuyerName() == null ? getString(R.string.review_customer) : r.getBuyerName());
+            Ui.set(row, R.id.tvReviewDate, r.getUpdatedAt() == null ? "" : Ui.day(r.getUpdatedAt().toDate()));
+            ReviewUi.stars(row.findViewById(R.id.llReviewStars), r.getRating(), 14);
+            android.widget.TextView c = row.findViewById(R.id.tvReviewComment);
+            c.setText(r.getComment());
+            c.setVisibility(r.getComment() == null || r.getComment().isEmpty() ? View.GONE : View.VISIBLE);
+        }
+        android.widget.TextView all = findViewById(R.id.tvAllReviews);
+        all.setVisibility(!showAllReviews && s.count() > 3 ? View.VISIBLE : View.GONE);
+        all.setText(getString(R.string.review_see_all, s.count()));
+        all.setOnClickListener(v -> {
+            showAllReviews = true;
+            showReviews(s);
         });
     }
 

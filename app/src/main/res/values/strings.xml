@@ -627,4 +627,30 @@
     <string name="cart_checkout_count">Checkout (%1$d)</string>
     <string name="cart_select_some">Tick the items you want to check out.</string>
     <string name="cart_too_many">You can check out up to %1$d products per order. Untick some and check out the rest later.</string>
+    <string name="review_title">Customer reviews</string>
+    <string name="review_customer">Customer</string>
+    <string name="review_none">No reviews yet. Buyers can rate a product after their order is completed.</string>
+    <string name="review_write">Write a review</string>
+    <string name="review_edit">Edit your review</string>
+    <string name="review_delete">Delete review</string>
+    <string name="review_count_one">1 review</string>
+    <string name="review_count">%1$d reviews</string>
+    <string name="review_see_all">See all %1$d reviews</string>
+    <string name="review_tap_stars">Tap the stars to rate</string>
+    <string name="review_comment_hint">What did you like? How fresh was it? (optional)</string>
+    <string name="review_saved">Thanks for your review!</string>
+    <string name="review_deleted">Review deleted</string>
+    <string name="review_pick_rating">Choose 1 to 5 stars first</string>
+    <string name="review_rate_title">Rate what you bought</string>
+    <string name="review_rate_hint">Your rating helps other buyers and tells the farmers how they did.</string>
+    <string name="review_rate">Rate</string>
+    <string name="review_rated">%1$d of 5</string>
+    <string name="review_star">%1$d stars</string>
+    <string-array name="review_words">
+        <item>Poor</item>
+        <item>Fair</item>
+        <item>Good</item>
+        <item>Very good</item>
+        <item>Excellent</item>
+    </string-array>
 </resources>

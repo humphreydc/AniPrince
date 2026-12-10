@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="20dp"
+    android:paddingEnd="20dp"
+    android:paddingTop="8dp">
+
+    <TextView
+        android:id="@+id/tvReviewProduct"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text=""
+        android:textColor="@color/muted"
+        android:textSize="14sp" />
+
+    <!-- Five tappable stars, filled up to the chosen rating. -->
+    <LinearLayout
+        android:id="@+id/llStarPicker"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="10dp"
+        android:layout_marginStart="-6dp" />
+
+    <TextView
+        android:id="@+id/tvRatingWord"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/review_tap_stars"
+        android:textColor="@color/muted"
+        android:textSize="13sp"
+        android:layout_marginTop="2dp" />
+
+    <EditText
+        android:id="@+id/etReviewComment"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="96dp"
+        android:layout_marginTop="14dp"
+        android:background="@drawable/bg_input_filled"
+        android:gravity="top|start"
+        android:hint="@string/review_comment_hint"
+        android:importantForAutofill="no"
+        android:inputType="textCapSentences|textMultiLine"
+        android:maxLength="300"
+        android:padding="14dp"
+        android:textColor="@color/ink"
+        android:textColorHint="@color/hint"
+        android:textSize="14sp" />
+</LinearLayout>

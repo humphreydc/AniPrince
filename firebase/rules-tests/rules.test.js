@@ -574,6 +574,48 @@ describe('donations', () => {
   });
 });
 
+describe('product reviews', () => {
+  const review = (extra = {}) => ({ buyerId: BUYER, buyerName: 'Maria Santos', rating: 5, comment: 'Very fresh',
+    orderId: 'o1', createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...extra });
+  const seed = async (status) => env.withSecurityRulesDisabled(async (c) => {
+    const db = c.firestore();
+    await setDoc(doc(db, 'products', 'p1'), { name: 'Pechay', status: 'ACTIVE', farmerId: FARMER });
+    await setDoc(doc(db, 'products', 'p2'), { name: 'Kangkong', status: 'ACTIVE', farmerId: FARMER });
+    await setDoc(doc(db, 'orders', 'o1'), { buyerId: BUYER, status, productIds: ['p1'] });
+  });
+
+  it('lets a buyer review a product from their completed order, and edit or delete it', async () => {
+    await seed('COMPLETED');
+    const ref = doc(as(BUYER), 'products', 'p1', 'reviews', BUYER);
+    await assertSucceeds(setDoc(ref, review()));
+    const created = (await peek(`products/p1/reviews/${BUYER}`)).createdAt;
+    await assertSucceeds(updateDoc(ref, { rating: 4, comment: 'Good', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(ref, { createdAt: serverTimestamp(), updatedAt: serverTimestamp() }));
+    assert.deepEqual((await peek(`products/p1/reviews/${BUYER}`)).createdAt, created);
+    await assertSucceeds(getDocs(collection(env.unauthenticatedContext().firestore(), 'products', 'p1', 'reviews')));
+    await assertSucceeds(F.deleteDoc(ref));
+  });
+
+  it('refuses a review before the order is completed, for another product, or as someone else', async () => {
+    await seed('ACCEPTED');
+    await assertFails(setDoc(doc(as(BUYER), 'products', 'p1', 'reviews', BUYER), review()));
+    await seed('COMPLETED');
+    await assertFails(setDoc(doc(as(BUYER), 'products', 'p2', 'reviews', BUYER), review()));
+    await assertFails(setDoc(doc(as(BUYER2), 'products', 'p1', 'reviews', BUYER2), review({ buyerId: BUYER2 })));
+    await assertFails(setDoc(doc(as(BUYER2), 'products', 'p1', 'reviews', BUYER), review()));
+    await assertFails(setDoc(doc(as(BUYER), 'products', 'p1', 'reviews', BUYER), review({ rating: 6 })));
+    await assertFails(setDoc(doc(as(BUYER), 'products', 'p1', 'reviews', BUYER), review({ comment: 'x'.repeat(301) })));
+    await assertFails(setDoc(doc(as(BUYER), 'products', 'p1', 'reviews', BUYER), review({ helpful: 99 })));
+  });
+
+  it('lets staff remove a review, never another buyer', async () => {
+    await seed('COMPLETED');
+    await assertSucceeds(setDoc(doc(as(BUYER), 'products', 'p1', 'reviews', BUYER), review()));
+    await assertFails(F.deleteDoc(doc(as(BUYER2), 'products', 'p1', 'reviews', BUYER)));
+    await assertSucceeds(F.deleteDoc(doc(as(STAFF), 'products', 'p1', 'reviews', BUYER)));
+  });
+});
+
 describe('large payouts', () => {
   it('releases a payout covering 56 sold lines (the website allows 60)', async () => {
     const ids = [];
