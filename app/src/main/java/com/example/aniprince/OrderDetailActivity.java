@@ -224,8 +224,8 @@ public class OrderDetailActivity extends BaseActivity {
             hitpaySection(o, actions);
         }
         if (OrderTransitions.buyerCanCancel(o.getStatus())) {
-            reasonAction(actions, getString(R.string.order_action_cancel), getString(R.string.order_reason_cancel_buyer),
-                    reason -> orders.cancel(user, id, reason));
+            Button cancel = button(actions, getString(R.string.order_action_cancel), true);
+            cancel.setOnClickListener(v -> pickCancelReason(reason -> run(cancel, () -> orders.cancel(user, id, reason))));
         }
         if (o.getStatus() == OrderStatus.COMPLETED && user.role().isBuyer()) {
             rateSection(o, actions);
@@ -370,10 +370,35 @@ public class OrderDetailActivity extends BaseActivity {
         return b;
     }
 
-    private void reasonAction(LinearLayout actions, String label, String question,
-                              java.util.function.Function<String, Task<Order>> call) {
-        Button b = button(actions, label, true);
-        b.setOnClickListener(v -> Ui.askText(this, label, question, reason -> run(b, () -> call.apply(reason))));
+    /**
+     * Buyer cancel: a short list of ready-made reasons, so nobody has to type. The last choice,
+     * "Other", asks for the buyer's own words. The confirm button stays off until a reason is picked.
+     */
+    private void pickCancelReason(java.util.function.Consumer<String> done) {
+        String[] reasons = getResources().getStringArray(R.array.cancel_reasons_buyer);
+        int[] picked = {-1};
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.order_reason_cancel_buyer)
+                .setSingleChoiceItems(reasons, -1, (d, which) -> {
+                    picked[0] = which;
+                    ((AlertDialog) d).getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
+                })
+                .setPositiveButton(R.string.order_action_cancel, (d, w) -> {
+                    int i = picked[0];
+                    if (i < 0) {
+                        return;
+                    }
+                    if (i == reasons.length - 1) {
+                        Ui.askText(this, getString(R.string.order_action_cancel),
+                                getString(R.string.order_reason_cancel_hint), done);
+                    } else {
+                        done.accept(reasons[i]);
+                    }
+                })
+                .setNegativeButton(R.string.order_cancel_keep, null)
+                .create();
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false));
+        dialog.show();
     }
 
     private void hint(LinearLayout actions, String text) {

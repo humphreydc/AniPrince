@@ -411,6 +411,16 @@
     <string name="order_hint_pickup">Your order is ready for pickup at the association. Staff mark it collected when you get it.</string>
     <string name="order_hint_waiting">Waiting for the association to accept it. Orders not accepted within %1$d hours are cancelled.</string>
     <string name="order_reason_cancel_buyer">Why are you cancelling?</string>
+    <string name="order_cancel_keep">Keep order</string>
+    <string-array name="cancel_reasons_buyer">
+        <item>I ordered by mistake</item>
+        <item>I want to change the items or quantity</item>
+        <item>I want to change the delivery address or pickup</item>
+        <item>I want to pay a different way</item>
+        <item>It is taking too long</item>
+        <item>I no longer need it</item>
+        <item>Other (type your reason)</item>
+    </string-array>
     <string name="order_reason_cancel_farmer">Why are you cancelling? (e.g. failed delivery)</string>
     <string name="order_reason_reject">Why are you rejecting this order?</string>
     <string name="order_updated">Order updated</string>
@@ -432,7 +442,7 @@
     <string name="order_hint_staff_online">Paid online. Collected is available once the payment is confirmed.</string>
     <string name="order_confirm_cash">Received %1$s in cash for %2$s? A payment receipt is issued.</string>
     <string name="order_confirm_collected">Hand over %1$s and mark it collected?</string>
-    <string name="order_reason_cancel_hint">e.g. ordered by mistake</string>
+    <string name="order_reason_cancel_hint">Type your reason</string>
     <string name="orders_title_buyer">My orders</string>
     <string name="orders_title_farmer">Incoming orders</string>
     <string name="product_detail_added">Added to cart</string>

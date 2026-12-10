@@ -426,6 +426,17 @@
     <string name="order_hint_on_the_way">Papunta na ang order mo. Bayaran ang naghatid kung cash ang pinili mo.</string>
     <string name="order_hint_staff_online">Bayad online. Puwedeng markahang nakuha kapag nakumpirma na ang bayad.</string>
     <string name="order_reason_cancel_buyer">Bakit mo kinakansela?</string>
+    <string name="order_cancel_keep">Huwag kanselahin</string>
+    <string name="order_reason_cancel_hint">Isulat ang dahilan</string>
+    <string-array name="cancel_reasons_buyer">
+        <item>Nagkamali ako ng order</item>
+        <item>Gusto kong palitan ang mga item o dami</item>
+        <item>Gusto kong palitan ang address o pickup</item>
+        <item>Gusto kong magbayad sa ibang paraan</item>
+        <item>Masyadong matagal</item>
+        <item>Hindi ko na kailangan</item>
+        <item>Iba pa (isulat ang dahilan)</item>
+    </string-array>
     <string name="order_updated">Na-update ang order</string>
     <string name="order_hitpay_title">Bayaran online ang %1$s</string>
     <string name="order_hitpay_steps">Pindutin ang button para buksan ang ligtas na pahina ng HitPay at magbayad gamit ang GCash, QR Ph, card o iba pa. Bumalik sa app pagkatapos.</string>
