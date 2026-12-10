@@ -694,8 +694,8 @@
     <string name="courier_paid">Paid, nothing to collect</string>
     <string name="courier_cash_taken">Cash received</string>
     <string name="courier_cash_delivered">Delivered &amp; paid</string>
-    <string name="courier_try_again">Try again</string>
-    <string name="courier_try_again_question">Deliver %1$s to %2$s again? It will show as on the way, try %3$d.</string>
+    <string name="courier_try_again">Reschedule delivery</string>
+    <string name="courier_try_again_question">Reschedule delivery of %1$s to %2$s? It will show as on the way again, try %3$d.</string>
     <string name="courier_status_retry">On the way, try %1$d</string>
     <string name="courier_last_try">Last try: %1$s</string>
     <string name="courier_receipt">Receipt %1$s</string>
@@ -744,7 +744,7 @@
     <string name="tour_courier_2_title">Collect the right amount</string>
     <string name="tour_courier_2_body">For cash orders, the amount to collect is shown on the delivery. When the buyer pays you, tap Delivered &amp; paid. Online orders are already paid.</string>
     <string name="tour_courier_3_title">Mark each step</string>
-    <string name="tour_courier_3_body">Tap I picked it up when you leave the co-op, then Delivered (or Delivered &amp; paid) at the door. If nobody is home, tap Couldn\'t deliver, then Try again when you go back. See this guide again in Profile.</string>
+    <string name="tour_courier_3_body">Tap I picked it up when you leave the co-op, then Delivered (or Delivered &amp; paid) at the door. If nobody is home, tap Couldn\'t deliver, then Reschedule delivery when you go back. See this guide again in Profile.</string>
     <string name="my_products_search">Search your products</string>
     <string name="my_products_filter_all">All</string>
     <string name="my_products_no_match">No products match.</string>
