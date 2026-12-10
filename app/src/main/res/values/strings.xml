@@ -701,4 +701,34 @@
     <string name="nav_deliveries">Deliveries</string>
     <string name="profile_section_deliveries">Deliveries</string>
     <string name="profile_hint_deliveries">Orders the co-op handed to you</string>
+    <!-- First-launch tour (TutorialActivity) -->
+    <string name="tour_skip">Skip</string>
+    <string name="tour_next">Next</string>
+    <string name="tour_back">Back</string>
+    <string name="tour_done">Get started</string>
+    <string name="tour_page_of">Page %1$d of %2$d</string>
+    <string name="settings_tour">App tour</string>
+    <string name="settings_tour_hint">See the short guide to the app again</string>
+    <string name="tour_customer_1_title">Fresh from local farmers</string>
+    <string name="tour_customer_1_body">Everything here is grown by the co-op\'s own farmers. Search, or tap a category on Home to start.</string>
+    <string name="tour_customer_2_title">Tick what you want to buy</string>
+    <string name="tour_customer_2_body">Add products to your Cart. Only the items you tick are checked out, and you can change amounts with − and +.</string>
+    <string name="tour_customer_3_title">Pick up or get it delivered</string>
+    <string name="tour_customer_3_body">Pay online or in cash, then follow each order in Orders until it reaches you.</string>
+    <string name="tour_customer_4_title">Help a farmer</string>
+    <string name="tour_customer_4_body">The Donate tab supports the co-op\'s farmers. You can see this guide again anytime in Profile.</string>
+    <string name="tour_farmer_1_title">The co-op sells for you</string>
+    <string name="tour_farmer_1_body">The co-op lists and sells your harvest. Home shows what you earned today and this week.</string>
+    <string name="tour_farmer_2_title">Your products</string>
+    <string name="tour_farmer_2_body">Products shows the price and stock the co-op set for each of your crops.</string>
+    <string name="tour_farmer_3_title">Sales and payouts</string>
+    <string name="tour_farmer_3_body">Sales shows what sold each day and week. Payouts in Profile shows what the co-op has paid you and what is still coming.</string>
+    <string name="tour_farmer_4_title">Questions? The co-op is here</string>
+    <string name="tour_farmer_4_body">Open Profile, then Help, for the co-op\'s phone number and office hours. You can see this guide again there too.</string>
+    <string name="tour_courier_1_title">Your deliveries</string>
+    <string name="tour_courier_1_body">The co-op assigns orders to you. Each one shows the buyer, their number, the address and any notes.</string>
+    <string name="tour_courier_2_title">Collect the right amount</string>
+    <string name="tour_courier_2_body">For cash orders, the amount to collect is shown on the delivery. Online orders are already paid.</string>
+    <string name="tour_courier_3_title">Mark each step</string>
+    <string name="tour_courier_3_body">Tap I picked it up when you leave the co-op, then Delivered or Couldn\'t deliver at the door. See this guide again in Profile.</string>
 </resources>

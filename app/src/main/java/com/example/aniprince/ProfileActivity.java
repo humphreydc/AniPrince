@@ -281,6 +281,10 @@ public class ProfileActivity extends BaseActivity {
                 this::changePassword);
         item(list, R.drawable.ic_help, getString(R.string.settings_help), getString(R.string.settings_help_hint),
                 this::showHelp);
+        if (user != null && TutorialActivity.hasTour(user.role())) {
+            item(list, R.drawable.ic_tour, getString(R.string.settings_tour), getString(R.string.settings_tour_hint),
+                    () -> TutorialActivity.open(this, user.role()));
+        }
     }
 
     private void chooseTextSize() {

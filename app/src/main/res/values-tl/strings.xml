@@ -180,4 +180,20 @@
     <string name="settings_help_phone">Telepono: 09158337157</string>
     <string name="settings_help_address">Address: %1$s</string>
     <string name="settings_help_hours">Oras ng opisina: %1$s</string>
+    <!-- Gabay sa unang pagbukas (TutorialActivity) -->
+    <string name="tour_skip">Laktawan</string>
+    <string name="tour_next">Susunod</string>
+    <string name="tour_back">Bumalik</string>
+    <string name="tour_done">Simulan na</string>
+    <string name="tour_page_of">Pahina %1$d ng %2$d</string>
+    <string name="settings_tour">Gabay sa app</string>
+    <string name="settings_tour_hint">Tingnan ulit ang maikling gabay</string>
+    <string name="tour_farmer_1_title">Ang co-op ang nagbebenta para sa iyo</string>
+    <string name="tour_farmer_1_body">Ang co-op ang naglilista at nagbebenta ng ani mo. Sa Tahanan makikita ang kinita mo ngayong araw at ngayong linggo.</string>
+    <string name="tour_farmer_2_title">Mga produkto mo</string>
+    <string name="tour_farmer_2_body">Sa Produkto makikita ang presyo at stock na itinakda ng co-op para sa bawat ani mo.</string>
+    <string name="tour_farmer_3_title">Benta at bayad</string>
+    <string name="tour_farmer_3_body">Sa Benta makikita ang naibenta bawat araw at linggo. Sa Mga bayad sa akin (nasa Profile) makikita ang naibayad na ng co-op at ang parating pa.</string>
+    <string name="tour_farmer_4_title">May tanong? Nandito ang co-op</string>
+    <string name="tour_farmer_4_body">Buksan ang Profile, tapos Tulong, para sa numero at oras ng opisina ng co-op. Doon mo rin makikita ulit ang gabay na ito.</string>
 </resources>

@@ -20,7 +20,12 @@ final class Navigation {
                 : user.role().isStaff() ? PickupActivity.class : BuyerHomeActivity.class;
         Intent intent = new Intent(from, target);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        from.startActivity(intent);
+        if (TutorialActivity.shouldShow(from, user.role())) {
+            // First time this role signs in on this phone: the short tour opens on top of home.
+            from.startActivities(new Intent[]{intent, TutorialActivity.intent(from, user.role())});
+        } else {
+            from.startActivity(intent);
+        }
         from.finish();
         Transitions.fade(from);
     }
