@@ -36,6 +36,44 @@
         </LinearLayout>
     </LinearLayout>
 
+    <!-- Search and status filter stay above the list while it scrolls. -->
+    <EditText
+        android:id="@+id/etSearch"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginTop="14dp"
+        android:background="@drawable/bg_input_filled"
+        android:drawableStart="@drawable/ic_search_field"
+        android:drawablePadding="10dp"
+        android:hint="@string/my_products_search"
+        android:importantForAutofill="no"
+        android:inputType="text"
+        android:maxLines="1"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:textColor="@color/ink"
+        android:textColorHint="@color/hint"
+        android:textSize="15sp"
+        android:imeOptions="actionSearch" />
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:clipToPadding="false"
+        android:paddingStart="16dp"
+        android:paddingEnd="8dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/llFilters"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
+
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -67,14 +105,6 @@
                 android:textAllCaps="false"
                 android:textColor="@color/leaf"
                 android:layout_marginTop="8dp"
-                android:layout_marginBottom="8dp" />
-
-            <CheckBox
-                android:id="@+id/cbShowArchived"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/my_products_show_archived"
-                android:textColor="@color/ink"
                 android:layout_marginBottom="8dp" />
 
             <LinearLayout

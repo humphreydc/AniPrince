@@ -196,4 +196,10 @@
     <string name="tour_farmer_3_body">Sa Benta makikita ang naibenta bawat araw at linggo. Sa Mga bayad sa akin (nasa Profile) makikita ang naibayad na ng co-op at ang parating pa.</string>
     <string name="tour_farmer_4_title">May tanong? Nandito ang co-op</string>
     <string name="tour_farmer_4_body">Buksan ang Profile, tapos Tulong, para sa numero at oras ng opisina ng co-op. Doon mo rin makikita ulit ang gabay na ito.</string>
+    <string name="my_products_search">Hanapin ang produkto mo</string>
+    <string name="my_products_filter_all">Lahat</string>
+    <string name="my_products_no_match">Walang produktong tugma.</string>
+    <string name="unsold_search_hint">Hanapin ang hindi naibenta</string>
+    <string name="unsold_filter_all">Lahat</string>
+    <string name="unsold_no_match">Walang tugma sa hinanap o pinili mo.</string>
 </resources>

@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.example.aniprince.data.AuthUser;
+import com.example.aniprince.data.domain.KeywordIndexer;
 import com.example.aniprince.data.domain.TransactionFilter;
 import com.example.aniprince.data.model.InventoryMovement;
 import com.example.aniprince.data.model.MarketPrice;
@@ -43,6 +44,10 @@ public class ListActivity extends BaseActivity {
     /** Transaction records as loaded, before the search and chip filter. */
     private List<TransactionRecord> allTransactions = new ArrayList<>();
     private TransactionFilter.Kind transactionKind = TransactionFilter.Kind.ALL;
+    /** Unsold goods as loaded, before the search and chip filter. */
+    private List<InventoryMovement> allUnsold = new ArrayList<>();
+    /** Unsold chip: null = All, otherwise RETURNED or SPOILED. */
+    private MovementType unsoldType;
 
     static void openNotifications(Activity from) {
         from.startActivity(new Intent(from, ListActivity.class).putExtra(EXTRA_MODE, NOTIFICATIONS));
@@ -75,7 +80,51 @@ public class ListActivity extends BaseActivity {
         Ui.topBar(this, title);
         if (TRANSACTIONS.equals(mode)) {
             setUpTransactionFilters();
+        } else if (UNSOLD.equals(mode)) {
+            setUpUnsoldFilters();
         }
+    }
+
+    /** Same search box and chip row as transactions: search by product, chips All / Returned / Spoiled. */
+    private void setUpUnsoldFilters() {
+        findViewById(R.id.llListFilters).setVisibility(View.VISIBLE);
+        EditText search = findViewById(R.id.etListSearch);
+        search.setHint(R.string.unsold_search_hint);
+        Ui.searchBox(this, search, this::showUnsold);
+        Runnable liveSearch = this::showUnsold;
+        search.addTextChangedListener(new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                search.removeCallbacks(liveSearch);
+                search.postDelayed(liveSearch, 300);
+            }
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+            }
+        });
+
+        LinearLayout row = findViewById(R.id.llListChips);
+        List<View> chips = new ArrayList<>();
+        MovementType[] types = {null, MovementType.RETURNED, MovementType.SPOILED};
+        int[] labels = {R.string.unsold_filter_all, R.string.unsold_returned, R.string.unsold_spoiled};
+        for (int i = 0; i < types.length; i++) {
+            MovementType type = types[i];
+            TextView chip = (TextView) LayoutInflater.from(this).inflate(R.layout.view_filter_chip, row, false);
+            chip.setText(labels[i]);
+            chip.setOnClickListener(v -> {
+                unsoldType = type;
+                Ui.select(chips, chip);
+                showUnsold();
+            });
+            row.addView(chip);
+            chips.add(chip);
+        }
+        Ui.select(chips, chips.get(0));
     }
 
     /** Search box (live, like Browse) and one row of chips for the kind of record. */
@@ -219,19 +268,58 @@ public class ListActivity extends BaseActivity {
         hint(getString(R.string.unsold_hint));
         farmer.unsold(user).addOnCompleteListener(this, t -> {
             Refresh.done(this);
-            LinearLayout list = list();
             if (!t.isSuccessful()) {
+                list();
                 Ui.error(this, t.getException());
                 return;
             }
-            LazyRows.<InventoryMovement>show(list, t.getResult(), (l, m) -> {
-                String what = getString(m.getType() == MovementType.RETURNED ? R.string.unsold_returned : R.string.unsold_spoiled);
-                Rows.row(l, m.getProductName(), what + (m.getReason() == null ? "" : " · " + m.getReason()) + "\n"
-                        + Ui.date(m.getAt() != null ? m.getAt() : m.getCreatedAt()),
-                        Ui.qty(m.getQuantityHundredths(), m.getUnit()));
-            });
-            Ui.empty(this, list, t.getResult().isEmpty());
+            allUnsold = new ArrayList<>(t.getResult());
+            showUnsold();
         });
+    }
+
+    /** Shows the loaded unsold goods that match the search box and the selected chip. */
+    private void showUnsold() {
+        LinearLayout list = findViewById(R.id.llList);
+        String query = KeywordIndexer.normalize(Ui.text(findViewById(R.id.etListSearch)));
+        List<InventoryMovement> shown = new ArrayList<>();
+        for (InventoryMovement m : allUnsold) {
+            // Spoiled covers every non-returned kind (SPOILED and the older SPOILAGE_OUT), as the rows label it.
+            boolean returned = m.getType() == MovementType.RETURNED;
+            boolean typeOk = unsoldType == null || (unsoldType == MovementType.RETURNED) == returned;
+            if (typeOk && matches(query, m.getProductName(), m.getReason())) {
+                shown.add(m);
+            }
+        }
+        LazyRows.<InventoryMovement>show(list, shown, (l, m) -> {
+            String what = getString(m.getType() == MovementType.RETURNED ? R.string.unsold_returned : R.string.unsold_spoiled);
+            Rows.row(l, m.getProductName(), what + (m.getReason() == null ? "" : " · " + m.getReason()) + "\n"
+                    + Ui.date(m.getAt() != null ? m.getAt() : m.getCreatedAt()),
+                    Ui.qty(m.getQuantityHundredths(), m.getUnit()));
+        });
+        TextView empty = findViewById(R.id.tvEmpty);
+        empty.setText(allUnsold.isEmpty() ? R.string.list_nothing_here_yet : R.string.unsold_no_match);
+        Ui.empty(this, list, shown.isEmpty());
+    }
+
+    /** True when every word of the (normalized) query appears in one of the texts. */
+    private static boolean matches(String query, String... texts) {
+        if (query.isEmpty()) {
+            return true;
+        }
+        StringBuilder all = new StringBuilder();
+        for (String t : texts) {
+            if (t != null) {
+                all.append(t).append(' ');
+            }
+        }
+        String haystack = KeywordIndexer.normalize(all.toString());
+        for (String word : query.split(" ")) {
+            if (!haystack.contains(word)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private void loadMarketPrices(AuthUser user) {

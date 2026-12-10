@@ -720,7 +720,7 @@
     <string name="tour_farmer_1_title">The co-op sells for you</string>
     <string name="tour_farmer_1_body">The co-op lists and sells your harvest. Home shows what you earned today and this week.</string>
     <string name="tour_farmer_2_title">Your products</string>
-    <string name="tour_farmer_2_body">Products shows the price and stock the co-op set for each of your crops.</string>
+    <string name="tour_farmer_2_body">Products shows the price and stock the co-op set for each of your crops. Search by name, or tap On sale, Out of stock or Archived to narrow the list.</string>
     <string name="tour_farmer_3_title">Sales and payouts</string>
     <string name="tour_farmer_3_body">Sales shows what sold each day and week. Payouts in Profile shows what the co-op has paid you and what is still coming.</string>
     <string name="tour_farmer_4_title">Questions? The co-op is here</string>
@@ -731,4 +731,10 @@
     <string name="tour_courier_2_body">For cash orders, the amount to collect is shown on the delivery. Online orders are already paid.</string>
     <string name="tour_courier_3_title">Mark each step</string>
     <string name="tour_courier_3_body">Tap I picked it up when you leave the co-op, then Delivered or Couldn\'t deliver at the door. See this guide again in Profile.</string>
+    <string name="my_products_search">Search your products</string>
+    <string name="my_products_filter_all">All</string>
+    <string name="my_products_no_match">No products match.</string>
+    <string name="unsold_search_hint">Search unsold goods</string>
+    <string name="unsold_filter_all">All</string>
+    <string name="unsold_no_match">No goods match your search or filter.</string>
 </resources>
