@@ -124,9 +124,9 @@ final class Rows {
     static View order(Activity a, ViewGroup parent, Order o) {
         View row = Ui.inflate(parent, R.layout.item_order);
         OrderStatus st = o.getStatus();
-        Ui.set(row, R.id.tvOrderNo, a.getString(R.string.order_card_number, o.getOrderNo()));
+        Ui.set(row, R.id.tvOrderNo, title(a, o));
         Ui.set(row, R.id.tvDate, a.getString(R.string.order_card_placed, Ui.date(o.getPlacedAt()),
-                o.getItemCount(), o.getItemCount() == 1 ? "" : "s"));
+                o.getItemCount(), o.getItemCount() == 1 ? "" : "s") + " · " + o.getOrderNo());
 
         // Status: tinted pill and a matching icon tile.
         int bg = Ui.statusBackground(st);
@@ -299,6 +299,30 @@ final class Rows {
             }
         }
         return false;
+    }
+
+    /**
+     * A name people recognize an order by: its first products, e.g. "Tomatoes, Rice + 2 more".
+     * The order number stays on a smaller line next to it.
+     */
+    static String title(android.content.Context c, Order o) {
+        java.util.List<String> names = new java.util.ArrayList<>();
+        for (String id : o.getProductIds()) {
+            OrderLine l = o.getItems().get(id);
+            if (l != null && l.getProductName() != null && !names.contains(l.getProductName())) {
+                names.add(l.getProductName());
+            }
+        }
+        if (names.isEmpty()) {
+            return c.getString(R.string.order_card_number, o.getOrderNo());
+        }
+        if (names.size() == 1) {
+            return names.get(0);
+        }
+        if (names.size() == 2) {
+            return c.getString(R.string.order_title_two, names.get(0), names.get(1));
+        }
+        return c.getString(R.string.order_title_more, names.get(0), names.get(1), names.size() - 2);
     }
 
     static String summary(Order o) {

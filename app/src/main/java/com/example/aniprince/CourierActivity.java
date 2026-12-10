@@ -99,7 +99,8 @@ public class CourierActivity extends BaseActivity {
     private void bind(LinearLayout box, Order o, boolean closed) {
         View card = Ui.inflate(box, R.layout.item_delivery);
         DeliveryAddress a = o.getDeliveryAddress();
-        Ui.set(card, R.id.tvOrderNo, getString(R.string.order_card_number, o.getOrderNo()));
+        Ui.set(card, R.id.tvOrderNo, Rows.title(this, o));
+        Ui.set(card, R.id.tvOrderRef, getString(R.string.order_card_ref, Ui.date(o.getPlacedAt()), o.getOrderNo()));
         pill(card.findViewById(R.id.tvDeliveryPill), o, closed);
 
         String who = a != null && a.getRecipientName() != null ? a.getRecipientName() : o.getBuyerName();
@@ -147,7 +148,7 @@ public class CourierActivity extends BaseActivity {
                 report(next, o, OrderRepository.DELIVERY_PICKED_UP, null);
             } else {
                 Ui.confirm(this, getString(R.string.courier_delivered),
-                        getString(R.string.courier_delivered_question, o.getOrderNo(), who),
+                        getString(R.string.courier_delivered_question, Rows.title(this, o), who),
                         getString(R.string.courier_delivered),
                         () -> report(next, o, OrderRepository.DELIVERY_DELIVERED, null));
             }
@@ -190,7 +191,7 @@ public class CourierActivity extends BaseActivity {
         wrap.setPadding(side, Ui.dp(this, 8), side, 0);
         wrap.addView(why, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         AlertDialog d = new AlertDialog.Builder(this)
-                .setTitle(getString(R.string.courier_failed_title, o.getOrderNo()))
+                .setTitle(getString(R.string.courier_failed_title, Rows.title(this, o)))
                 .setView(wrap)
                 .setPositiveButton(R.string.common_save, null)
                 .setNegativeButton(R.string.common_cancel, null)

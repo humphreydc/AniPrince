@@ -400,6 +400,9 @@
     <string name="orders_title_buyer">Aking mga order</string>
     <string name="order_card_number">Order %1$s</string>
     <string name="order_card_placed">%1$s · %2$d item</string>
+    <string name="order_title_two">%1$s, %2$s</string>
+    <string name="order_title_more">%1$s, %2$s at %3$d pa</string>
+    <string name="order_card_ref">%1$s · %2$s</string>
     <string name="order_card_more">+ %1$d pa</string>
     <string name="order_card_total">Kabuuan</string>
     <string name="order_card_delivery">Ihahatid sa address mo</string>

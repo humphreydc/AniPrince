@@ -104,11 +104,11 @@ public class OrderDetailActivity extends BaseActivity {
 
     private void render(Order o) {
         View root = findViewById(R.id.main);
-        Ui.set(root, R.id.tvOrderNo, o.getOrderNo());
+        Ui.set(root, R.id.tvOrderNo, Rows.title(this, o));
         TextView status = findViewById(R.id.tvStatus);
         status.setText(Ui.status(this, o.getStatus()));
         status.setBackgroundResource(Ui.statusBackground(o.getStatus()));
-        Ui.set(root, R.id.tvPlaced, getString(R.string.order_detail_placed, Ui.date(o.getPlacedAt())));
+        Ui.set(root, R.id.tvPlaced, getString(R.string.order_detail_placed, Ui.date(o.getPlacedAt())) + " · " + o.getOrderNo());
         if (o.getOrderReceiptNo() != null) {
             Ui.set(root, R.id.tvParty, getString(R.string.order_detail_receipt, o.getOrderReceiptNo())
                     + (user.role().isStaff() ? " · " + o.getBuyerName() + (o.getBuyerPhone() == null ? "" : " · " + o.getBuyerPhone()) : ""));
@@ -339,7 +339,7 @@ public class OrderDetailActivity extends BaseActivity {
             Button cash = button(actions, getString(R.string.order_action_cash_received, Ui.money(o.getTotalCentavos())), false);
             cash.setOnClickListener(v -> Ui.confirm(this, getString(R.string.order_action_cash_received,
                             Ui.money(o.getTotalCentavos())),
-                    getString(R.string.order_confirm_cash, Ui.money(o.getTotalCentavos()), o.getOrderNo()),
+                    getString(R.string.order_confirm_cash, Ui.money(o.getTotalCentavos()), Rows.title(this, o)),
                     getString(R.string.common_ok), () -> run(cash, () -> orders.cashReceived(user, name, o.getId()))));
         }
         if (o.getStatus() == OrderStatus.READY_FOR_PICKUP) {
@@ -350,7 +350,7 @@ public class OrderDetailActivity extends BaseActivity {
             done.setEnabled(o.getPaymentStatus() == PaymentStatus.PAID);
             done.setAlpha(o.getPaymentStatus() == PaymentStatus.PAID ? 1f : 0.5f);
             done.setOnClickListener(v -> Ui.confirm(this, getString(R.string.order_action_collected),
-                    getString(R.string.order_confirm_collected, o.getOrderNo()), getString(R.string.common_ok),
+                    getString(R.string.order_confirm_collected, Rows.title(this, o)), getString(R.string.common_ok),
                     () -> run(done, () -> orders.collected(user, name, o.getId()))));
         }
     }
