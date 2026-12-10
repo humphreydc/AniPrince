@@ -185,6 +185,8 @@ export const TL = {
   mockItem2: 'Mangga',
   mockItem3: 'Bigas na dinorado',
   mockItem4: 'Kamote',
+  mockOrderTitle: 'Papunta na ang order mo',
+  mockOrderSub: 'Kamatis at 2 pa · ₱345.00',
   mockHome: 'Tahanan',
   mockProfile: 'Profile',
 
@@ -558,7 +560,7 @@ export const TL = {
   post: 'Post',
   comments: 'Mga komento',
   commentsN: '{0} komento',
-  likeN: 'Like, {0} likes',
+  likeN: 'I-like ({0})',
   noComments: 'Wala pang komento. Simulan ang usapan.',
   writeComment: 'Sumulat ng komento',
   commentHint: 'Sumulat ng komento…',

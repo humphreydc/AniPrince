@@ -168,10 +168,12 @@ export function confirmBox(title, message, { yes = t('ok'), no = t('cancel'), da
 let fieldSeq = 0;
 /** A labelled form field; `control` is an input/select/textarea. */
 export function field(label, control, { hint, error } = {}) {
-  const id = control.id || `f${++fieldSeq}`;
-  control.id = id;
+  // A wrapped control (password with a show button) labels its inner input.
+  const input = control.matches('input, select, textarea') ? control : (control.querySelector('input, select, textarea') ?? control);
+  const id = input.id || `f${++fieldSeq}`;
+  input.id = id;
   const hintEl = hint ? h('div', { class: 'hint', id: `${id}-hint` }, hint) : null;
-  if (hintEl) control.setAttribute('aria-describedby', hintEl.id);
+  if (hintEl) input.setAttribute('aria-describedby', hintEl.id);
   return h('div', { class: 'field' }, h('label', { for: id }, label), control, hintEl,
     error ? h('div', { class: 'field-error' }, error) : null);
 }

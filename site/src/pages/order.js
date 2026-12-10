@@ -2,9 +2,9 @@
 // details, history, cancel with a reason, reviews after completion, and a printable receipt.
 import { h, clear, icon, toast, busy, errorText, dialog, banner } from '../dom.js';
 import { t, tList } from '../i18n.js';
-import { state, loadSettings } from '../store.js';
+import { state, loadSettings, loadProducts } from '../store.js';
 import { peso, dateText, dateTimeText, canBuyerCancel } from '../format.js';
-import { statusPill, payPill, emptyState, setTitle, qtyText, catIcon } from '../ui.js';
+import { statusPill, payPill, emptyState, setTitle, qtyText, productImage } from '../ui.js';
 import { watchOrder, cancelOrder } from '../api/shop.js';
 import { payOrder, checkOrderPayment } from '../api/server.js';
 import { track, itemsTitle } from './orders.js';
@@ -14,6 +14,7 @@ export async function render(view, { params, query }) {
   clear(view, h('div', { class: 'wrap mid' }, h('p', { class: 'muted', style: 'padding:40px 0' }, t('loading'))));
   let checked = false;
   loadSettings().catch(() => null);
+  await loadProducts().catch(() => null);   // photos for the item list
   const stop = watchOrder(params.id, (o) => {
     if (!o) {
       clear(view, h('div', { class: 'wrap narrow' }, emptyState('receipt', t('errOrderMissing'), null, h('a', { class: 'btn primary', href: '#/orders' }, t('navOrders')))));
@@ -78,7 +79,7 @@ function draw(view, o, query) {
 
   clear(view, h('div', { class: 'wrap mid', style: 'padding-top:28px' },
     h('nav', { class: 'crumbs no-print', 'aria-label': t('breadcrumb') }, h('a', { href: '#/orders' }, t('navOrders')), icon('chevron_right'), h('span', o.orderNo)),
-    query.get('placed') ? h('div', { class: 'banner ok notice', style: 'margin-bottom:16px' }, icon('check'), h('span', t('placedBanner', o.orderReceiptNo))) : null,
+    query.get('placed') && o.status === 'PENDING' ? h('div', { class: 'banner ok notice no-print', style: 'margin-bottom:16px' }, icon('check'), h('span', t('placedBanner', o.orderReceiptNo))) : null,
     h('div', { class: 'spread', style: 'margin-bottom:6px' },
       h('div', h('h1', { style: 'font-size:30px' }, itemsTitle(o)), h('p', { class: 'muted' }, `${t('orderLabel', o.orderNo)} · ${t('placedOn', dateTimeText(o.placedAt))}`)),
       h('div', { class: 'row' }, statusPill(o), payPill(o))),
@@ -92,7 +93,7 @@ function draw(view, o, query) {
         h('div', { class: 'rows' }, (o.productIds ?? []).map((id) => {
           const l = o.items[id];
           return h('div', { class: 'line' },
-            h('div', { class: `thumb cat-${l.category ?? 'VEGETABLES'}` }, catIcon(l.category)),
+            productImage({ id, category: l.category, name: l.productName, photoUrls: state.products.find((x) => x.id === id)?.photoUrls }, { cls: 'thumb' }),
             h('div', { class: 'grow' },
               h('a', { class: 'name', href: `#/product/${id}`, style: 'color:inherit' }, l.productName),
               h('div', { class: 'sub' }, `${qtyText(l.quantityHundredths, l.unit)} × ${peso(l.unitPriceCentavos)}${l.priceTier === 'BULK' ? ` (${t('bulkTag')})` : ''}${l.farmName ? ` · ${l.farmName}` : ''}`),
@@ -134,7 +135,7 @@ function cancelDialog(o) {
   return dialog(t('cancelOrderQ'), (close) => {
     const reasons = tList('cancelReasons');
     let picked = null;
-    const other = h('textarea', { maxlength: 300, rows: 3, placeholder: t('typeReason'), class: 'hidden' });
+    const other = h('textarea', { maxlength: 300, rows: 3, placeholder: t('typeReason'), class: 'input hidden' });
     const msg = h('div', { class: 'hidden' });
     const list = h('div', { class: 'stack', role: 'radiogroup', 'aria-label': t('whyCancel') }, reasons.map((r, i) => {
       const input = h('input', { type: 'radio', name: 'why', value: String(i) });

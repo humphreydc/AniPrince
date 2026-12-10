@@ -66,11 +66,12 @@ export function startStore() {
       return;
     }
     let buyerListening = false;
-    unsubs.push(F.onSnapshot(F.doc(db, 'users', user.uid), (snap) => {
+    unsubs.push(F.onSnapshot(F.doc(db, 'users', user.uid), { includeMetadataChanges: true }, (snap) => {
       state.profile = snap.exists() ? { id: snap.id, ...snap.data() } : null;
       state.profileMissing = !snap.exists();
-      // A new account's profile arrives a moment after the sign-in.
-      if (!buyerListening && isBuyer()) {
+      // A new account's profile arrives a moment after the sign-in. The rules read it from the
+      // server, so the cart and notices listen only once it is saved there.
+      if (!buyerListening && isBuyer() && !snap.metadata.hasPendingWrites) {
         buyerListening = true;
         listenBuyer(user.uid);
       }
@@ -84,17 +85,42 @@ export function startStore() {
   });
 }
 
+/** A listener that starts again (after 2, 4, 8… up to 60 seconds) when it fails, e.g. offline. */
+function lasting(target, onNext) {
+  let unsub = () => {};
+  let timer = null;
+  let wait = 2000;
+  let stopped = false;
+  const start = () => {
+    unsub = F.onSnapshot(target, (snap) => {
+      wait = 2000;
+      onNext(snap);
+    }, (e) => {
+      console.warn('listener stopped, retrying', e?.code ?? e);
+      if (stopped) return;
+      timer = setTimeout(start, wait);
+      wait = Math.min(wait * 2, 60_000);
+    });
+  };
+  start();
+  return () => {
+    stopped = true;
+    clearTimeout(timer);
+    unsub();
+  };
+}
+
 function listenBuyer(uid) {
-  unsubs.push(F.onSnapshot(F.collection(db, 'carts', uid, 'items'), (snap) => {
+  unsubs.push(lasting(F.collection(db, 'carts', uid, 'items'), (snap) => {
     state.cart = new Map(snap.docs.map((d) => [d.id, { id: d.id, ...d.data() }]));
     state.cartReady = true;
     emit();
-  }, (e) => console.error(e)));
-  unsubs.push(F.onSnapshot(F.query(F.collection(db, 'notifications'), F.where('userId', '==', uid), F.where('read', '==', false), F.limit(100)),
+  }));
+  unsubs.push(lasting(F.query(F.collection(db, 'notifications'), F.where('userId', '==', uid), F.where('read', '==', false), F.limit(100)),
     (snap) => {
       state.unread = snap.size;
       emit();
-    }, (e) => console.error(e)));
+    }));
 }
 
 /** Products on sale (status ACTIVE), read at most once a minute unless forced. */

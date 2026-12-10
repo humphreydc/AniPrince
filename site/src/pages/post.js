@@ -7,7 +7,7 @@ import { go } from '../nav.js';
 import { dateTimeText, initials } from '../format.js';
 import { emptyState, setTitle } from '../ui.js';
 import * as C from '../api/community.js';
-import { authorLine, TOPIC_ICON, postDialog, reportDialog, likeClick } from './community.js';
+import { authorLine, TOPIC_ICON, postDialog, reportDialog, likeClick, AVATAR_TONE, commentsText } from './community.js';
 
 export async function render(view, { params }) {
   const id = params.id;
@@ -33,7 +33,7 @@ export async function render(view, { params }) {
       return;
     }
     setTitle(post.title);
-    const like = h('button', { type: 'button', class: `react${liked.has(id) ? ' on' : ''}`, 'aria-pressed': String(liked.has(id)) },
+    const like = h('button', { type: 'button', class: `react${liked.has(id) ? ' on' : ''}`, 'aria-pressed': String(liked.has(id)), 'aria-label': t('likeN', post.likeCount ?? 0) },
       icon(liked.has(id) ? 'favorite' : 'heart_outline'), h('span', String(post.likeCount ?? 0)));
     like.addEventListener('click', () => likeClick(post, like, liked));
     const actions = [];
@@ -56,7 +56,7 @@ export async function render(view, { params }) {
       h('p', { class: 'post-body' }, post.body),
       post.updatedAt && post.createdAt && post.updatedAt.toMillis?.() - post.createdAt.toMillis?.() > 60000
         ? h('p', { class: 'muted small', style: 'margin-top:10px' }, t('editedOn', dateTimeText(post.updatedAt))) : null,
-      h('div', { class: 'post-foot' }, like, h('span', { class: 'react', style: 'cursor:default' }, icon('comment'), t('commentsN', post.commentCount ?? 0)), actions)));
+      h('div', { class: 'post-foot' }, like, h('span', { class: 'react', style: 'cursor:default' }, icon('comment'), commentsText(post.commentCount)), actions)));
   }
 
   function drawComposer() {
@@ -66,7 +66,7 @@ export async function render(view, { params }) {
       return;
     }
     if (!isMember()) { clear(composer, h('div', { class: 'banner info', style: 'margin-bottom:14px' }, t('errCommunityRole'))); return; }
-    const body = h('textarea', { maxlength: C.LIMITS.comment, rows: 3, placeholder: t('commentHint'), 'aria-label': t('writeComment') });
+    const body = h('textarea', { maxlength: C.LIMITS.comment, rows: 3, class: 'input', placeholder: t('commentHint'), 'aria-label': t('writeComment') });
     const msg = h('div', { class: 'hidden' });
     const send = h('button', { type: 'submit', class: 'btn primary sm' }, t('postComment'));
     clear(composer, h('form', { class: 'card stack', style: 'margin-bottom:14px', onsubmit: (e) => {
@@ -81,14 +81,14 @@ export async function render(view, { params }) {
           banner(msg, 'error', errorText(err));
         }
       });
-    } }, h('div', { class: 'comment' }, h('span', { class: 'avatar' }, initials(state.profile.fullName)), h('div', { class: 'comment-body' }, body)),
+    } }, h('div', { class: 'comment' }, h('span', { class: `avatar ${AVATAR_TONE[C.myRole()] ?? ''}` }, initials(state.profile.fullName)), h('div', { class: 'comment-body' }, body)),
     msg, h('div', { class: 'actions', style: 'margin:0' }, send)));
   }
 
   function drawComments(list) {
     if (!list.length) { clear(comments, h('p', { class: 'muted' }, t('noComments'))); return; }
     clear(comments, list.map((c) => h('div', { class: 'comment' },
-      h('span', { class: `avatar ${c.authorRole === 'FARMER' ? 'gold' : c.authorRole === 'CUSTOMER' ? 'clay' : ''}` }, initials(c.authorName)),
+      h('span', { class: `avatar ${AVATAR_TONE[c.authorRole] ?? ''}` }, initials(c.authorName)),
       h('div', { class: 'comment-body' },
         h('div', { class: 'spread' }, h('div', h('b', c.authorName), h('span', { class: `role-tag ${c.authorRole}` }, t(`board_${c.authorRole}`))),
           h('span', { class: 'muted small' }, dateTimeText(c.createdAt))),

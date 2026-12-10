@@ -32,7 +32,8 @@ export function setLang(next) {
 }
 
 export function t(key, ...args) {
-  const s = TABLES[lang][key] ?? EN[key];
+  // English singulars ("1 item") live under key_one; Tagalog needs none.
+  const s = (args[0] === 1 ? TABLES[lang][`${key}_one`] : null) ?? TABLES[lang][key] ?? EN[key];
   if (s == null) {
     if (typeof console !== 'undefined') console.warn('Missing string', key);
     return key;

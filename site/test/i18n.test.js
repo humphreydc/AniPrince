@@ -16,11 +16,11 @@ const holes = (s) => [...s.matchAll(/\{(\d+)\}/g)].map((m) => m[1]).sort().join(
 
 test('Tagalog has every English key and no extra ones', () => {
   assert.deepEqual(Object.keys(TL).filter((k) => !(k in EN)), []);
-  assert.deepEqual(Object.keys(EN).filter((k) => !(k in TL)), []);
+  assert.deepEqual(Object.keys(EN).filter((k) => !(k in TL) && !k.endsWith('_one')), []);
 });
 
 test('placeholders and list lengths match between the languages', () => {
-  for (const k of Object.keys(EN)) {
+  for (const k of Object.keys(EN).filter((x) => !x.endsWith('_one'))) {
     assert.equal(holes(TL[k]), holes(EN[k]), `placeholders of ${k}`);
     assert.equal(TL[k].split('|').length, EN[k].split('|').length, `list length of ${k}`);
   }
@@ -67,4 +67,12 @@ test('the cancel reasons match the app (same seven, "Other" last)', () => {
   assert.equal(EN.cancelReasons.split('|').length, 7);
   assert.match(EN.cancelReasons.split('|')[6], /^Other/);
   assert.match(TL.cancelReasons.split('|')[6], /^Iba pa/);
+});
+
+test('English singulars keep the plural placeholders, minus the count', () => {
+  for (const k of Object.keys(EN).filter((x) => x.endsWith('_one'))) {
+    const base = k.slice(0, -4);
+    assert.ok(base in EN, `${k} has a plural`);
+    assert.equal(holes(EN[k]), holes(EN[base]).split(',').filter((x) => x !== '0').join(','), `placeholders of ${k}`);
+  }
 });

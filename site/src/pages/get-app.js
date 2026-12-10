@@ -46,7 +46,9 @@ export function phoneMock() {
         card('VEGETABLES', 'cat_vegetables', t('mockItem1'), '₱80.00'),
         card('FRUITS', 'cat_fruits', t('mockItem2'), '₱120.00'),
         card('GRAINS', 'cat_grains', t('mockItem3'), '₱1,450.00'),
-        card('ROOT_CROPS', 'cat_root_crops', t('mockItem4'), '₱65.00'))),
+        card('ROOT_CROPS', 'cat_root_crops', t('mockItem4'), '₱65.00')),
+      h('div', { class: 'ph-order' }, icon('truck'), h('div', h('b', t('mockOrderTitle')), h('span', t('mockOrderSub')),
+        h('div', { class: 'ph-track' }, h('i', { class: 'on' }), h('i', { class: 'on' }), h('i', { class: 'on' }), h('i'))))),
     h('div', { class: 'ph-nav' },
       h('span', { class: 'on' }, icon('home'), t('mockHome')), h('span', icon('receipt'), t('navOrders')),
       h('span', icon('cart'), t('navCart')), h('span', icon('person'), t('mockProfile')))));

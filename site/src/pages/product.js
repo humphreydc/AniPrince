@@ -136,7 +136,7 @@ function reviewDialog(p, orderId, mine) {
       onclick: () => { rating = i; drawStars(); },
     }, icon(i <= rating ? 'star' : 'star_outline'))));
     drawStars();
-    const comment = h('textarea', { maxlength: 300, placeholder: t('reviewHint') }, mine?.comment ?? '');
+    const comment = h('textarea', { class: 'input', maxlength: 300, placeholder: t('reviewHint') }, mine?.comment ?? '');
     comment.value = mine?.comment ?? '';
     const msg = h('div', { class: 'hidden' });
     const save = h('button', { type: 'submit', class: 'btn primary' }, t('saveReview'));

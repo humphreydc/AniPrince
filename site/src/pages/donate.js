@@ -12,8 +12,8 @@ export async function render(view) {
   setTitle(t('navDonate'));
   let amount = DONATION_PRESETS[1];
   const chips = h('div', { class: 'chips', role: 'radiogroup', 'aria-label': t('donationAmount') });
-  const own = h('input', { inputmode: 'decimal', placeholder: t('ownAmount'), 'aria-label': t('ownAmount') });
-  const message = h('textarea', { maxlength: 200, rows: 3, placeholder: t('donationMsgHint') });
+  const own = h('input', { class: 'input', inputmode: 'decimal', placeholder: t('ownAmount'), 'aria-label': t('ownAmount') });
+  const message = h('textarea', { class: 'input', maxlength: 200, rows: 3, placeholder: t('donationMsgHint') });
   const msg = h('div', { class: 'hidden' });
   const give = h('button', { class: 'btn gold lg block', type: 'submit' });
 

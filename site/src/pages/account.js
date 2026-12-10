@@ -30,7 +30,7 @@ export function addressDialog(existing, profile) {
       municipality: inp('municipality', { maxlength: 80, required: true, autocomplete: 'address-level2' }),
       province: inp('province', { maxlength: 80, required: true, autocomplete: 'address-level1' }),
       postalCode: inp('postalCode', { maxlength: 10, inputmode: 'numeric', autocomplete: 'postal-code' }),
-      notes: h('textarea', { name: 'notes', maxlength: 200, rows: 2, placeholder: t('addrNotesHint') }),
+      notes: h('textarea', { class: 'input', name: 'notes', maxlength: 200, rows: 2, placeholder: t('addrNotesHint') }),
     };
     f.notes.value = v.notes ?? '';
     const msg = h('div', { class: 'hidden' });
@@ -81,7 +81,7 @@ export async function render(view) {
   const phone = h('input', { value: p.phone ?? '', maxlength: 16, inputmode: 'tel', autocomplete: 'tel', placeholder: '09171234567' });
   const birth = h('input', { type: 'date', value: p.birthDate ?? '', max: new Date().toISOString().slice(0, 10) });
   const gender = h('select', h('option', { value: '' }, t('notSet')), GENDERS.map((g) => h('option', { value: g, selected: p.gender === g }, t(`gender_${g.replace(/\W/g, '')}`))));
-  const bio = h('textarea', { maxlength: 200, rows: 3, placeholder: t('bioHint') });
+  const bio = h('textarea', { class: 'input', maxlength: 200, rows: 3, placeholder: t('bioHint') });
   bio.value = p.bio ?? '';
   const msg = h('div', { class: 'hidden' });
   const save = h('button', { type: 'submit', class: 'btn primary' }, t('saveChanges'));

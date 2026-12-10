@@ -50,7 +50,7 @@ export async function render(view) {
   const fulfilBox = h('div', { class: 'choices', role: 'radiogroup', 'aria-label': t('howGetIt') });
   const addrBox = h('div', { class: 'stack' });
   const payBox = h('div', { class: 'choices', role: 'radiogroup', 'aria-label': t('payment') });
-  const note = h('textarea', { maxlength: 300, placeholder: t('notePlaceholder'), rows: 3 });
+  const note = h('textarea', { class: 'input', maxlength: 300, placeholder: t('notePlaceholder'), rows: 3 });
   const side = h('div', { class: 'card side' });
   const msg = h('div', { class: 'hidden' });
 

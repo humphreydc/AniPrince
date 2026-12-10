@@ -10,7 +10,8 @@ import { emptyState, setTitle } from '../ui.js';
 import * as C from '../api/community.js';
 
 export const TOPIC_ICON = { STORY: 'agriculture', RECIPE: 'cat_vegetables', TIP: 'eco', QUESTION: 'help', NEWS: 'store' };
-const AVATAR_TONE = { FARMER: 'gold', STAFF: '', CUSTOMER: 'clay' };
+export const AVATAR_TONE = { FARMER: 'gold', STAFF: '', CUSTOMER: 'clay' };
+export const commentsText = (n) => t('commentsN', n ?? 0);
 
 export function authorLine(x) {
   return h('div', { class: 'post-head' },
@@ -32,7 +33,7 @@ export function postCard(p, opts = {}) {
     h('h3', h('a', { href: `#/community/${p.id}` }, p.title)),
     h('p', { class: `post-body${opts.compact !== false ? ' clamp' : ''}` }, p.body),
     h('div', { class: 'post-foot' }, like,
-      h('a', { class: 'react', href: `#/community/${p.id}` }, icon('comment'), h('span', t('commentsN', p.commentCount ?? 0))),
+      h('a', { class: 'react', href: `#/community/${p.id}` }, icon('comment'), h('span', commentsText(p.commentCount))),
       opts.actions ?? null));
 }
 
@@ -43,7 +44,7 @@ export function postDialog(existing) {
     const topics = C.TOPICS.filter((x) => x !== 'NEWS' || staff);
     const topic = h('select', topics.map((x) => h('option', { value: x, selected: existing?.topic === x }, t(`topic_${x}`))));
     const title = h('input', { maxlength: C.LIMITS.title, value: existing?.title ?? '', placeholder: t('postTitleHint') });
-    const body = h('textarea', { maxlength: C.LIMITS.body, rows: 7, placeholder: t('postBodyHint') });
+    const body = h('textarea', { class: 'input', maxlength: C.LIMITS.body, rows: 7, placeholder: t('postBodyHint') });
     body.value = existing?.body ?? '';
     const count = h('div', { class: 'counter' });
     const upd = () => { count.textContent = `${body.value.length} / ${C.LIMITS.body}`; };
@@ -84,7 +85,7 @@ export function reportDialog(post, comment = null) {
     const reasons = C.REPORT_REASONS;
     const labels = tList('reportReasons');
     let picked = null;
-    const details = h('textarea', { maxlength: 300, rows: 3, placeholder: t('reportDetailsHint') });
+    const details = h('textarea', { class: 'input', maxlength: 300, rows: 3, placeholder: t('reportDetailsHint') });
     const msg = h('div', { class: 'hidden' });
     const send = h('button', { type: 'submit', class: 'btn danger' }, t('sendReport'));
     return h('form', { class: 'stack', onsubmit: (e) => {
@@ -120,6 +121,7 @@ export async function likeClick(p, btn, liked) {
     p.likeCount = Math.max(0, (p.likeCount ?? 0) + (on ? 1 : -1));
     btn.classList.toggle('on', on);
     btn.setAttribute('aria-pressed', String(on));
+    btn.setAttribute('aria-label', t('likeN', p.likeCount));
     btn.replaceChildren(icon(on ? 'favorite' : 'heart_outline'), h('span', String(p.likeCount)));
   } catch (e) {
     toast(errorText(e), 'error');
