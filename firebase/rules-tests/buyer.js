@@ -131,6 +131,11 @@ export async function collectAtPickup(db, uid, orderId) {
       buyerId: o.buyerId, amountCentavos: o.totalCentavos, paymentMethod: o.paymentMethod, orderStatusAfter: o.status,
       paymentStatusAfter: 'PAID', by: uid, role: 'STAFF', note: 'Cash', createdAt: serverTimestamp() });
   });
+  await completeRaw(db, uid, orderId);
+}
+
+/** Staff complete a paid order directly (farmerSales rows, history, record), with no extra fields. */
+export async function completeRaw(db, uid, orderId) {
   await runTransaction(db, async (tx) => {
     const oRef = doc(db, 'orders', orderId);
     const o = (await tx.get(oRef)).data();
@@ -187,5 +192,21 @@ export async function courierRetry(db, uid, orderId, attempt) {
   return updateDoc(doc(db, 'orders', orderId), {
     deliveryStatus: 'PICKED_UP', deliveryAttempt: attempt, deliveryUpdatedAt: serverTimestamp(),
     updatedAt: serverTimestamp(), updatedBy: uid,
+  });
+}
+
+/** The app's courier "I picked it up" on an ACCEPTED order: on its way, buyer notified. */
+export async function courierPickUp(db, uid, name, orderId) {
+  await runTransaction(db, async (tx) => {
+    const oRef = doc(db, 'orders', orderId);
+    const o = (await tx.get(oRef)).data();
+    const entry = { from: o.status, to: 'OUT_FOR_DELIVERY', at: Timestamp.now(), by: uid, byName: name, role: 'COURIER', reason: null };
+    tx.update(oRef, { status: 'OUT_FOR_DELIVERY', statusHistory: [...o.statusHistory, entry], dispatchedAt: serverTimestamp(),
+      deliveryStatus: 'PICKED_UP', deliveryNote: null, deliveryUpdatedAt: serverTimestamp(), updatedBy: uid, updatedAt: serverTimestamp() });
+    tx.set(doc(db, 'transactions', `${orderId}-ORDER_OUT_FOR_DELIVERY`), { type: 'ORDER_OUT_FOR_DELIVERY', orderId, orderNo: o.orderNo,
+      buyerId: o.buyerId, amountCentavos: o.totalCentavos, paymentMethod: o.paymentMethod, orderStatusAfter: 'OUT_FOR_DELIVERY',
+      paymentStatusAfter: o.paymentStatus, by: uid, byName: name, role: 'COURIER', note: null, createdAt: serverTimestamp() });
+    tx.set(doc(collection(db, 'notifications')), { userId: o.buyerId, recipientId: o.buyerId, senderId: uid, type: 'ORDER_STATUS',
+      title: `Order ${o.orderNo}: Out for delivery`, message: 'Your order is on its way.', orderId, read: false, createdAt: serverTimestamp() });
   });
 }

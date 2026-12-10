@@ -686,6 +686,8 @@
     <string name="courier_try_again_question">Reschedule delivery of %1$s to %2$s? It will show as on the way again, attempt %3$d.</string>
     <string name="courier_status_retry">On the way, attempt %1$d</string>
     <string name="courier_last_try">Last attempt: %1$s</string>
+    <string name="courier_cash_remitted">Cash handed in to the co-op</string>
+    <string name="courier_on_the_way_saved">On its way. The buyer and the co-op were told.</string>
     <string name="courier_receipt">Receipt %1$s</string>
     <string name="courier_cash_received">Cash received</string>
     <string name="courier_cash_question">Did you hand %1$s to %2$s and receive %3$s in cash? The buyer gets a receipt number.</string>
@@ -730,9 +732,9 @@
     <string name="tour_courier_1_title">Your deliveries</string>
     <string name="tour_courier_1_body">The co-op assigns orders to you. Each one shows the buyer, their number, the address and any notes.</string>
     <string name="tour_courier_2_title">Collect the right amount</string>
-    <string name="tour_courier_2_body">For cash orders, the amount to collect is shown on the delivery. When the buyer pays you, tap Delivered &amp; paid. Online orders are already paid.</string>
+    <string name="tour_courier_2_body">For cash orders, the amount to collect is shown on the delivery. When the buyer pays you, tap Delivered &amp; paid, then hand the cash to the co-op. Online orders are already paid.</string>
     <string name="tour_courier_3_title">Mark each step</string>
-    <string name="tour_courier_3_body">Tap I picked it up when you leave the co-op, then Delivered (or Delivered &amp; paid) at the door. If nobody is home, tap Couldn\'t deliver, then Reschedule delivery when you go back. See this guide again in Profile.</string>
+    <string name="tour_courier_3_body">Tap I picked it up when you leave the co-op: the buyer is told the order is on its way. At the door tap Delivered (or Delivered &amp; paid). If nobody is home, tap Couldn\'t deliver, then Reschedule delivery when you go back. See this guide again in Profile.</string>
     <string name="my_products_search">Search your products</string>
     <string name="my_products_filter_all">All</string>
     <string name="my_products_no_match">No products match.</string>

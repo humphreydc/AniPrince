@@ -456,6 +456,54 @@ public class OrderRepository {
     }
 
     /**
+     * The courier picked up the order at the co-op. An accepted order moves to out for delivery in
+     * the same save (status history, ORDER_OUT_FOR_DELIVERY record, and a note to the buyer that it is
+     * on its way); staff see it live on the website. Otherwise only the delivery step changes.
+     */
+    public Task<Void> courierPickUp(AuthUser user, String orderId) {
+        return Fs.background(() -> {
+            AuthUser c = user.requireCourier();
+            String name = c.displayName() == null || c.displayName().trim().isEmpty() ? "Courier" : c.displayName().trim();
+            DocumentReference ref = db.collection(Fs.ORDERS).document(orderId);
+            Fs.await(db.runTransaction((Transaction.Function<Void>) tx -> {
+                Order order = tx.get(ref).toObject(Order.class);
+                if (order == null) {
+                    throw AppException.notFound("Order");
+                }
+                if (!c.uid().equals(order.getCourierId())) {
+                    throw AppException.forbidden("This delivery is no longer assigned to you");
+                }
+                if (order.getStatus() != OrderStatus.ACCEPTED && order.getStatus() != OrderStatus.OUT_FOR_DELIVERY) {
+                    throw new AppException(ErrorCode.INVALID_TRANSITION, "This order is not ready for delivery");
+                }
+                Map<String, Object> changes = new HashMap<>();
+                changes.put("deliveryStatus", DELIVERY_PICKED_UP);
+                changes.put("deliveryNote", null);
+                changes.put("deliveryUpdatedAt", FieldValue.serverTimestamp());
+                changes.put("updatedAt", FieldValue.serverTimestamp());
+                changes.put("updatedBy", c.uid());
+                if (order.getStatus() == OrderStatus.ACCEPTED) {
+                    String to = OrderStatus.OUT_FOR_DELIVERY.name();
+                    changes.put("status", to);
+                    changes.put("dispatchedAt", FieldValue.serverTimestamp());
+                    changes.put("statusHistory", FieldValue.arrayUnion(Records.historyEntry(OrderStatus.ACCEPTED.name(),
+                            to, c.uid(), name, "COURIER", null)));
+                    tx.set(transactionRef(orderId, TransactionType.ORDER_OUT_FOR_DELIVERY), Records.transaction(orderId,
+                            order.getOrderNo(), order.getBuyerId(), order.getTotalCentavos(), order.getPaymentMethod().name(),
+                            to, order.getPaymentStatus().name(), TransactionType.ORDER_OUT_FOR_DELIVERY,
+                            c.uid(), name, "COURIER", null));
+                    tx.set(db.collection(Fs.NOTIFICATIONS).document(), Records.notification(order.getBuyerId(), c.uid(),
+                            "ORDER_STATUS", "Order " + order.getOrderNo() + ": Out for delivery",
+                            "Your order is on its way. " + name + " is delivering it.", orderId));
+                }
+                tx.update(ref, changes);
+                return null;
+            }));
+            return null;
+        });
+    }
+
+    /**
      * After "Couldn't deliver", the courier sets out again: back to on the way, attempt number up by
      * one. The last reason stays as the note so the courier and staff can see what happened.
      */

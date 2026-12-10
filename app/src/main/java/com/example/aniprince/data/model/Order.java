@@ -70,6 +70,8 @@ public class Order {
     private String deliveryStatus;
     private String deliveryNote;
     private Timestamp deliveryUpdatedAt;
+    // Staff confirmed they got the courier's cash (website), which completes the order.
+    private Timestamp cashRemittedAt;
     // Which try this is (missing = 1). Goes up when the courier tries again after FAILED.
     private long deliveryAttempt;
     private Timestamp paidAt;
@@ -498,6 +500,14 @@ public class Order {
 
     public void setDeliveryStatus(String deliveryStatus) {
         this.deliveryStatus = deliveryStatus;
+    }
+
+    public Timestamp getCashRemittedAt() {
+        return cashRemittedAt;
+    }
+
+    public void setCashRemittedAt(Timestamp cashRemittedAt) {
+        this.cashRemittedAt = cashRemittedAt;
     }
 
     /** The delivery try in progress, 1 for the first. */

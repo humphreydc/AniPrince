@@ -567,6 +567,8 @@
     <string name="courier_try_again_question">I-reschedule ang delivery ng %1$s kay %2$s? Makikitang papunta ulit, ika-%3$d na subok.</string>
     <string name="courier_status_retry">Papunta ulit, ika-%1$d</string>
     <string name="courier_last_try">Huling subok: %1$s</string>
+    <string name="courier_cash_remitted">Naibigay na sa co-op ang cash</string>
+    <string name="courier_on_the_way_saved">Papunta na. Nasabihan na ang mamimili at ang co-op.</string>
     <string name="courier_receipt">Resibo %1$s</string>
     <string name="courier_cash_received">Natanggap ang bayad</string>
     <string name="courier_cash_question">Naiabot mo ba ang %1$s kay %2$s at natanggap ang %3$s na cash? Makakatanggap ng numero ng resibo ang mamimili.</string>
@@ -592,9 +594,9 @@
     <string name="tour_courier_1_title">Ang mga delivery mo</string>
     <string name="tour_courier_1_body">Ang co-op ang nagbibigay ng mga order sa iyo. Makikita sa bawat isa ang mamimili, numero niya, address at anumang paalala.</string>
     <string name="tour_courier_2_title">Singilin ang tamang halaga</string>
-    <string name="tour_courier_2_body">Sa mga order na cash, makikita sa delivery ang halagang sisingilin. Pagkabayad ng mamimili, pindutin ang Naihatid at bayad na. Bayad na ang mga order na online.</string>
+    <string name="tour_courier_2_body">Sa mga order na cash, makikita sa delivery ang halagang sisingilin. Pagkabayad ng mamimili, pindutin ang Naihatid at bayad na, tapos ibigay ang cash sa co-op. Bayad na ang mga order na online.</string>
     <string name="tour_courier_3_title">Markahan ang bawat hakbang</string>
-    <string name="tour_courier_3_body">Pindutin ang Nakuha ko na pag-alis mo sa co-op, tapos Naihatid na (o Naihatid at bayad na) pagdating sa pinto. Kung walang tao, pindutin ang Hindi naihatid, tapos I-reschedule ang delivery pagbalik mo. Makikita ulit ang gabay na ito sa Profile.</string>
+    <string name="tour_courier_3_body">Pindutin ang Nakuha ko na pag-alis mo sa co-op: sasabihan ang mamimili na papunta na ang order. Pagdating sa pinto, pindutin ang Naihatid na (o Naihatid at bayad na). Kung walang tao, pindutin ang Hindi naihatid, tapos I-reschedule ang delivery pagbalik mo. Makikita ulit ang gabay na ito sa Profile.</string>
 
     <!-- Labels from code (Ui, Browse, Pickup, Payouts) -->
     <string name="unit_pack">Pakete</string>

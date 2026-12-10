@@ -27,7 +27,8 @@ import java.util.List;
  * The courier's home screen: the deliveries the co-op handed to them, each with the buyer's name,
  * contact number, address and notes, the cash to collect, and the next step (picked up, delivered,
  * or couldn't deliver). For cash orders the courier also records the cash they received (with a
- * receipt number); online orders are already paid. Order status stays with staff on the website.
+ * receipt number); online orders are already paid. Picking up an accepted order sets it out for
+ * delivery and tells the buyer; staff confirm the cash handed in and complete it on the website.
  */
 public class CourierActivity extends BaseActivity {
 
@@ -127,6 +128,7 @@ public class CourierActivity extends BaseActivity {
         boolean cashTaken = o.getPaymentMethod() == PaymentMethod.CASH && o.getPaymentStatus() == PaymentStatus.PAID
                 && o.getPaymentReceiptNo() != null;
         collect.setText(cashDue ? getString(R.string.courier_collect, Ui.money(o.getTotalCentavos()))
+                : cashTaken && o.getCashRemittedAt() != null ? getString(R.string.courier_cash_remitted)
                 : cashTaken ? getString(R.string.courier_cash_taken)
                 : getString(R.string.courier_paid));
         collect.setTextColor(getColor(cashDue ? R.color.gold_ink : R.color.muted));
@@ -177,7 +179,7 @@ public class CourierActivity extends BaseActivity {
         next.setText(pickedUp ? deliveredLabel : R.string.courier_picked_up);
         next.setOnClickListener(v -> {
             if (!pickedUp) {
-                report(next, o, OrderRepository.DELIVERY_PICKED_UP, null);
+                pickUp(next, o);
             } else if (cashDue) {
                 Ui.confirm(this, getString(R.string.courier_cash_delivered),
                         getString(R.string.courier_cash_question, Rows.title(this, o), who, money),
@@ -190,6 +192,20 @@ public class CourierActivity extends BaseActivity {
             }
         });
         card.findViewById(R.id.btnFailed).setOnClickListener(v -> askWhy(v, o));
+    }
+
+    /** Picked up at the co-op: the order is on its way, and the buyer and staff are told. */
+    private void pickUp(View button, Order o) {
+        Busy.set(button, true);
+        orders.courierPickUp(user, o.getId()).addOnCompleteListener(this, t -> {
+            Busy.set(button, false);
+            if (t.isSuccessful()) {
+                Ui.toast(this, getString(R.string.courier_on_the_way_saved));
+                load();
+            } else {
+                Ui.error(this, t.getException());
+            }
+        });
     }
 
     private void retry(View button, Order o) {

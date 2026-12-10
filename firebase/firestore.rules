@@ -587,7 +587,8 @@ service cloud.firestore {
       return (from == 'PENDING' && to in ['ACCEPTED', 'REJECTED'] && staff)
         || (from == 'PENDING' && to == 'CANCELLED')
         || (from == 'ACCEPTED' && to == 'CANCELLED')
-        || (from == 'ACCEPTED' && to == 'OUT_FOR_DELIVERY' && staff && o.fulfillment == 'DELIVERY')
+        || (from == 'ACCEPTED' && to == 'OUT_FOR_DELIVERY' && o.fulfillment == 'DELIVERY'
+            && (staff || (isCourier() && o.get('courierId', null) == uid())))
         || (from == 'ACCEPTED' && to == 'READY_FOR_PICKUP' && staff && o.fulfillment == 'PICKUP')
         || (from in ['OUT_FOR_DELIVERY', 'READY_FOR_PICKUP'] && to == 'CANCELLED' && staff)
         || (from in ['OUT_FOR_DELIVERY', 'READY_FOR_PICKUP'] && to == 'COMPLETED' && staff);
@@ -709,21 +710,39 @@ service cloud.firestore {
               'paidAt', 'paidBy', 'paidByName', 'refundReceiptNo', 'refundMethod', 'refundReference',
               'refundedAt', 'refundedBy', 'refundedByName', 'items', 'updatedAt', 'updatedBy',
               'courierId', 'courierName', 'courierPhone', 'courierAssignedAt', 'deliveryStatus',
-              'deliveryNote', 'deliveryUpdatedAt'];
+              'deliveryNote', 'deliveryUpdatedAt', 'cashRemittedAt', 'cashRemittedBy', 'cashRemittedByName'];
     }
 
-    // Staff hand a delivery order to an active courier (or take it back). A new hand-over starts at
+    // Staff hand an accepted delivery order to an active courier (or take it back). A new hand-over starts at
     // ASSIGNED; the courier then reports PICKED_UP, DELIVERED or FAILED from the app.
     function courierAssignOk(o, n) {
       let cid = n.get('courierId', null);
       return cid == o.get('courierId', null)
         || (cid == null && n.get('deliveryStatus', null) == null)
-        || (o.fulfillment == 'DELIVERY' && isOpen(o) && cid is string
+        || (o.fulfillment == 'DELIVERY' && o.status in ['ACCEPTED', 'OUT_FOR_DELIVERY'] && cid is string
             && get(path('users', cid)).data.role == 'COURIER'
             && active(get(path('users', cid)).data)
             && requiredText(n.courierName, 100)
             && n.courierAssignedAt == request.time
             && n.deliveryStatus == 'ASSIGNED');
+    }
+
+    // Cash a courier collected: staff confirm they got it from the courier, once, and only then
+    // can the order be completed.
+    function courierHasCash(o) {
+      return o.paymentMethod == 'CASH' && o.get('courierId', null) != null
+        && o.get('paidBy', null) == o.get('courierId', null);
+    }
+
+    function remitOk(o, n) {
+      return (n.get('cashRemittedAt', null) == o.get('cashRemittedAt', null)
+              && n.get('cashRemittedBy', null) == o.get('cashRemittedBy', null)
+              && n.get('cashRemittedByName', null) == o.get('cashRemittedByName', null)
+              && (n.status != 'COMPLETED' || n.status == o.status || !courierHasCash(o)
+                  || o.get('cashRemittedAt', null) != null))
+        || (courierHasCash(o) && o.paymentStatus == 'PAID' && o.get('cashRemittedAt', null) == null
+            && n.cashRemittedAt == request.time && n.cashRemittedBy == uid()
+            && requiredText(n.cashRemittedByName, 100));
     }
 
     function validStaffOrderUpdate(orderId) {
@@ -736,7 +755,8 @@ service cloud.firestore {
         && (n.status != o.status || n.paymentStatus == o.paymentStatus || validStaffPayment(orderId, o, n))
         && ((n.status == o.status && n.paymentStatus == o.paymentStatus) || n.items == o.items)
         && itemsOk(o, n)
-        && courierAssignOk(o, n);
+        && courierAssignOk(o, n)
+        && remitOk(o, n);
     }
 
     // The courier hands over a cash order and takes the money: paid, with a PR- receipt and a
@@ -758,19 +778,23 @@ service cloud.firestore {
     }
 
     // The assigned courier reports how the delivery is going, and records the cash they collect.
-    // Order status and everything else stay with staff (they complete the order on the website).
+    // Picking up an accepted order also moves it to OUT_FOR_DELIVERY (the buyer is told it's on its
+    // way). Everything else stays with staff (they confirm the cash and complete it on the website).
     function validCourierOrderUpdate(orderId) {
       let o = resource.data;
       let n = request.resource.data;
       let keys = n.diff(o).affectedKeys();
       return isCourier() && o.get('courierId', null) == uid()
-        && o.fulfillment == 'DELIVERY' && isOpen(o)
+        && o.fulfillment == 'DELIVERY' && o.status in ['ACCEPTED', 'OUT_FOR_DELIVERY']
         && keys.hasOnly(['deliveryStatus', 'deliveryNote', 'deliveryUpdatedAt', 'updatedAt', 'updatedBy',
-                         'deliveryAttempt',
+                         'deliveryAttempt', 'status', 'statusHistory', 'dispatchedAt',
                          'paymentStatus', 'paymentReceiptNo', 'paidAt', 'paidBy', 'paidByName'])
         && (keys.hasOnly(['deliveryStatus', 'deliveryNote', 'deliveryUpdatedAt', 'updatedAt', 'updatedBy',
-                          'deliveryAttempt'])
+                          'deliveryAttempt', 'status', 'statusHistory', 'dispatchedAt'])
             || courierCashOk(orderId, o, n))
+        && (n.status == o.status
+            || (n.deliveryStatus == 'PICKED_UP' && n.dispatchedAt == request.time
+                && validStatusChange(orderId, false)))
         && courierRetryOk(o, n)
         && n.deliveryStatus in ['PICKED_UP', 'DELIVERED', 'FAILED']
         && (n.deliveryStatus != 'FAILED' || requiredText(n.deliveryNote, 300))
@@ -832,6 +856,8 @@ service cloud.firestore {
                 'PAYMENT_RECEIVED', 'REFUND'])
           || (isCourier() && t.type == 'PAYMENT_RECEIVED' && next.get('courierId', null) == uid()
                 && next.paidBy == uid())
+          || (isCourier() && t.type == 'ORDER_OUT_FOR_DELIVERY' && next.get('courierId', null) == uid()
+                && next.status == 'OUT_FOR_DELIVERY')
         );
     }
 
@@ -904,9 +930,9 @@ service cloud.firestore {
     }
 
     // Written by staff (order updates, payouts). People read theirs and only mark them read.
-    // A courier tells the buyer of an order they carry that the cash was received.
+    // A courier tells the buyer of an order they carry that it is on its way or the cash was received.
     function courierNotice(m) {
-      return isCourier() && m.get('type', null) == 'PAYMENT' && m.get('orderId', null) is string
+      return isCourier() && m.get('type', null) in ['PAYMENT', 'ORDER_STATUS'] && m.get('orderId', null) is string
         && get(path('orders', m.orderId)).data.get('courierId', null) == uid()
         && get(path('orders', m.orderId)).data.buyerId == m.userId;
     }
