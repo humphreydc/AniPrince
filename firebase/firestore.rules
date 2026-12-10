@@ -244,15 +244,20 @@ service cloud.firestore {
     // ------------------------------------------------------------------ counters
 
     // counters/OR-20261204 {next}. Receipt numbers are taken in the transaction that issues them.
+    // Couriers take PR- numbers for the cash they collect on delivery.
+    function counterUser(counterId) {
+      return isStaff() || (isBuyer() && counterId.matches('^OR-.*'))
+        || (isCourier() && counterId.matches('^PR-.*'));
+    }
+
     match /counters/{counterId} {
-      allow read: if isStaff() || isBuyer();
-      allow create: if (isStaff() || isBuyer())
+      allow read: if isStaff() || isBuyer() || isCourier();
+      allow create: if counterUser(counterId)
         && counterId.matches('^(OR|PR|RF|PS)-[0-9]{8}$')
-        && (isStaff() || counterId.matches('^OR-.*'))
         && request.resource.data.keys().hasOnly(['next', 'updatedAt'])
         && request.resource.data.next == 2
         && request.resource.data.updatedAt == request.time;
-      allow update: if (isStaff() || (isBuyer() && counterId.matches('^OR-.*')))
+      allow update: if counterUser(counterId)
         && request.resource.data.keys().hasOnly(['next', 'updatedAt'])
         && request.resource.data.next == resource.data.next + 1
         && request.resource.data.updatedAt == request.time;
@@ -734,15 +739,28 @@ service cloud.firestore {
         && courierAssignOk(o, n);
     }
 
-    // The assigned courier reports how the delivery is going. Status, payment and everything else
-    // stay with staff (they complete the order and record cash on the website).
-    function validCourierOrderUpdate() {
+    // The courier hands over a cash order and takes the money: paid, with a PR- receipt and a
+    // PAYMENT_RECEIVED record, only together with (or after) Delivered.
+    function courierCashOk(orderId, o, n) {
+      return o.paymentStatus == 'UNPAID' && n.paymentStatus == 'PAID' && o.paymentMethod == 'CASH'
+        && n.deliveryStatus == 'DELIVERED'
+        && issued(n.paymentReceiptNo) && n.paymentReceiptNo.matches('^PR-.*')
+        && n.paidBy == uid() && n.paidAt == request.time && requiredText(n.paidByName, 100)
+        && existsAfter(path('transactions', orderId + '-PAYMENT_RECEIVED'));
+    }
+
+    // The assigned courier reports how the delivery is going, and records the cash they collect.
+    // Order status and everything else stay with staff (they complete the order on the website).
+    function validCourierOrderUpdate(orderId) {
       let o = resource.data;
       let n = request.resource.data;
+      let keys = n.diff(o).affectedKeys();
       return isCourier() && o.get('courierId', null) == uid()
         && o.fulfillment == 'DELIVERY' && isOpen(o)
-        && n.diff(o).affectedKeys().hasOnly(['deliveryStatus', 'deliveryNote', 'deliveryUpdatedAt',
-                                            'updatedAt', 'updatedBy'])
+        && keys.hasOnly(['deliveryStatus', 'deliveryNote', 'deliveryUpdatedAt', 'updatedAt', 'updatedBy',
+                         'paymentStatus', 'paymentReceiptNo', 'paidAt', 'paidBy', 'paidByName'])
+        && (keys.hasOnly(['deliveryStatus', 'deliveryNote', 'deliveryUpdatedAt', 'updatedAt', 'updatedBy'])
+            || courierCashOk(orderId, o, n))
         && n.deliveryStatus in ['PICKED_UP', 'DELIVERED', 'FAILED']
         && (n.deliveryStatus != 'FAILED' || requiredText(n.deliveryNote, 300))
         && shortText(n.get('deliveryNote', null), 300)
@@ -768,7 +786,7 @@ service cloud.firestore {
         || (signedIn() && resource.data.get('courierId', null) == request.auth.uid);
       allow create: if validNewOrder(orderId);
       allow update: if validStaffOrderUpdate(orderId) || validBuyerOrderUpdate(orderId)
-        || validCourierOrderUpdate();
+        || validCourierOrderUpdate(orderId);
       allow delete: if false;
 
       // Staff's internal notes. Buyers and farmers never see them.
@@ -801,6 +819,8 @@ service cloud.firestore {
           || (isStaff() && t.type in ['ORDER_ACCEPTED', 'ORDER_REJECTED', 'ORDER_CANCELLED',
                 'ORDER_OUT_FOR_DELIVERY', 'ORDER_READY_FOR_PICKUP', 'ORDER_COMPLETED',
                 'PAYMENT_RECEIVED', 'REFUND'])
+          || (isCourier() && t.type == 'PAYMENT_RECEIVED' && next.get('courierId', null) == uid()
+                && next.paidBy == uid())
         );
     }
 
@@ -873,9 +893,16 @@ service cloud.firestore {
     }
 
     // Written by staff (order updates, payouts). People read theirs and only mark them read.
+    // A courier tells the buyer of an order they carry that the cash was received.
+    function courierNotice(m) {
+      return isCourier() && m.get('type', null) == 'PAYMENT' && m.get('orderId', null) is string
+        && get(path('orders', m.orderId)).data.get('courierId', null) == uid()
+        && get(path('orders', m.orderId)).data.buyerId == m.userId;
+    }
+
     match /notifications/{notificationId} {
       allow read: if signedIn() && resource.data.userId == request.auth.uid;
-      allow create: if isStaff()
+      allow create: if (isStaff() || courierNotice(request.resource.data))
         && requiredText(request.resource.data.userId, 128)
         && requiredText(request.resource.data.title, 120)
         && shortText(request.resource.data.message, 500)

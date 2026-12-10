@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import * as F from 'firebase/firestore';
 import { makeApi } from '../../web/src/api/api.js';
-import { placeOrder, buyerCancel, collectAtPickup, courierUpdate } from './buyer.js';
+import { placeOrder, buyerCancel, collectAtPickup, courierUpdate, courierCashDelivered } from './buyer.js';
 
 const { doc, getDoc, getDocs, setDoc, updateDoc, writeBatch, serverTimestamp, Timestamp, collection, query, where, limit } = F;
 
@@ -666,6 +666,31 @@ describe('couriers', () => {
     await assertFails(courierUpdate(as(COURIER), COURIER, orderId, 'COMPLETED'));
     await assertFails(updateDoc(doc(as(COURIER), 'orders', orderId), { status: 'COMPLETED', updatedAt: serverTimestamp(), updatedBy: COURIER }));
     await assertFails(updateDoc(doc(as(COURIER), 'orders', orderId), { paymentStatus: 'PAID', updatedAt: serverTimestamp(), updatedBy: COURIER }));
+  });
+
+  it('lets the courier mark cash received on delivery, then staff complete the order', async () => {
+    const orderId = await deliveryOrder();
+    await api(STAFF, 'Sam Staff').assignCourier(orderId, courier(COURIER));
+    await assertFails(courierCashDelivered(as(COURIER2), COURIER2, 'Dina', orderId));  // not their delivery
+    await assertSucceeds(courierUpdate(as(COURIER), COURIER, orderId, 'PICKED_UP'));
+    await assertSucceeds(courierCashDelivered(as(COURIER), COURIER, 'Carlo Rider', orderId));
+    const o = await peek(`orders/${orderId}`);
+    assert.equal(o.paymentStatus, 'PAID');
+    assert.equal(o.deliveryStatus, 'DELIVERED');
+    assert.equal(o.paidBy, COURIER);
+    assert.match(o.paymentReceiptNo, /^PR-/);
+    assert.equal((await peek(`transactions/${orderId}-PAYMENT_RECEIVED`)).role, 'COURIER');
+    await assertFails(courierCashDelivered(as(COURIER), COURIER, 'Carlo Rider', orderId));    // only once
+    await assertSucceeds(api(STAFF, 'Sam Staff').changeStatus(orderId, 'OUT_FOR_DELIVERY'));
+    await assertSucceeds(api(STAFF, 'Sam Staff').changeStatus(orderId, 'COMPLETED'));
+  });
+
+  it('never lets a courier mark an online (HitPay) order paid', async () => {
+    const orderId = await deliveryOrder({ paymentMethod: 'HITPAY' });
+    await api(STAFF, 'Sam Staff').assignCourier(orderId, courier(COURIER));
+    await assertFails(courierCashDelivered(as(COURIER), COURIER, 'Carlo Rider', orderId));
+    await assertFails(F.addDoc(collection(as(COURIER), 'notifications'), { userId: BUYER2, type: 'PAYMENT',
+      title: 'x', message: 'x', orderId, read: false, createdAt: serverTimestamp() }));
   });
 
   it('assigns only active couriers, only on open delivery orders, and lets staff take it back', async () => {

@@ -68,11 +68,16 @@ function actionsCard(ctx, o) {
 
 export function paymentActions(ctx, o) {
   const out = [];
-  if (o.paymentMethod === 'CASH' && o.paymentStatus === 'UNPAID' && ['ACCEPTED', 'OUT_FOR_DELIVERY', 'READY_FOR_PICKUP'].includes(o.status)) {
+  const cashDue = o.paymentMethod === 'CASH' && o.paymentStatus === 'UNPAID' && ['ACCEPTED', 'OUT_FOR_DELIVERY', 'READY_FOR_PICKUP'].includes(o.status);
+  // A delivery with a courier: the courier records the cash in the app when they hand it over.
+  // Online (HitPay) orders are marked paid by the payment server on their own.
+  if (cashDue && o.fulfillment === 'DELIVERY' && o.courierId) {
+    out.push(h('span', { class: 'muted small' }, `${o.courierName ?? 'The courier'} marks the cash in the app`));
+  } else if (cashDue) {
     const cash = h('button', { class: 'gold' }, 'Cash received');
     cash.addEventListener('click', () => confirmDialog({
       title: 'Cash received', confirm: 'Cash received',
-      message: `Confirm you have ${peso(o.totalCentavos)} in cash for ${o.orderNo}${o.fulfillment === 'DELIVERY' ? ', handed in by whoever delivered it' : ''}.`,
+      message: `Confirm you have ${peso(o.totalCentavos)} in cash for ${o.orderNo}${o.fulfillment === 'DELIVERY' ? ' (no courier is assigned, so staff record it)' : ''}.`,
       onConfirm: () => ctx.api.cashReceived(o.id), success: 'Cash recorded. A payment receipt was issued.',
     }));
     out.push(cash);
@@ -167,7 +172,7 @@ function courierCard(ctx, o) {
   remove?.addEventListener('click', () => run(remove, () => ctx.api.assignCourier(o.id, null), 'Courier removed.').catch(() => {}));
   const hint = o.deliveryStatus === 'DELIVERED'
     ? h('p', { class: 'small', style: 'margin-top:10px' }, o.paymentStatus === 'PAID' ? 'Delivered. You can complete the order now.'
-      : 'Delivered. When the courier hands in the cash, mark Cash received, then complete the order.') : null;
+      : 'Delivered, but the cash is not recorded yet. The courier marks Cash received in the app.') : null;
   return h('div', { class: 'card card-pad no-print' }, head, info, hint,
     h('div', { class: 'row', style: 'margin-top:12px' }, pick, assign, remove));
 }
