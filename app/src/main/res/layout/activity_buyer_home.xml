@@ -108,9 +108,11 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <!-- Harvest banner: market-stall photo under an even dark leaf scrim, compact, with the text
-                 centred in the container. BuyerHomeActivity clips the frame to the rounded corners. -->
-            <FrameLayout
+            <!-- Harvest banner: market-stall photo under a dark leaf scrim (deep on the left where the
+                 text sits on the left, centred vertically). BuyerHomeActivity clips the frame to the rounded corners.
+                 The text block sets the banner's height; the photo and scrim are pinned to its top and bottom, so the
+                 tall photo can no longer stretch the banner and leave empty space under the text. -->
+            <RelativeLayout
                 android:id="@+id/flHomeBanner"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -119,26 +121,28 @@
 
                 <ImageView
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_alignTop="@+id/llHomeBannerText"
+                    android:layout_alignBottom="@+id/llHomeBannerText"
                     android:importantForAccessibility="no"
                     android:scaleType="centerCrop"
                     android:src="@drawable/home_banner" />
 
                 <View
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_alignTop="@+id/llHomeBannerText"
+                    android:layout_alignBottom="@+id/llHomeBannerText"
                     android:background="@drawable/bg_banner_scrim_side" />
 
                 <LinearLayout
+                    android:id="@+id/llHomeBannerText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="108dp"
-                    android:gravity="center"
+                    android:minHeight="150dp"
+                    android:gravity="center_vertical"
                     android:orientation="vertical"
-                    android:paddingLeft="16dp"
-                    android:paddingRight="16dp"
-                    android:paddingTop="14dp"
-                    android:paddingBottom="14dp">
+                    android:padding="18dp">
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -146,32 +150,30 @@
                         android:letterSpacing="0.08"
                         android:text="@string/banner_tag"
                         android:textColor="@color/gold"
-                        android:textSize="10sp"
+                        android:textSize="11sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:gravity="center"
-                        android:textAlignment="center"
+                        android:layout_marginTop="4dp"
                         android:text="@string/buyer_home_fresh_from_local_farms_at_fair_prices"
                         android:textColor="@color/white"
-                        android:textSize="17sp"
+                        android:textSize="21sp"
                         android:fontFamily="@font/fraunces_semibold" />
 
                     <TextView
                         android:id="@+id/tvBrowseAll"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
+                        android:layout_marginTop="8dp"
                         android:includeFontPadding="false"
                         android:text="@string/buyer_home_browse_all_products"
                         android:textColor="@color/gold"
-                        android:textSize="13sp"
+                        android:textSize="14sp"
                         android:textStyle="bold" />
                 </LinearLayout>
-            </FrameLayout>
+            </RelativeLayout>
 
             <TextView
                 style="@style/Text.AniPrince.Section"
