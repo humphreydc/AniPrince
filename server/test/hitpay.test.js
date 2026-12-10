@@ -144,3 +144,14 @@ test('amounts with commas or as numbers still match', () => {
   assert.equal(h.toCentavos(70.56), 7056);
   assert.equal(h.toCentavos(1000), 100000);
 });
+
+test('HitPay sends the buyer back to the return page, which opens the app', () => {
+  assert.equal(h.returnUrl('https://aniprince-server.vercel.app/api/hitpay/create'), 'https://aniprince-server.vercel.app/api/hitpay/return');
+  assert.equal(h.returnUrl('http://localhost:3000/api/hitpay/create'), null);
+  const order = { totalCentavos: 15000, orderNo: 'ORD-1', buyerName: 'Ana' };
+  assert.equal(h.paymentRequestFields(order, 'o1', null, 'https://x.vercel.app/api/hitpay/return').redirect_url, 'https://x.vercel.app/api/hitpay/return');
+  assert.equal('redirect_url' in h.paymentRequestFields(order, 'o1', null, null), false);
+  assert.equal(h.appLinks('abc123').app, 'aniprince://payment-return?reference=abc123');
+  assert.equal(h.appLinks('DON-d1').intent, 'intent://payment-return?reference=DON-d1#Intent;scheme=aniprince;package=com.example.aniprince;end');
+  assert.equal(h.appLinks('<script>').app, 'aniprince://payment-return');
+});

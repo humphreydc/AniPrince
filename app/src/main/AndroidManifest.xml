@@ -103,6 +103,20 @@
             android:name=".ProfileActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <!-- HitPay's return page opens aniprince://payment-return to bring the buyer back. -->
+        <activity
+            android:name=".PaymentReturnActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="aniprince" android:host="payment-return" />
+            </intent-filter>
+        </activity>
         <activity
             android:name=".DonateActivity"
             android:exported="false"

@@ -13,6 +13,7 @@ environment variables. Never put them in the app, in this repo, or in a chat.
 | `POST /api/hitpay/check` | the app, when the buyer returns | asks HitPay if it is paid and records it |
 | `POST /api/hitpay/donate` | the app (customer's Firebase ID token) | starts (or resumes) a donation to the farmers, returns `{ url, donationId }` |
 | `POST /api/hitpay/donation-check` | the app, when the donor returns | asks HitPay if the donation is paid and records it |
+| `GET /api/hitpay/return` | HitPay, after paying (`redirect_url`) | a short page that opens the app again (`aniprince://payment-return`); marks nothing paid |
 | `POST /api/hitpay/webhook` | HitPay | `payment_request.completed`, signature checked with the salt |
 | `POST /api/auth/phone-login` | the app's login screen (no sign-in yet) | `{ phone, password }`: finds the account with that mobile number, checks the password with Firebase, returns `{ token }` (a Firebase custom token). Never returns the email. |
 

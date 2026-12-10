@@ -85,7 +85,7 @@ export function payableProblem(order, uid) {
 }
 
 /** The form fields for POST /payment-requests. */
-export function paymentRequestFields(order, orderId, email) {
+export function paymentRequestFields(order, orderId, email, redirectUrl) {
   const fields = {
     amount: toAmount(order.totalCentavos),
     currency: 'PHP',
@@ -95,6 +95,7 @@ export function paymentRequestFields(order, orderId, email) {
     allow_repeated_payments: 'false',
   };
   if (email) fields.email = email;
+  if (redirectUrl) fields.redirect_url = redirectUrl;
   return fields;
 }
 
@@ -193,7 +194,7 @@ export function cleanMessage(text) {
 }
 
 /** The form fields for POST /payment-requests for a donation. */
-export function donationRequestFields(donation, donationId, email) {
+export function donationRequestFields(donation, donationId, email, redirectUrl) {
   const fields = {
     amount: toAmount(donation.amountCentavos),
     currency: 'PHP',
@@ -203,6 +204,7 @@ export function donationRequestFields(donation, donationId, email) {
     allow_repeated_payments: 'false',
   };
   if (email) fields.email = email;
+  if (redirectUrl) fields.redirect_url = redirectUrl;
   return fields;
 }
 
@@ -223,4 +225,25 @@ export function donationOutcome(donation, donationId, pr) {
   }
   if (donation.status !== 'PENDING') return { action: 'ignore', reason: `already ${donation.status}` };
   return { action: 'paid' };
+}
+
+
+/** Where HitPay sends the buyer after paying: this server's return page, which opens the app again. */
+export function returnUrl(requestUrl) {
+  try {
+    const u = new URL(requestUrl);
+    return u.protocol === 'https:' ? `${u.origin}/api/hitpay/return` : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+/** The app link the return page opens: aniprince://payment-return?reference=... (Android intent form too). */
+export function appLinks(reference) {
+  const ref = typeof reference === 'string' && /^(DON-)?[A-Za-z0-9]{1,128}$/.test(reference) ? reference : '';
+  const query = ref ? `?reference=${ref}` : '';
+  return {
+    app: `aniprince://payment-return${query}`,
+    intent: `intent://payment-return${query}#Intent;scheme=aniprince;package=com.example.aniprince;end`,
+  };
 }

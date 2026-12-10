@@ -23,7 +23,7 @@ export async function POST(request) {
         return json(200, { url: order.hitpayUrl, mode: mode() });
       }
     }
-    const pr = await callHitpay('POST', '/payment-requests', hitpay.paymentRequestFields(order, orderId, user.email));
+    const pr = await callHitpay('POST', '/payment-requests', hitpay.paymentRequestFields(order, orderId, user.email, hitpay.returnUrl(request.url)));
     if (!pr.id || !pr.url) {
       throw new HttpError(502, 'HitPay could not take the payment right now. Please try again.');
     }

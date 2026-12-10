@@ -43,7 +43,7 @@ export async function POST(request) {
           return json(200, { url: d.hitpayUrl, donationId: resumeId, mode: mode() });
         }
       }
-      return json(200, { ...(await openRequest(ref, d, user.email)), donationId: resumeId });
+      return json(200, { ...(await openRequest(ref, d, user.email, hitpay.returnUrl(request.url))), donationId: resumeId });
     }
 
     const amountCentavos = body && body.amountCentavos;
@@ -63,13 +63,13 @@ export async function POST(request) {
       updatedAt: FieldValue.serverTimestamp(),
     };
     await ref.set(donation);
-    return json(200, { ...(await openRequest(ref, donation, user.email)), donationId: ref.id });
+    return json(200, { ...(await openRequest(ref, donation, user.email, hitpay.returnUrl(request.url))), donationId: ref.id });
   });
 }
 
 /** Makes a new HitPay payment request for the donation and saves it on the donation. */
-async function openRequest(ref, donation, email) {
-  const pr = await callHitpay('POST', '/payment-requests', hitpay.donationRequestFields(donation, ref.id, email));
+async function openRequest(ref, donation, email, redirectUrl) {
+  const pr = await callHitpay('POST', '/payment-requests', hitpay.donationRequestFields(donation, ref.id, email, redirectUrl));
   if (!pr.id || !pr.url) {
     throw new HttpError(502, 'HitPay could not take the payment right now. Please try again.');
   }
