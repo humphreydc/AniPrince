@@ -191,7 +191,7 @@
     <string name="tour_farmer_1_title">Ang co-op ang nagbebenta para sa iyo</string>
     <string name="tour_farmer_1_body">Ang co-op ang naglilista at nagbebenta ng ani mo. Sa Tahanan makikita ang kinita mo ngayong araw at ngayong linggo.</string>
     <string name="tour_farmer_2_title">Mga produkto mo</string>
-    <string name="tour_farmer_2_body">Sa Produkto makikita ang presyo at stock na itinakda ng co-op para sa bawat ani mo.</string>
+    <string name="tour_farmer_2_body">Sa Produkto makikita ang presyo at stock na itinakda ng co-op para sa bawat ani mo. Maghanap ayon sa pangalan, o pindutin ang Ibinebenta, Ubos na o Naka-archive para paikliin ang listahan.</string>
     <string name="tour_farmer_3_title">Benta at bayad</string>
     <string name="tour_farmer_3_body">Sa Benta makikita ang naibenta bawat araw at linggo. Sa Mga bayad sa akin (nasa Profile) makikita ang naibayad na ng co-op at ang parating pa.</string>
     <string name="tour_farmer_4_title">May tanong? Nandito ang co-op</string>
