@@ -730,6 +730,19 @@ public class OrderRepository {
         });
     }
 
+    /** Every order the buyer placed, by id, so transaction records can show what was bought. */
+    public Task<java.util.Map<String, Order>> ordersById(AuthUser user) {
+        return Fs.background(() -> {
+            java.util.Map<String, Order> byId = new java.util.HashMap<>();
+            for (Order o : Fs.await(db.collection(Fs.ORDERS)
+                    .whereEqualTo("buyerId", user.requireBuyer().uid())
+                    .get()).toObjects(Order.class)) {
+                byId.put(o.getId(), o);
+            }
+            return byId;
+        });
+    }
+
     public Task<List<TransactionRecord>> transactions(AuthUser user, int limit) {
         return Fs.background(() -> {
             List<TransactionRecord> list = Fs.await(db.collection(Fs.TRANSACTIONS)

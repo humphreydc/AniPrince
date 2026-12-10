@@ -67,11 +67,17 @@ public final class TransactionFilter {
 
     /** Records of {@code kind} that match {@code query} (blank matches all), keeping their order. */
     public static List<TransactionRecord> apply(List<TransactionRecord> records, Kind kind, String query) {
+        return apply(records, kind, query, null);
+    }
+
+    /** As above; extraText adds searchable text per record, such as the product names of its order. */
+    public static List<TransactionRecord> apply(List<TransactionRecord> records, Kind kind, String query,
+                                                java.util.function.Function<TransactionRecord, String> extraText) {
         Kind k = kind == null ? Kind.ALL : kind;
         String[] words = words(query);
         List<TransactionRecord> out = new ArrayList<>();
         for (TransactionRecord r : records) {
-            if (k.matches(r.getType()) && matchesAll(r, words)) {
+            if (k.matches(r.getType()) && matchesAll(r, words, extraText == null ? null : extraText.apply(r))) {
                 out.add(r);
             }
         }
@@ -84,11 +90,11 @@ public final class TransactionFilter {
     }
 
     /** Every word typed must appear somewhere in the record. */
-    private static boolean matchesAll(TransactionRecord r, String[] words) {
+    private static boolean matchesAll(TransactionRecord r, String[] words, String extra) {
         if (words.length == 0) {
             return true;
         }
-        String text = haystack(r);
+        String text = haystack(r) + (extra == null ? "" : " " + extra.toLowerCase(Locale.ROOT));
         for (String w : words) {
             if (!text.contains(normalizeAmount(w))) {
                 return false;

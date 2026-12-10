@@ -41,6 +41,8 @@ public class ListActivity extends BaseActivity {
 
     /** Transaction records as loaded, before the search and chip filter. */
     private List<TransactionRecord> allTransactions = new ArrayList<>();
+    /** The buyer's orders by id, so each record is named by what was bought. Empty until loaded. */
+    private java.util.Map<String, com.example.aniprince.data.model.Order> transactionOrders = new java.util.HashMap<>();
     private TransactionFilter.Kind transactionKind = TransactionFilter.Kind.ALL;
     /** Unsold goods as loaded, before the search and chip filter. */
     private List<InventoryMovement> allUnsold = new ArrayList<>();
@@ -237,16 +239,29 @@ public class ListActivity extends BaseActivity {
             allTransactions = new ArrayList<>(t.getResult());
             showTransactions();
         });
+        // Product names come from the orders; if they can't load, rows fall back to the order number.
+        orders.ordersById(user).addOnCompleteListener(this, t -> {
+            if (t.isSuccessful() && t.getResult() != null) {
+                transactionOrders = t.getResult();
+                showTransactions();
+            }
+        });
     }
 
     /** Shows the loaded records that match the search box and the selected chip. */
     private void showTransactions() {
         LinearLayout list = findViewById(R.id.llList);
         List<TransactionRecord> shown = TransactionFilter.apply(allTransactions, transactionKind,
-                Ui.text(findViewById(R.id.etListSearch)));
+                Ui.text(findViewById(R.id.etListSearch)), r -> {
+                    com.example.aniprince.data.model.Order o = transactionOrders.get(r.getOrderId());
+                    return o == null ? null : Rows.summary(o);
+                });
         LazyRows.<TransactionRecord>show(list, shown, (l, r) -> {
-            View row = Rows.row(l, TransactionFilter.label(r.getType()) + " · " + r.getOrderNo(),
-                    r.getTxnNo() + "\n" + Ui.date(r.getCreatedAt()), Ui.money(r.getAmountCentavos()));
+            com.example.aniprince.data.model.Order o = transactionOrders.get(r.getOrderId());
+            String title = o != null ? Rows.title(this, o) : getString(R.string.order_card_number, r.getOrderNo());
+            View row = Rows.row(l, title,
+                    TransactionFilter.label(r.getType()) + " · " + Ui.date(r.getCreatedAt()) + "\n" + r.getOrderNo(),
+                    Ui.money(r.getAmountCentavos()));
             row.setOnClickListener(v -> OrderDetailActivity.open(this, r.getOrderId()));
         });
         TextView empty = findViewById(R.id.tvEmpty);
