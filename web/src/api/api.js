@@ -633,7 +633,69 @@ export function makeApi(F, db, getMe) {
     await b.commit();
   }
 
+  // ---------------------------------------------------------------- community board moderation
+  // Staff remove posts or comments that break the board's rules and close reports. Each removal
+  // closes the reports about it and leaves what it said in the audit log.
+
+  async function reportsAbout(postId, commentId = undefined) {
+    const snap = await F.getDocs(F.query(F.collection(db, 'communityReports'), F.where('postId', '==', postId)));
+    return snap.docs.filter((d) => commentId === undefined || d.data().commentId === commentId).map((d) => d.ref);
+  }
+
+  async function removeCommunityPost(postId) {
+    const postRef = ref('communityPosts', postId);
+    const cur = await F.getDoc(postRef);
+    const reports = await reportsAbout(postId);
+    const b = F.writeBatch(db);
+    if (cur.exists()) {
+      const d = cur.data();
+      b.delete(postRef);
+      audit(b, 'COMMUNITY_POST_REMOVED', `communityPosts/${postId}`,
+        { title: d.title ?? null, body: (d.body ?? '').slice(0, 1000), authorId: d.authorId ?? null, authorName: d.authorName ?? null }, null);
+    }
+    reports.slice(0, 400).forEach((r) => b.delete(r));
+    await b.commit();
+    // Its comments go once the post is gone (the rules allow that only then), in batches.
+    const comments = await F.getDocs(F.collection(db, 'communityPosts', postId, 'comments'));
+    for (let i = 0; i < comments.docs.length; i += 400) {
+      const cb = F.writeBatch(db);
+      comments.docs.slice(i, i + 400).forEach((c) => cb.delete(c.ref));
+      await cb.commit();
+    }
+  }
+
+  async function removeCommunityComment(postId, commentId) {
+    const postRef = ref('communityPosts', postId);
+    const cRef = F.doc(db, 'communityPosts', postId, 'comments', commentId);
+    const reports = await reportsAbout(postId, commentId);
+    await F.runTransaction(db, async (tx) => {
+      const post = await tx.get(postRef);
+      const c = await tx.get(cRef);
+      if (c.exists()) {
+        const d = c.data();
+        tx.delete(cRef);
+        if (post.exists()) tx.update(postRef, { commentCount: Math.max(0, (post.data().commentCount ?? 1) - 1), lastCommentId: commentId });
+        audit(tx, 'COMMUNITY_COMMENT_REMOVED', `communityPosts/${postId}/comments/${commentId}`,
+          { body: (d.body ?? '').slice(0, 1000), authorId: d.authorId ?? null, authorName: d.authorName ?? null }, null);
+      }
+      reports.forEach((r) => tx.delete(r));
+    });
+  }
+
+  async function dismissReport(reportId) {
+    const r = ref('communityReports', reportId);
+    const cur = await F.getDoc(r);
+    if (!cur.exists()) return;
+    const d = cur.data();
+    const b = F.writeBatch(db);
+    b.delete(r);
+    audit(b, 'COMMUNITY_REPORT_DISMISSED', `communityReports/${reportId}`,
+      { postId: d.postId ?? null, commentId: d.commentId ?? null, reason: d.reason ?? null }, null);
+    await b.commit();
+  }
+
   return {
+    removeCommunityPost, removeCommunityComment, dismissReport,
     assignCourier, deleteReview,
     getSettings, saveSettings,
     createProfile, updateProfile, setActive, setStaffRole, farmerBlockers,

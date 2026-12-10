@@ -856,4 +856,28 @@ describe('community board', () => {
     assert.equal(all.size, 1);
     await assertSucceeds(F.deleteDoc(doc(as(STAFF), 'communityReports', all.docs[0].id)));
   });
+
+  it('lets the staff website remove reported posts and comments, closing their reports', async () => {
+    const id = await C.createPost(as(BUYER), maria, story);
+    const c1 = await C.addComment(as(FARMER), ador, id, 'Buy from me directly, cheaper');
+    await C.addComment(as(BUYER2), { uid: BUYER2, name: 'Jose', role: 'CUSTOMER' }, id, 'Nice');
+    await C.report(as(BUYER2), { uid: BUYER2, name: 'Jose' }, { postId: id, commentId: c1, reason: 'SELLING' });
+    await C.report(as(BUYER2), { uid: BUYER2, name: 'Jose' }, { postId: id, reason: 'SPAM' });
+    const staffApi = api(STAFF, 'Sam Staff');
+    await assertFails(api(BUYER2, 'Jose', 'CUSTOMER').removeCommunityComment(id, c1));
+    await staffApi.removeCommunityComment(id, c1);
+    assert.equal((await peek(`communityPosts/${id}`)).commentCount, 1);
+    let open = await getDocs(collection(as(STAFF), 'communityReports'));
+    assert.deepEqual(open.docs.map((d) => d.data().reason), ['SPAM']);
+    await staffApi.dismissReport(open.docs[0].id);
+    assert.equal((await getDocs(collection(as(STAFF), 'communityReports'))).size, 0);
+    await C.report(as(BUYER2), { uid: BUYER2, name: 'Jose' }, { postId: id, reason: 'RUDE' });
+    await staffApi.removeCommunityPost(id);
+    assert.equal(await peek(`communityPosts/${id}`), undefined);
+    assert.equal((await getDocs(collection(as(STAFF), 'communityPosts', id, 'comments'))).size, 0);
+    assert.equal((await getDocs(collection(as(STAFF), 'communityReports'))).size, 0);
+    const logs = await getDocs(collection(as(STAFF), 'auditLogs'));
+    assert.ok(['COMMUNITY_COMMENT_REMOVED', 'COMMUNITY_REPORT_DISMISSED', 'COMMUNITY_POST_REMOVED']
+      .every((a) => logs.docs.some((d) => d.data().action === a)));
+  });
 });

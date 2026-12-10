@@ -24,6 +24,7 @@ import * as settings from './pages/settings.js';
 import * as staff from './pages/staff.js';
 import * as couriers from './pages/couriers.js';
 import * as reviews from './pages/reviews.js';
+import * as community from './pages/community.js';
 
 const NAV = [
   { group: 'Today' },
@@ -36,6 +37,7 @@ const NAV = [
   { path: 'products', label: 'Products', icon: 'products', page: products },
   { path: 'unsold', label: 'Unsold goods', icon: 'unsold', page: unsold },
   { path: 'reviews', label: 'Reviews', icon: 'reviews', page: reviews },
+  { path: 'community', label: 'Community', icon: 'community', page: community, count: () => store.communityReports.length },
   { group: 'People and money' },
   { path: 'payouts', label: 'Payouts', icon: 'payouts', page: payouts },
   { path: 'donations', label: 'Donations', icon: 'donations', page: donations },
@@ -184,6 +186,7 @@ function startApp() {
   clear(appEl, shellEl);
   drawNav();
   on('orders', drawNav);
+  on('communityReports', drawNav);
   route();
   runOpeningChecks();
   expiryTimer = setInterval(runOpeningChecks, 5 * 60 * 1000);

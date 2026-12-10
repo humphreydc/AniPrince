@@ -45,8 +45,10 @@ under them.
 ## 1b. Or put it on GitHub Pages
 
 The workflow `.github/workflows/website-pages.yml` builds `web/` on every push to the `website`
-branch and publishes it to the `gh-pages` branch. The site is then at
-**https://humphreydc.github.io/AniPrince/**. One-time setup:
+branch and publishes it to the `admin/` folder of the `gh-pages` branch. The staff site is then at
+**https://humphreydc.github.io/AniPrince/admin/**. The customer website (`customer-website` branch,
+`site/`) is published to the rest of `gh-pages`, at https://humphreydc.github.io/AniPrince/, and its
+footer links here as "Admin". One-time setup:
 
 1. **GitHub → Settings → Pages → Source: Deploy from a branch → `gh-pages`, `/ (root)` → Save.**
 2. **Firebase console → Authentication → Settings → Authorized domains → Add domain →

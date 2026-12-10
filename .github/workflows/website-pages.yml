@@ -1,6 +1,7 @@
-# Builds the association website (web/) and publishes it to GitHub Pages through the gh-pages
-# branch. Runs on every push to the website branch, or by hand from the Actions tab.
-# Site: https://humphreydc.github.io/AniPrince/
+# Builds the association (staff) website (web/) and publishes it to GitHub Pages under admin/ on the
+# gh-pages branch. The customer website (customer-website branch) owns the rest of gh-pages; each
+# workflow replaces only its own part. Runs on every push to the website branch, or by hand.
+# Staff site: https://humphreydc.github.io/AniPrince/admin/
 name: Website to GitHub Pages
 
 on:
@@ -12,9 +13,10 @@ on:
 permissions:
   contents: write
 
+# Shared with the customer website's workflow so the two never push to gh-pages at the same time.
 concurrency:
-  group: website-pages
-  cancel-in-progress: true
+  group: gh-pages-publish
+  cancel-in-progress: false
 
 jobs:
   publish:
@@ -41,12 +43,26 @@ jobs:
           VITE_FIREBASE_API_KEY: ${{ vars.FIREBASE_API_KEY }}
           VITE_FIREBASE_APP_ID: ${{ vars.FIREBASE_APP_ID }}
 
-      - name: Publish to the gh-pages branch
+      - name: Publish to admin/ on the gh-pages branch
+        working-directory: .
         run: |
-          touch dist/.nojekyll
-          cd dist
-          git init -q -b gh-pages
-          git add -A
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-            commit -q -m "Website build from ${GITHUB_SHA::7}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
+          set -euo pipefail
+          url="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          for attempt in 1 2 3; do
+            rm -rf pages
+            if git ls-remote --exit-code --heads "$url" gh-pages >/dev/null; then
+              git clone -q --depth 1 --branch gh-pages "$url" pages
+            else
+              mkdir pages && git -C pages init -q -b gh-pages && git -C pages remote add origin "$url"
+            fi
+            rm -rf pages/admin && mkdir -p pages/admin && cp -R web/dist/. pages/admin/
+            touch pages/.nojekyll
+            cd pages
+            git add -A
+            if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -q -m "Staff website build from ${GITHUB_SHA::7}"
+            if git push -q origin gh-pages; then exit 0; fi
+            cd .. && sleep $((attempt * 5))
+          done
+          exit 1

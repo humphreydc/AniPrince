@@ -1,5 +1,6 @@
-// Community board writes, for the rules tests. The customer website runs this same code
-// (site/src/api/community-core.js on the customer-website branch); keep the two files identical.
+// Community board writes, for the rules tests. The customer website (site/src/api/community-core.js
+// on the customer-website branch) and the staff website (web/src/api/community-core.js) run this
+// same code; keep the three files identical.
 //
 // me = { uid, name, role }: name must be the person's users/{uid}.fullName, role is how the board
 // labels them ('CUSTOMER', 'FARMER' or 'STAFF').
