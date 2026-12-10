@@ -38,7 +38,12 @@ public class CheckoutActivity extends BaseActivity {
 
     private final AuthRepository auth = new AuthRepository();
     private final OrderRepository orders = new OrderRepository();
+    /** Intent extra: the cart items ticked for this order (all of the cart when missing). */
+    static final String EXTRA_PRODUCT_IDS = "productIds";
+
     private List<CartActivity.Line> lines = List.of();
+    /** Ticked product ids, or null for the whole cart. */
+    private List<String> productIds;
     private AuthUser user;
     /** settings/main: delivery on or off, the fee, the pickup address and hours. Null until loaded. */
     private Settings settings;
@@ -47,6 +52,7 @@ public class CheckoutActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_checkout);
+        productIds = getIntent().getStringArrayListExtra(EXTRA_PRODUCT_IDS);
         Ui.topBar(this, getString(R.string.checkout_title));
         ((RadioGroup) findViewById(R.id.rgFulfillment)).setOnCheckedChangeListener((g, id) -> {
             showFulfillment();
@@ -80,7 +86,10 @@ public class CheckoutActivity extends BaseActivity {
                     Ui.error(this, t.getException());
                     return;
                 }
-                lines = t.getResult();
+                lines = new ArrayList<>();
+                for (CartActivity.Line l : t.getResult()) {
+                    if (productIds == null || productIds.contains(l.item().getProductId())) lines.add(l);
+                }
                 preview();
             });
         });
@@ -223,7 +232,7 @@ public class CheckoutActivity extends BaseActivity {
         String addressId = fulfillment() == FulfillmentMethod.DELIVERY ? selectedAddress() : null;
         PaymentMethod method = payment();
         orders.checkout(user, new Commands.Checkout(fulfillment(), addressId, method,
-                Ui.text(findViewById(R.id.etNote)), null)).addOnCompleteListener(this, t -> {
+                Ui.text(findViewById(R.id.etNote)), productIds)).addOnCompleteListener(this, t -> {
             Busy.set(place, false);
             if (!t.isSuccessful()) {
                 Ui.error(this, t.getException());

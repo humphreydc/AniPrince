@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -12,6 +13,7 @@ import android.widget.TextView;
 
 import com.example.aniprince.data.AuthUser;
 import com.example.aniprince.data.Fs;
+import com.example.aniprince.data.domain.AppRules;
 import com.example.aniprince.data.domain.Money;
 import com.example.aniprince.data.domain.Qty;
 import com.example.aniprince.data.model.CartItem;
@@ -24,8 +26,10 @@ import com.example.aniprince.data.repo.ProductRepository;
 import com.google.android.gms.tasks.Task;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /** The cart: change quantities, remove items, see problems before checkout. */
 public class CartActivity extends BaseActivity {
@@ -57,6 +61,9 @@ public class CartActivity extends BaseActivity {
     private Category category;
     /** Show only lines with a problem. */
     private boolean attentionOnly;
+    /** Product ids ticked for checkout. Items seen for the first time are ticked unless they have a problem. */
+    private final Set<String> selected = new HashSet<>();
+    private final Set<String> seen = new HashSet<>();
 
     /** Reads the cart and each product in it. */
     static Task<List<Line>> loadLines(AuthUser user) {
@@ -88,7 +95,16 @@ public class CartActivity extends BaseActivity {
             }
         });
         Ui.insets(this);
-        findViewById(R.id.btnCheckout).setOnClickListener(v -> startActivity(new Intent(this, CheckoutActivity.class)));
+        findViewById(R.id.btnCheckout).setOnClickListener(v -> checkout());
+        findViewById(R.id.cbSelectAll).setOnClickListener(v -> {
+            boolean all = ((CheckBox) v).isChecked();
+            selected.clear();
+            if (all) {
+                for (Line line : lines) selected.add(line.item().getProductId());
+            }
+            render();
+            totals();
+        });
         View all = findViewById(R.id.chipCartAll);
         View attention = findViewById(R.id.chipCartAttention);
         View veg = findViewById(R.id.chipCartVegetables);
@@ -145,24 +161,62 @@ public class CartActivity extends BaseActivity {
                 return;
             }
             lines = t.getResult();
-            long subtotal = 0;
-            boolean blocked = false;
-            // Totals and checkout always cover the whole cart, whatever the filter shows.
+            Set<String> ids = new HashSet<>();
             for (Line line : lines) {
-                if (line.product() != null) {
-                    subtotal += Money.lineTotal(line.product().getPriceCentavos(), line.item().getQuantityHundredths());
-                }
-                blocked |= line.problem() != null;
+                String id = line.item().getProductId();
+                ids.add(id);
+                if (seen.add(id) && line.problem() == null) selected.add(id);
             }
+            selected.retainAll(ids);
+            seen.retainAll(ids);
             findViewById(R.id.llCartFilters).setVisibility(lines.isEmpty() ? View.GONE : View.VISIBLE);
             findViewById(R.id.llSummary).setVisibility(lines.isEmpty() ? View.GONE : View.VISIBLE);
             render();
-            Ui.set(findViewById(R.id.main), R.id.tvSubtotal, Ui.money(subtotal));
-            findViewById(R.id.btnCheckout).setEnabled(!blocked);
-            findViewById(R.id.btnCheckout).setAlpha(blocked ? 0.5f : 1f);
+            totals();
         });
     }
 
+    /** Total, label and checkout button for the ticked items only. */
+    private void totals() {
+        long subtotal = 0;
+        int count = 0;
+        boolean blocked = false;
+        for (Line line : lines) {
+            if (!selected.contains(line.item().getProductId())) continue;
+            count++;
+            if (line.product() != null) {
+                subtotal += Money.lineTotal(line.product().getPriceCentavos(), line.item().getQuantityHundredths());
+            }
+            blocked |= line.problem() != null;
+        }
+        Ui.set(findViewById(R.id.main), R.id.tvSubtotal, Ui.money(subtotal));
+        Ui.set(findViewById(R.id.main), R.id.tvItemsLabel,
+                getString(R.string.cart_selected_total, count, lines.size()));
+        CheckBox all = findViewById(R.id.cbSelectAll);
+        all.setChecked(!lines.isEmpty() && count == lines.size());
+        Ui.set(findViewById(R.id.main), R.id.btnCheckout, count == 0
+                ? getString(R.string.cart_checkout) : getString(R.string.cart_checkout_count, count));
+        boolean off = blocked || count == 0;
+        findViewById(R.id.btnCheckout).setEnabled(!off);
+        findViewById(R.id.btnCheckout).setAlpha(off ? 0.5f : 1f);
+    }
+
+    private void checkout() {
+        ArrayList<String> ids = new ArrayList<>();
+        for (Line line : lines) {
+            if (selected.contains(line.item().getProductId())) ids.add(line.item().getProductId());
+        }
+        if (ids.isEmpty()) {
+            Ui.toast(this, getString(R.string.cart_select_some));
+            return;
+        }
+        if (ids.size() > AppRules.MAX_LINES_PER_ORDER) {
+            Ui.toast(this, getString(R.string.cart_too_many, AppRules.MAX_LINES_PER_ORDER));
+            return;
+        }
+        startActivity(new Intent(this, CheckoutActivity.class)
+                .putStringArrayListExtra(CheckoutActivity.EXTRA_PRODUCT_IDS, ids));
+    }
     /** Shows the lines that match the search and chip. */
     private void render() {
         LinearLayout list = findViewById(R.id.llItems);
@@ -218,6 +272,13 @@ public class CartActivity extends BaseActivity {
             warning.setVisibility(View.VISIBLE);
             Ui.set(row, R.id.tvWarning, problem);
         }
+        CheckBox tick = row.findViewById(R.id.cbSelect);
+        tick.setChecked(selected.contains(item.getProductId()));
+        tick.setOnCheckedChangeListener((c, on) -> {
+            if (on) selected.add(item.getProductId());
+            else selected.remove(item.getProductId());
+            totals();
+        });
         EditText qty = row.findViewById(R.id.etQty);
         qty.setText(Qty.format(item.getQuantityHundredths()));
         row.findViewById(R.id.btnUpdate).setOnClickListener(v -> {

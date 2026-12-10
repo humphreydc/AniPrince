@@ -624,4 +624,10 @@
     <string name="home_donate_action">Donate</string>
     <string name="profile_hint_donate">Donate and see your donations</string>
     <string name="order_donate_hint">Enjoyed your order? A small gift helps our farmers keep growing.</string>
+    <string name="cart_select_all">Select all</string>
+    <string name="cart_select_item">Include this item in checkout</string>
+    <string name="cart_selected_total">Selected items (%1$d of %2$d)</string>
+    <string name="cart_checkout_count">Checkout (%1$d)</string>
+    <string name="cart_select_some">Tick the items you want to check out.</string>
+    <string name="cart_too_many">You can check out up to %1$d products per order. Untick some and check out the rest later.</string>
 </resources>
