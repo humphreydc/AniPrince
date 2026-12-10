@@ -749,6 +749,14 @@ service cloud.firestore {
         && existsAfter(path('transactions', orderId + '-PAYMENT_RECEIVED'));
     }
 
+    // After "Couldn't deliver" the courier can set out again: back to PICKED_UP with the attempt
+    // number (1 when missing) up by one. The number changes only that way.
+    function courierRetryOk(o, n) {
+      return n.get('deliveryAttempt', 1) == o.get('deliveryAttempt', 1)
+        || (o.get('deliveryStatus', null) == 'FAILED' && n.deliveryStatus == 'PICKED_UP'
+            && n.get('deliveryAttempt', 1) == o.get('deliveryAttempt', 1) + 1);
+    }
+
     // The assigned courier reports how the delivery is going, and records the cash they collect.
     // Order status and everything else stay with staff (they complete the order on the website).
     function validCourierOrderUpdate(orderId) {
@@ -758,9 +766,12 @@ service cloud.firestore {
       return isCourier() && o.get('courierId', null) == uid()
         && o.fulfillment == 'DELIVERY' && isOpen(o)
         && keys.hasOnly(['deliveryStatus', 'deliveryNote', 'deliveryUpdatedAt', 'updatedAt', 'updatedBy',
+                         'deliveryAttempt',
                          'paymentStatus', 'paymentReceiptNo', 'paidAt', 'paidBy', 'paidByName'])
-        && (keys.hasOnly(['deliveryStatus', 'deliveryNote', 'deliveryUpdatedAt', 'updatedAt', 'updatedBy'])
+        && (keys.hasOnly(['deliveryStatus', 'deliveryNote', 'deliveryUpdatedAt', 'updatedAt', 'updatedBy',
+                          'deliveryAttempt'])
             || courierCashOk(orderId, o, n))
+        && courierRetryOk(o, n)
         && n.deliveryStatus in ['PICKED_UP', 'DELIVERED', 'FAILED']
         && (n.deliveryStatus != 'FAILED' || requiredText(n.deliveryNote, 300))
         && shortText(n.get('deliveryNote', null), 300)

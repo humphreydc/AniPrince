@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import * as F from 'firebase/firestore';
 import { makeApi } from '../../web/src/api/api.js';
-import { placeOrder, buyerCancel, collectAtPickup, courierUpdate, courierCashDelivered } from './buyer.js';
+import { placeOrder, buyerCancel, collectAtPickup, courierUpdate, courierCashDelivered, courierRetry } from './buyer.js';
 
 const { doc, getDoc, getDocs, setDoc, updateDoc, writeBatch, serverTimestamp, Timestamp, collection, query, where, limit } = F;
 
@@ -683,6 +683,19 @@ describe('couriers', () => {
     await assertFails(courierCashDelivered(as(COURIER), COURIER, 'Carlo Rider', orderId));    // only once
     await assertSucceeds(api(STAFF, 'Sam Staff').changeStatus(orderId, 'OUT_FOR_DELIVERY'));
     await assertSucceeds(api(STAFF, 'Sam Staff').changeStatus(orderId, 'COMPLETED'));
+  });
+
+  it('lets the courier try again after a failed delivery, counting attempts', async () => {
+    const orderId = await deliveryOrder();
+    await api(STAFF, 'Sam Staff').assignCourier(orderId, courier(COURIER));
+    await assertSucceeds(courierUpdate(as(COURIER), COURIER, orderId, 'PICKED_UP'));
+    await assertFails(courierRetry(as(COURIER), COURIER, orderId, 2));                     // not failed yet
+    await assertSucceeds(courierUpdate(as(COURIER), COURIER, orderId, 'FAILED', 'Nobody home'));
+    await assertFails(courierRetry(as(COURIER), COURIER, orderId, 5));                     // skips a number
+    await assertFails(courierRetry(as(COURIER2), COURIER2, orderId, 2));
+    await assertSucceeds(courierRetry(as(COURIER), COURIER, orderId, 2));
+    assert.equal((await peek(`orders/${orderId}`)).deliveryAttempt, 2);
+    await assertSucceeds(courierCashDelivered(as(COURIER), COURIER, 'Carlo Rider', orderId));
   });
 
   it('never lets a courier mark an online (HitPay) order paid', async () => {
