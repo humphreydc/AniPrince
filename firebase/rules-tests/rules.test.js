@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import * as F from 'firebase/firestore';
 import { makeApi } from '../../web/src/api/api.js';
+import * as C from './community.js';
 import { placeOrder, buyerCancel, collectAtPickup, courierUpdate, courierCashDelivered, courierRetry, courierPickUp, completeRaw } from './buyer.js';
 
 const { doc, getDoc, getDocs, setDoc, updateDoc, writeBatch, serverTimestamp, Timestamp, collection, query, where, limit } = F;
@@ -768,5 +769,91 @@ describe('large payouts', () => {
     const sale = await peek(`farmerSales/${saleIds[0]}`);
     await assertSucceeds(api(STAFF).releasePayout({ farmer: await profile(FARMER), weekStart: sale.weekStart, saleIds,
       method: 'CASH', reference: 'Ador Cruz' }));
+  });
+});
+
+describe('community board', () => {
+  const maria = { uid: BUYER, name: 'Maria Santos', role: 'CUSTOMER' };
+  const ador = { uid: FARMER, name: 'Ador Cruz', role: 'FARMER' };
+  const sam = { uid: STAFF, name: 'Sam Staff', role: 'STAFF' };
+  const story = { topic: 'RECIPE', title: 'Pinakbet with Ador\'s squash', body: 'Saute garlic, onion and tomatoes...' };
+  const anon = () => env.unauthenticatedContext().firestore();
+
+  it('lets customers, farmers and staff post; anyone can read, even signed out', async () => {
+    const id = await C.createPost(as(BUYER), maria, story);
+    await assertSucceeds(C.createPost(as(FARMER), ador, { topic: 'STORY', title: 'Harvest week', body: 'Tomatoes are in.' }));
+    await assertSucceeds(C.createPost(as(STAFF), sam, { topic: 'NEWS', title: 'Pickup hours', body: 'Open 7 AM to 5 PM.' }));
+    await assertSucceeds(getDoc(doc(anon(), 'communityPosts', id)));
+    await assertSucceeds(getDocs(query(collection(anon(), 'communityPosts'), F.orderBy('createdAt', 'desc'), limit(20))));
+  });
+
+  it('refuses fake names, fake roles, news from non-staff, couriers, deactivated and signed-out people', async () => {
+    await assertFails(C.createPost(as(BUYER), { ...maria, name: 'Co-op Admin' }, story));
+    await assertFails(C.createPost(as(BUYER), { ...maria, role: 'STAFF' }, story));
+    await assertFails(C.createPost(as(BUYER), maria, { ...story, topic: 'NEWS' }));
+    await assertFails(C.createPost(as(COURIER), { uid: COURIER, name: 'Carlo Rider', role: 'CUSTOMER' }, story));
+    await assertFails(C.createPost(as(GONE), { uid: GONE, name: 'Gone', role: 'CUSTOMER' }, story));
+    await assertFails(setDoc(doc(anon(), 'communityPosts', 'x'), { ...story, authorId: 'x', authorName: 'x', authorRole: 'CUSTOMER',
+      likeCount: 0, commentCount: 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }));
+    // counts start at zero
+    await assertFails(setDoc(doc(as(BUYER), 'communityPosts', 'y'), { ...story, authorId: BUYER, authorName: 'Maria Santos',
+      authorRole: 'CUSTOMER', likeCount: 99, commentCount: 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }));
+  });
+
+  it('lets only the author edit; author or staff delete', async () => {
+    const id = await C.createPost(as(BUYER), maria, story);
+    await assertSucceeds(C.editPost(as(BUYER), id, { ...story, title: 'Pinakbet, my way' }));
+    await assertFails(C.editPost(as(BUYER2), id, { ...story, title: 'Hacked' }));
+    await assertFails(C.editPost(as(STAFF), id, { ...story, title: 'Staff edit' }));
+    await assertFails(updateDoc(doc(as(BUYER), 'communityPosts', id), { authorName: 'Someone else', updatedAt: serverTimestamp() }));
+    await assertFails(C.deletePost(as(BUYER2), id));
+    await assertSucceeds(C.deletePost(as(STAFF), id));
+    const id2 = await C.createPost(as(BUYER), maria, story);
+    await assertSucceeds(C.deletePost(as(BUYER), id2));
+  });
+
+  it('counts likes exactly once per person', async () => {
+    const id = await C.createPost(as(BUYER), maria, story);
+    assert.equal(await C.toggleLike(as(BUYER2), BUYER2, id), true);
+    assert.equal(await C.toggleLike(as(FARMER), FARMER, id), true);
+    assert.equal((await peek(`communityPosts/${id}`)).likeCount, 2);
+    assert.equal(await C.toggleLike(as(BUYER2), BUYER2, id), false);
+    assert.equal((await peek(`communityPosts/${id}`)).likeCount, 1);
+    // bumping the count without a like, or liking for someone else, is refused
+    await assertFails(updateDoc(doc(as(BUYER2), 'communityPosts', id), { likeCount: 50 }));
+    await assertFails(updateDoc(doc(as(BUYER2), 'communityPosts', id), { likeCount: 2 }));
+    const db2 = as(BUYER2);
+    const b = writeBatch(db2);
+    b.set(doc(db2, 'communityPosts', id, 'likes', BUYER), { createdAt: serverTimestamp() });
+    b.update(doc(db2, 'communityPosts', id), { likeCount: 2 });
+    await assertFails(b.commit());
+  });
+
+  it('keeps the comment count with the comments; author or staff remove a comment', async () => {
+    const id = await C.createPost(as(BUYER), maria, story);
+    const c1 = await C.addComment(as(FARMER), ador, id, 'Salamat po!');
+    const c2 = await C.addComment(as(BUYER2), { uid: BUYER2, name: 'Jose', role: 'CUSTOMER' }, id, 'Will try this');
+    assert.equal((await peek(`communityPosts/${id}`)).commentCount, 2);
+    await assertFails(C.addComment(as(BUYER2), { uid: BUYER2, name: 'Maria Santos', role: 'CUSTOMER' }, id, 'pretending'));
+    await assertFails(C.deleteComment(as(BUYER2), id, c1));
+    await assertSucceeds(C.deleteComment(as(FARMER), id, c1));
+    await assertSucceeds(C.deleteComment(as(STAFF), id, c2));
+    assert.equal((await peek(`communityPosts/${id}`)).commentCount, 0);
+    await assertFails(updateDoc(doc(as(BUYER2), 'communityPosts', id), { commentCount: 5, lastCommentId: 'nope' }));
+    // leftover comments of a deleted post can still be cleared
+    const c3 = await C.addComment(as(BUYER2), { uid: BUYER2, name: 'Jose', role: 'CUSTOMER' }, id, 'again');
+    await C.deletePost(as(STAFF), id);
+    await assertSucceeds(C.deleteComment(as(BUYER2), id, c3));
+  });
+
+  it('takes reports from members, shows them to staff only', async () => {
+    const id = await C.createPost(as(BUYER), maria, story);
+    await assertSucceeds(C.report(as(BUYER2), { uid: BUYER2, name: 'Jose' }, { postId: id, postTitle: story.title, reason: 'SPAM', details: 'ads' }));
+    await assertFails(C.report(as(BUYER2), { uid: BUYER, name: 'Jose' }, { postId: id, reason: 'SPAM' }));
+    await assertFails(C.report(as(BUYER2), { uid: BUYER2, name: 'Jose' }, { postId: 'missing', reason: 'SPAM' }));
+    await assertFails(getDocs(collection(as(BUYER2), 'communityReports')));
+    const all = await getDocs(collection(as(STAFF), 'communityReports'));
+    assert.equal(all.size, 1);
+    await assertSucceeds(F.deleteDoc(doc(as(STAFF), 'communityReports', all.docs[0].id)));
   });
 });

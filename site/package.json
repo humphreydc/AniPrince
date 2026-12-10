@@ -1,0 +1,20 @@
+{
+  "name": "aniprince-site",
+  "private": true,
+  "version": "1.0.0",
+  "description": "AniPrince customer website: landing page, online shop, orders, community. Same Firebase project as the Android app.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "firebase": "12.19.0",
+    "qrcode": "1.5.4"
+  },
+  "devDependencies": {
+    "vite": "6.4.6"
+  }
+}
