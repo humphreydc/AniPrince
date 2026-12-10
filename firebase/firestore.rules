@@ -438,6 +438,11 @@ service cloud.firestore {
         && productId in o.productIds;
     }
 
+    // Staff list every review at once (website Reviews page): a collection-group query needs this.
+    match /{path=**}/reviews/{reviewerId} {
+      allow read: if isStaff();
+    }
+
     // One compressed photo per product, stored as a data URL (no Firebase Storage on Spark).
     match /productPhotos/{productId} {
       allow read: if true;
