@@ -120,8 +120,6 @@
     <string name="my_product_adjust">Adjust</string>
     <string name="my_product_edit">Edit</string>
     <string name="my_product_archive">Archive</string>
-    <string name="cart_qty">Qty</string>
-    <string name="cart_update">Update</string>
     <string name="cart_remove">Remove</string>
     <string name="farmer_home_my_farm">My farm</string>
     <string name="farmer_home_notifications">Notifications</string>
@@ -227,7 +225,6 @@
     <string name="addresses_title">Delivery addresses</string>
     <string name="browse_title">Browse products</string>
     <string name="cart_missing_product">Product no longer available</string>
-    <string name="cart_updated">Cart updated</string>
     <string name="checkout_bulk_tag"> (bulk price)</string>
     <string name="checkout_cash_delivery">Cash, paid to the delivery person</string>
     <string name="checkout_cash_pickup">Cash, paid when you pick up</string>

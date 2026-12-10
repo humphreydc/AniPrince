@@ -214,8 +214,15 @@ public class CartActivity extends BaseActivity {
             Ui.toast(this, getString(R.string.cart_too_many, AppRules.MAX_LINES_PER_ORDER));
             return;
         }
-        startActivity(new Intent(this, CheckoutActivity.class)
-                .putStringArrayListExtra(CheckoutActivity.EXTRA_PRODUCT_IDS, ids));
+        View button = findViewById(R.id.btnCheckout);
+        Busy.set(button, true);
+        flush().addOnCompleteListener(this, t -> {
+            Busy.set(button, false);
+            if (t.isSuccessful()) {
+                startActivity(new Intent(this, CheckoutActivity.class)
+                        .putStringArrayListExtra(CheckoutActivity.EXTRA_PRODUCT_IDS, ids));
+            }
+        });
     }
     /** Shows the lines that match the search and chip. */
     private void render() {
@@ -250,6 +257,82 @@ public class CartActivity extends BaseActivity {
         return text != null && text.toLowerCase(Locale.ROOT).contains(query);
     }
 
+    private final android.os.Handler saver = new android.os.Handler(android.os.Looper.getMainLooper());
+    /** Quantity saves waiting for the taps to stop, by product id. */
+    private final java.util.Map<String, Runnable> pending = new java.util.HashMap<>();
+
+    /** Amount, line price, warning and − / + limits for one row, from the line as it is now. */
+    private void showRow(View row, Line line) {
+        Product p = line.product();
+        CartItem item = line.item();
+        Ui.set(row, R.id.tvQty, Qty.format(item.getQuantityHundredths()));
+        if (p != null) {
+            Ui.set(row, R.id.tvPrice, Ui.price(p.getPriceCentavos(), p.getUnit()) + "  ·  "
+                    + Ui.money(Money.lineTotal(p.getPriceCentavos(), item.getQuantityHundredths())));
+            long q = item.getQuantityHundredths();
+            row.findViewById(R.id.btnMinus).setEnabled(q - 100 >= Math.max(1, p.getMinOrderHundredths()));
+            row.findViewById(R.id.btnPlus).setEnabled(q + 100 <= p.getAvailableHundredths());
+        }
+        String problem = line.problem();
+        TextView warning = row.findViewById(R.id.tvWarning);
+        warning.setVisibility(problem == null ? View.GONE : View.VISIBLE);
+        warning.setText(problem == null ? "" : problem);
+    }
+
+    /** − / + : one unit at a time, within the minimum order and the stock left. Saves shortly after the last tap. */
+    private void step(View row, Line line, int delta) {
+        Product p = line.product();
+        CartItem item = line.item();
+        long next = item.getQuantityHundredths() + delta * 100L;
+        if (delta < 0 ? next < Math.max(1, p.getMinOrderHundredths()) : next > p.getAvailableHundredths()) {
+            return;
+        }
+        item.setQuantityHundredths(next);
+        showRow(row, line);
+        totals();
+        Runnable old = pending.remove(item.getProductId());
+        if (old != null) {
+            saver.removeCallbacks(old);
+        }
+        Runnable save = () -> {
+            pending.remove(item.getProductId());
+            saveQty(item);
+        };
+        pending.put(item.getProductId(), save);
+        saver.postDelayed(save, 500);
+    }
+
+    private Task<CartItem> saveQty(CartItem item) {
+        Task<CartItem> t = cart.put(user, item.getProductId(),
+                java.math.BigDecimal.valueOf(item.getQuantityHundredths(), 2));
+        t.addOnCompleteListener(this, r -> {
+            if (!r.isSuccessful()) {
+                Ui.error(this, r.getException());
+                load();
+            }
+        });
+        return t;
+    }
+
+    /** Saves amounts still waiting for their short delay, right away. */
+    private Task<Void> flush() {
+        List<Task<?>> saves = new ArrayList<>();
+        for (Line line : lines) {
+            Runnable r = pending.remove(line.item().getProductId());
+            if (r != null) {
+                saver.removeCallbacks(r);
+                saves.add(saveQty(line.item()));
+            }
+        }
+        return com.google.android.gms.tasks.Tasks.whenAll(saves);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        flush();
+    }
+
     private void bind(LinearLayout list, Line line) {
         View row = Ui.inflate(list, R.layout.item_cart);
         Product p = line.product();
@@ -258,19 +341,18 @@ public class CartActivity extends BaseActivity {
             Ui.photo(row, p.getPhotoUrls(), p.getCategory());
             Ui.set(row, R.id.tvName, p.getName());
             Ui.set(row, R.id.tvFarm, p.getFarmName());
-            Ui.set(row, R.id.tvPrice, Ui.price(p.getPriceCentavos(), p.getUnit()) + "  ·  "
-                    + Ui.money(Money.lineTotal(p.getPriceCentavos(), item.getQuantityHundredths())));
             Ui.set(row, R.id.tvUnit, p.getUnit().symbol());
             row.setOnClickListener(v -> ProductDetailActivity.open(this, p.getId()));
         } else {
             Ui.photo(row, null, null);
             Ui.set(row, R.id.tvName, getString(R.string.cart_missing_product));
         }
-        String problem = line.problem();
-        if (problem != null) {
-            View warning = row.findViewById(R.id.tvWarning);
-            warning.setVisibility(View.VISIBLE);
-            Ui.set(row, R.id.tvWarning, problem);
+        showRow(row, line);
+        if (p == null) {
+            row.findViewById(R.id.llStepper).setVisibility(View.GONE);
+        } else {
+            row.findViewById(R.id.btnMinus).setOnClickListener(v -> step(row, line, -1));
+            row.findViewById(R.id.btnPlus).setOnClickListener(v -> step(row, line, 1));
         }
         CheckBox tick = row.findViewById(R.id.cbSelect);
         tick.setChecked(selected.contains(item.getProductId()));
@@ -278,20 +360,6 @@ public class CartActivity extends BaseActivity {
             if (on) selected.add(item.getProductId());
             else selected.remove(item.getProductId());
             totals();
-        });
-        EditText qty = row.findViewById(R.id.etQty);
-        qty.setText(Qty.format(item.getQuantityHundredths()));
-        row.findViewById(R.id.btnUpdate).setOnClickListener(v -> {
-            Busy.set(v, true);
-            cart.put(user, item.getProductId(), Ui.number(qty)).addOnCompleteListener(this, t -> {
-                    Busy.set(v, false);
-                    if (t.isSuccessful()) {
-                        Ui.toast(this, getString(R.string.cart_updated));
-                        load();
-                    } else {
-                        Ui.error(this, t.getException());
-                    }
-                });
         });
         row.findViewById(R.id.btnRemove).setOnClickListener(v -> {
             Busy.set(v, true);

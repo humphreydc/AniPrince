@@ -100,55 +100,65 @@
         android:gravity="center_vertical"
         android:layout_marginTop="10dp">
 
-        <EditText
-            android:id="@+id/etQty"
-            android:layout_width="0dp"
+        <!-- − amount + : each tap saves on its own, no Update button. -->
+        <LinearLayout
+            android:id="@+id/llStepper"
+            android:layout_width="wrap_content"
             android:layout_height="44dp"
-            android:layout_marginBottom="0dp"
-            android:background="@drawable/bg_input_filled"
-            android:hint="@string/cart_qty"
-            android:importantForAutofill="no"
-            android:inputType="numberDecimal"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:textColor="@color/ink"
-            android:textColorHint="@color/hint"
-            android:textSize="14sp"
-            android:layout_weight="1" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@drawable/bg_stepper"
+            android:padding="4dp">
+
+            <ImageButton
+                android:id="@+id/btnMinus"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_stepper_button"
+                android:contentDescription="@string/product_detail_less"
+                android:src="@drawable/ic_remove"
+                app:tint="@color/stepper_icon" />
+
+            <TextView
+                android:id="@+id/tvQty"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minWidth="44dp"
+                android:gravity="center"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:text=""
+                android:textColor="@color/ink"
+                android:textSize="16sp"
+                android:fontFamily="@font/fraunces_semibold" />
+
+            <ImageButton
+                android:id="@+id/btnPlus"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_stepper_button"
+                android:contentDescription="@string/product_detail_more"
+                android:src="@drawable/ic_add"
+                app:tint="@color/stepper_icon" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/tvUnit"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:text=""
-            android:textColor="@color/ink"
+            android:textColor="@color/muted"
             android:textSize="13sp"
-            android:layout_marginStart="8dp"
-            android:layout_marginEnd="8dp" />
+            android:layout_marginStart="10dp" />
 
-        <Button
-            android:id="@+id/btnUpdate"
-            android:layout_width="wrap_content"
-            android:layout_height="44dp"
-            android:background="@drawable/bg_button_tonal"
-            android:text="@string/cart_update"
-            android:textAllCaps="false"
-            android:textColor="@color/leaf"
-            android:textSize="13sp"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
-            android:layout_marginEnd="6dp" />
-
-        <Button
+        <ImageButton
             android:id="@+id/btnRemove"
-            android:layout_width="wrap_content"
+            android:layout_width="44dp"
             android:layout_height="44dp"
-            android:background="@drawable/bg_button_text_red"
-            android:text="@string/cart_remove"
-            android:textAllCaps="false"
-            android:textColor="@color/danger"
-            android:textSize="13sp"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp" />
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cart_remove"
+            android:src="@drawable/ic_delete"
+            app:tint="@color/danger" />
     </LinearLayout>
 </LinearLayout>
