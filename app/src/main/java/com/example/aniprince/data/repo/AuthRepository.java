@@ -72,6 +72,25 @@ public class AuthRepository {
     }
 
     public Task<AuthUser> signIn(String email, String password) {
+        return signIn(email, password, null);
+    }
+
+    /**
+     * Logs in with an email or a mobile number, and the password. A mobile number goes through the
+     * association's server ({@code serverUrl}, see PhoneLoginClient), which answers with a custom
+     * token for the account that has that number; it lands on the same account and role as an email
+     * login would.
+     */
+    public Task<AuthUser> signIn(String emailOrPhone, String password, String serverUrl) {
+        if (PhoneLoginClient.looksLikePhone(emailOrPhone)) {
+            return Fs.background(() -> {
+                String token = PhoneLoginClient.token(serverUrl, emailOrPhone.trim(),
+                        Fs.required(password, 200, "Password"));
+                Fs.await(auth.signInWithCustomToken(token));
+                return loadCurrent();
+            });
+        }
+        String email = emailOrPhone;
         return Fs.background(() -> {
             String cleanEmail = Fs.required(email, 120, "Email");
             Fs.await(auth.signInWithEmailAndPassword(cleanEmail, Fs.required(password, 200, "Password")));

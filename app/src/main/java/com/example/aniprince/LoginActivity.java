@@ -18,7 +18,7 @@ import com.example.aniprince.data.repo.AuthRepository;
 /**
  * One login for everyone. The role comes from users/{uid}: customers go to the shop, and farmers,
  * whose accounts the co-op creates with the FARMER role already set, go to the farm dashboard.
- * Also offers "Forgot password?" (reset email) and "Continue with Google".
+ * The first field takes an email or a mobile number. Also offers "Forgot password?" (reset email) and "Continue with Google".
  */
 public class LoginActivity extends BaseActivity {
 
@@ -54,7 +54,10 @@ public class LoginActivity extends BaseActivity {
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         findViewById(R.id.tvForgotPassword).setOnClickListener(v -> {
             Intent forgot = new Intent(this, ForgotPasswordActivity.class);
-            forgot.putExtra(ForgotPasswordActivity.EXTRA_EMAIL, AuthForms.text(etEmail));
+            String typed = AuthForms.text(etEmail);
+            if (typed.contains("@")) {   // a mobile number isn't an email to send the link to
+                forgot.putExtra(ForgotPasswordActivity.EXTRA_EMAIL, typed);
+            }
             startActivity(forgot);
         });
         GoogleSignInButton.attach(this, findViewById(R.id.btnGoogle), auth);
@@ -69,7 +72,8 @@ public class LoginActivity extends BaseActivity {
             return;
         }
         setBusy(true);
-        auth.signIn(AuthForms.text(etEmail), etPassword.getText().toString()).addOnCompleteListener(this, t -> {
+        auth.signIn(AuthForms.text(etEmail), etPassword.getText().toString(),
+                getString(R.string.hitpay_server_url)).addOnCompleteListener(this, t -> {
             setBusy(false);
             if (!t.isSuccessful()) {
                 Toast.makeText(this, Fs.message(t.getException()), Toast.LENGTH_LONG).show();

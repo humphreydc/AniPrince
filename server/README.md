@@ -14,6 +14,7 @@ environment variables. Never put them in the app, in this repo, or in a chat.
 | `POST /api/hitpay/donate` | the app (customer's Firebase ID token) | starts (or resumes) a donation to the farmers, returns `{ url, donationId }` |
 | `POST /api/hitpay/donation-check` | the app, when the donor returns | asks HitPay if the donation is paid and records it |
 | `POST /api/hitpay/webhook` | HitPay | `payment_request.completed`, signature checked with the salt |
+| `POST /api/auth/phone-login` | the app's login screen (no sign-in yet) | `{ phone, password }`: finds the account with that mobile number, checks the password with Firebase, returns `{ token }` (a Firebase custom token). Never returns the email. |
 
 Donations are saved in `donations/{id}` (status `PENDING` then `PAID`, receipt `DR-YYYYMMDD-0001`) and
 use the HitPay reference `DON-<id>`, so the same webhook handles both. Donors can give PHP 20 to PHP 50,000.
@@ -45,6 +46,14 @@ Deploy the updated `firebase/firestore.rules` so donors can see their own donati
 The server checks it and logs bad ones; set `APPCHECK_ENFORCE` to `true` on Vercel (and redeploy) to
 refuse any caller that is not the real app. Turn it on only after App Check is set up in the Firebase
 console and the app build with App Check is installed (FIREBASE_SETUP.md, section 8).
+
+**Mobile number login.** Anyone can log in with their mobile number (the `phone` saved on their
+account) instead of their email, with the same password. No SMS, so no Blaze plan. It uses the
+same `FIREBASE_SERVICE_ACCOUNT`, and checks passwords with the project's public API key. If the
+app says "Mobile number login isn't set up yet", add `FIREBASE_WEB_API_KEY` on Vercel with the
+**Web API key** from Firebase console > Project settings > General, then redeploy. Accounts that
+share a number: the password decides which one opens. Accounts with only Google sign-in (no
+password) can't use it.
 
 **Check the setup:** open `https://<your-vercel-address>/api/hitpay/status` in a browser. It shows
 which settings are present (never their values) and `"ready": true` when Firebase and HitPay both

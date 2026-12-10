@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">AniPrince</string>
     <string name="brand_name">AniPrince</string>
-    <string name="username_hint">Email</string>
+    <string name="username_hint">Email or mobile number</string>
     <string name="password_hint">Password</string>
     <string name="login_button">Log in</string>
     <string name="dont_have_account">New to AniPrince? </string>
@@ -557,6 +557,7 @@
     <string name="auth_show">Show</string>
     <string name="auth_hide">Hide</string>
     <string name="auth_email_example">you@example.com</string>
+    <string name="auth_email_or_phone_example">you@example.com or 09171234567</string>
     <string name="auth_name_example">Juan dela Cruz</string>
     <string name="auth_phone_example">09171234567</string>
     <string name="auth_password_placeholder">Your password</string>
@@ -566,7 +567,7 @@
     <string name="auth_password_too_short">Use at least 8 characters</string>
     <string name="login_title">Welcome back</string>
     <string name="login_subtitle">Log in to your AniPrince account.</string>
-    <string name="login_farmer_tip">Co-op farmer? Use the email and password the co-op gave you. Your farm dashboard opens right away.</string>
+    <string name="login_farmer_tip">Co-op farmer? Use your email or mobile number and the password the co-op gave you. Your farm dashboard opens right away.</string>
     <string name="register_farmer_tip">Are you a co-op farmer? You don\'t need to sign up here. The co-op creates your account, so just log in.</string>
     <string name="register_finish_title">Finish setting up</string>
     <string name="register_finish_tip">If the co-op gave you this account as a farmer, don\'t continue here. Ask the co-op to finish setting up your farmer account.</string>
