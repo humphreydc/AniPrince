@@ -59,13 +59,17 @@ public class FarmerRepository {
         });
     }
 
-    /** Co-op and reference prices, by category then commodity. */
+    /**
+     * Co-op prices first, then the PSA market prices by commodity, retail before farmgate, so one
+     * crop's prices sit together.
+     */
     public Task<List<MarketPrice>> marketPrices(AuthUser user) {
         return Fs.background(() -> {
             user.requireRegistered();
             List<MarketPrice> list = Fs.await(db.collection(Fs.MARKET_PRICES).get()).toObjects(MarketPrice.class);
-            list.sort(Comparator.comparing((MarketPrice m) -> m.getCategory() == null ? 99 : m.getCategory().ordinal())
-                    .thenComparing(MarketPrice::getCommodity, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)));
+            list.sort(Comparator.comparing((MarketPrice m) -> m.getKind() == null ? 0 : 1)
+                    .thenComparing(MarketPrice::getCommodity, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER))
+                    .thenComparing(m -> MarketPrice.FARMGATE.equals(m.getKind()) ? 1 : 0));
             return list;
         });
     }

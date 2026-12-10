@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/prices/sync.js": { "maxDuration": 120 }
+  },
+  "crons": [
+    { "path": "/api/prices/sync", "schedule": "0 22 * * 0" }
+  ]
+}
