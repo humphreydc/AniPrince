@@ -310,6 +310,7 @@
     <string name="settings_help">Help and co-op contact</string>
     <string name="settings_help_hint">Where and when to find the co-op</string>
     <string name="settings_help_intro">Questions about an order, a payout or your account? Visit or message the co-op office and the staff will help you.</string>
+    <string name="settings_help_phone">Phone: 09158337157</string>
     <string name="settings_help_address">Address: %1$s</string>
     <string name="settings_help_hours">Office hours: %1$s</string>
     <string name="orders_summary">%1$d in progress</string>

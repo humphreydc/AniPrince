@@ -304,16 +304,22 @@ public class ProfileActivity extends BaseActivity {
         orders.settings().addOnCompleteListener(this, t -> {
             spinner.dismiss();
             StringBuilder b = new StringBuilder(getString(R.string.settings_help_intro));
+            b.append("\n\n").append(getString(R.string.settings_help_phone));
             if (t.isSuccessful() && t.getResult() != null) {
                 com.example.aniprince.data.model.Settings st = t.getResult();
-                if (st.pickupAddress() != null) b.append("\n\n").append(getString(R.string.settings_help_address, st.pickupAddress()));
+                if (st.pickupAddress() != null) b.append("\n").append(getString(R.string.settings_help_address, st.pickupAddress()));
                 if (st.pickupHours() != null) b.append("\n").append(getString(R.string.settings_help_hours, st.pickupHours()));
             }
-            new AlertDialog.Builder(this)
+            android.text.SpannableString text = new android.text.SpannableString(b.toString());
+            android.text.util.Linkify.addLinks(text, android.text.util.Linkify.PHONE_NUMBERS);
+            AlertDialog dialog = new AlertDialog.Builder(this)
                     .setTitle(R.string.settings_help)
-                    .setMessage(b.toString())
+                    .setMessage(text)
                     .setPositiveButton(R.string.common_ok, null)
                     .show();
+            // Let the number be tapped to call.
+            android.widget.TextView msg = dialog.findViewById(android.R.id.message);
+            if (msg != null) msg.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
         });
     }
 
