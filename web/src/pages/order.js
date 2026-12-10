@@ -2,7 +2,7 @@
 import { collection, doc, onSnapshot, query } from 'firebase/firestore';
 import { h, clear, pageHead, icon, statusBadge, paymentBadge, methodText, fulfillmentText, run, promptDialog, confirmDialog, openModal, field, select, badge, errorText } from '../ui/dom.js';
 import { store } from '../store.js';
-import { STATUS, dateTime, peso, qtyText, orderLines, staffMoves, ago, hoursLeft, isOpen } from '../domain/core.js';
+import { STATUS, dateTime, peso, qtyText, orderLines, staffMoves, ago, hoursLeft, isOpen, courierLoad } from '../domain/core.js';
 import { printOrderReceipt, printPaymentReceipt, printRefundReceipt } from '../ui/receipts.js';
 import { flag } from './orders.js';
 
@@ -157,8 +157,15 @@ export function deliveryBadge(o) {
 /** Delivery orders: who delivers it, and how it is going. Staff hand it to a courier here. */
 function courierCard(ctx, o) {
   const open = ['PENDING', 'ACCEPTED', 'OUT_FOR_DELIVERY', 'READY_FOR_PICKUP'].includes(o.status);
+  // Available couriers first, then by how many deliveries they already have.
+  const loadOf = (u) => courierLoad(store.orders.filter((x) => x.id !== o.id), u.id);
   const couriers = store.users.filter((u) => u.role === 'COURIER' && u.active !== false)
-    .sort((a, b) => (a.fullName ?? '').localeCompare(b.fullName ?? ''));
+    .sort((a, b) => loadOf(a).count - loadOf(b).count || (a.fullName ?? '').localeCompare(b.fullName ?? ''));
+  const busyText = (u) => {
+    const l = loadOf(u);
+    if (!l.busy) return 'available';
+    return `${l.onRoad ? 'on the road' : 'busy'}, ${l.count} ongoing`;
+  };
   const head = h('h2', { style: 'margin-bottom:10px' }, 'Courier');
   const info = o.courierId ? h('dl', { class: 'kv' },
     h('dt', 'Courier'), h('dd', o.courierName ?? '', o.courierPhone ? [' · ', h('a', { href: `tel:${o.courierPhone}` }, o.courierPhone)] : null),
@@ -175,7 +182,7 @@ function courierCard(ctx, o) {
     return h('div', { class: 'card card-pad' }, head, info,
       h('p', { class: 'muted small' }, 'No courier accounts yet. ', h('a', { href: '#/couriers' }, 'Create one'), '.'));
   }
-  const pick = select([{ value: '', label: 'Choose a courier' }, ...couriers.map((c) => ({ value: c.id, label: `${c.fullName}${c.phone ? ` · ${c.phone}` : ''}` }))], o.courierId ?? '');
+  const pick = select([{ value: '', label: 'Choose a courier' }, ...couriers.map((c) => ({ value: c.id, label: `${c.fullName} (${busyText(c)})${c.phone ? ` · ${c.phone}` : ''}` }))], o.courierId ?? '');
   const assign = h('button', { class: 'small' }, o.courierId ? 'Change courier' : 'Assign courier');
   assign.addEventListener('click', () => {
     if (!pick.value) return;

@@ -383,3 +383,18 @@ export function donationSummary(donations) {
     donors,
   };
 }
+
+/**
+ * A courier's deliveries still in progress: open orders handed to them and not yet delivered
+ * (waiting for pickup, on the road, or to be rescheduled after a failed try).
+ */
+export function ongoingDeliveries(orders, courierId) {
+  return orders.filter((o) => o.courierId === courierId
+    && ['ACCEPTED', 'OUT_FOR_DELIVERY'].includes(o.status) && o.deliveryStatus !== 'DELIVERED');
+}
+
+/** Available, or busy with how many ongoing deliveries (and whether one is on the road now). */
+export function courierLoad(orders, courierId) {
+  const list = ongoingDeliveries(orders, courierId);
+  return { count: list.length, onRoad: list.filter((o) => o.deliveryStatus === 'PICKED_UP').length, busy: list.length > 0 };
+}
