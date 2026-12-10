@@ -437,8 +437,6 @@ public class ProfileActivity extends BaseActivity {
                     () -> startActivity(new Intent(this, SalesReportActivity.class)));
             item(second, R.drawable.ic_payments, getString(R.string.payouts_title), getString(R.string.profile_hint_payouts),
                     () -> startActivity(new Intent(this, PayoutsActivity.class)));
-            item(second, R.drawable.ic_sell, getString(R.string.list_title_market_prices), getString(R.string.profile_hint_prices),
-                    () -> ListActivity.openMarketPrices(this));
             item(second, R.drawable.ic_agriculture, getString(R.string.unsold_title), getString(R.string.profile_hint_unsold),
                     () -> ListActivity.openUnsold(this));
         } else if (user.role() == Role.COURIER) {

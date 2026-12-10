@@ -32,7 +32,6 @@ public final class Fs {
     public static final String NOTIFICATIONS = "notifications";
     public static final String SALES = "farmerSales";
     public static final String PAYOUTS = "payouts";
-    public static final String MARKET_PRICES = "marketPrices";
     public static final String HARVEST_NOTICES = "harvestNotices";
     public static final String SETTINGS = "settings";
     public static final String COUNTERS = "counters";

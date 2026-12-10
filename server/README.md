@@ -15,7 +15,6 @@ environment variables. Never put them in the app, in this repo, or in a chat.
 | `POST /api/hitpay/donation-check` | the app, when the donor returns | asks HitPay if the donation is paid and records it |
 | `POST /api/hitpay/webhook` | HitPay | `payment_request.completed`, signature checked with the salt |
 | `POST /api/auth/phone-login` | the app's login screen (no sign-in yet) | `{ phone, password }`: finds the account with that mobile number, checks the password with Firebase, returns `{ token }` (a Firebase custom token). Never returns the email. |
-| `GET /api/prices/sync` | Vercel cron, every Monday 6 AM (PH) | copies the latest PSA market and farmgate prices into `marketPrices` (farmers see them under **Market prices**). Needs `Authorization: Bearer <CRON_SECRET>`. |
 
 Donations are saved in `donations/{id}` (status `PENDING` then `PAID`, receipt `DR-YYYYMMDD-0001`) and
 use the HitPay reference `DON-<id>`, so the same webhook handles both. Donors can give PHP 20 to PHP 50,000.
@@ -63,23 +62,6 @@ accept them. After changing any environment variable on Vercel, **Redeploy**, or
 Test by placing an order with **Pay online**, paying with HitPay's sandbox test methods, and coming
 back to the app. The order shows **Paid** with a receipt. Even without the webhook, the app's
 "check my payment" asks HitPay directly, so step 4 can come later.
-
-## Market prices (free, from the PSA)
-
-Farmers see public market prices in the app under **Market prices**. They come from the Philippine
-Statistics Authority's OpenSTAT API (free, no key, CC BY 4.0): monthly average **retail** prices
-(what buyers pay at public markets) and **farmgate** prices (what traders pay farmers), for cereals,
-root crops, beans, condiments, vegetables and fruits.
-
-1. On Vercel, add `CRON_SECRET`: any long random text (for example from a password generator).
-2. Optional: add `PSA_LOCATION` with the place to show, such as `Central Luzon` or `Nueva Ecija`.
-   Leave it out for the whole Philippines.
-3. **Redeploy.** `vercel.json` schedules `/api/prices/sync` every Monday at 6 AM Philippine time.
-4. To fill the prices now, open Vercel > the project > **Settings > Cron Jobs** and press **Run**.
-   The answer lists how many prices were saved and any PSA table that failed.
-
-The sync only writes prices that changed, and keeps a table's old prices if the PSA is down.
-Prices staff type into `marketPrices` by hand (no `kind` field) are never touched.
 
 ## Going live later
 

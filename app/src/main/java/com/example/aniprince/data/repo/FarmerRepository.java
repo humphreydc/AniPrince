@@ -4,7 +4,6 @@ import com.example.aniprince.data.AuthUser;
 import com.example.aniprince.data.Fs;
 import com.example.aniprince.data.model.HarvestNotice;
 import com.example.aniprince.data.model.InventoryMovement;
-import com.example.aniprince.data.model.MarketPrice;
 import com.example.aniprince.data.model.Payout;
 import com.example.aniprince.data.model.SaleLine;
 import com.google.android.gms.tasks.Task;
@@ -56,21 +55,6 @@ public class FarmerRepository {
                     .get()).toObjects(Payout.class);
             list.sort((a, b) -> Objects.compare(b.getCreatedAt(), a.getCreatedAt(), Comparator.nullsLast(Comparator.naturalOrder())));
             return list.size() > MAX_LIST ? list.subList(0, MAX_LIST) : list;
-        });
-    }
-
-    /**
-     * Co-op prices first, then the PSA market prices by commodity, retail before farmgate, so one
-     * crop's prices sit together.
-     */
-    public Task<List<MarketPrice>> marketPrices(AuthUser user) {
-        return Fs.background(() -> {
-            user.requireRegistered();
-            List<MarketPrice> list = Fs.await(db.collection(Fs.MARKET_PRICES).get()).toObjects(MarketPrice.class);
-            list.sort(Comparator.comparing((MarketPrice m) -> m.getKind() == null ? 0 : 1)
-                    .thenComparing(MarketPrice::getCommodity, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER))
-                    .thenComparing(m -> MarketPrice.FARMGATE.equals(m.getKind()) ? 1 : 0));
-            return list;
         });
     }
 

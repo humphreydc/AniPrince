@@ -471,7 +471,6 @@
     <string name="profile_farm_size">%1$s ha</string>
     <string name="profile_hint_sales">Earnings by day, week, month or year</string>
     <string name="profile_hint_payouts">Released and pending payments</string>
-    <string name="profile_hint_prices">Market and farmgate prices</string>
     <string name="profile_hint_harvest">Tell the co-op what you can deliver</string>
     <string name="profile_hint_edit">Name, mobile number and details</string>
     <string name="profile_hint_addresses">Where your orders are delivered</string>
@@ -493,7 +492,6 @@
     <string name="farmer_home_this_week_s_earnings">This week\'s earnings</string>
     <string name="farmer_home_my_sales">My sales</string>
     <string name="farmer_home_payouts">Payouts</string>
-    <string name="farmer_home_market_prices">Market prices</string>
     <string name="farmer_home_harvest_notice">Unsold goods</string>
     <string name="farmer_home_top_products">Best sellers this week</string>
     <string name="farmer_home_no_sales_yet">No sales this week yet. They show up here once the co-op records them.</string>
@@ -536,42 +534,6 @@
     <string name="harvest_notice_deliver_on">Can deliver on %1$s</string>
     <string name="harvest_notice_sent_on">Sent %1$s</string>
     <string name="harvest_notice_sent_toast">Harvest notice sent to the co-op</string>
-    <string name="list_title_market_prices">Market prices</string>
-    <string name="list_hint_market_prices">What the co-op pays, next to the government reference price for the same item.</string>
-    <string name="market_no_reference">No government reference price for this item</string>
-    <string name="market_same">same as the co-op</string>
-    <string name="market_above">co-op is %1$s higher</string>
-    <string name="market_below">co-op is %1$s lower</string>
-    <string name="market_reference">%1$s: %2$s (%3$s)</string>
-    <string name="market_reference_default">DA reference</string>
-    <string name="market_as_of">Reference as of %1$s</string>
-    <string name="market_coop_price">Co-op %1$s</string>
-    <string name="market_search_hint">Search crops</string>
-    <string name="market_filter_all">All</string>
-    <string name="market_kind_retail">Market</string>
-    <string name="market_kind_farmgate">Farmgate</string>
-    <string name="market_kind_retail_long">Market price</string>
-    <string name="market_kind_farmgate_long">Farmgate price</string>
-    <string name="market_hint_psa">Monthly average prices for %1$s from the Philippine Statistics Authority (PSA). Market price is what buyers pay at public markets. Farmgate price is what traders pay farmers at the farm. Use them to compare with your co-op prices.</string>
-    <string name="market_change_up">Up %1$s from %2$s</string>
-    <string name="market_change_down">Down %1$s from %2$s</string>
-    <string name="market_change_same">Same as %1$s</string>
-    <string name="market_none_yet">No market prices yet. They are updated every week.</string>
-    <string name="market_no_match">No crops match your search.</string>
-    <string-array name="month_names">
-        <item>January</item>
-        <item>February</item>
-        <item>March</item>
-        <item>April</item>
-        <item>May</item>
-        <item>June</item>
-        <item>July</item>
-        <item>August</item>
-        <item>September</item>
-        <item>October</item>
-        <item>November</item>
-        <item>December</item>
-    </string-array>
     <string name="order_detail_by_coop">by the association</string>
 
     <!-- Welcome, login and register -->

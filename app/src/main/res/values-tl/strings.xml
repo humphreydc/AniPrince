@@ -37,7 +37,6 @@
     <string name="farmer_home_my_products">Aking mga produkto</string>
     <string name="farmer_home_my_sales">Aking benta</string>
     <string name="farmer_home_payouts">Mga bayad sa akin</string>
-    <string name="farmer_home_market_prices">Presyo sa merkado</string>
     <string name="farmer_home_harvest_notice">Hindi naibenta</string>
     <string name="farmer_home_notifications">Mga abiso</string>
     <string name="farmer_home_top_products">Pinakamabenta ngayong linggo</string>
@@ -97,42 +96,6 @@
     <string name="payouts_slip_by">Ibinigay ni %1$s</string>
 
     <!-- Market prices -->
-    <string name="list_title_market_prices">Presyo sa merkado</string>
-    <string name="list_hint_market_prices">Ang presyo ng co-op, katabi ng presyong batayan ng gobyerno para sa parehong produkto.</string>
-    <string name="market_coop_price">Co-op: %1$s</string>
-    <string name="market_reference">%1$s: %2$s (%3$s)</string>
-    <string name="market_reference_default">Presyong batayan ng DA</string>
-    <string name="market_no_reference">Walang presyong batayan ng gobyerno para rito</string>
-    <string name="market_same">kapareho ng co-op</string>
-    <string name="market_above">mas mataas ang co-op nang %1$s</string>
-    <string name="market_below">mas mababa ang co-op nang %1$s</string>
-    <string name="market_as_of">Batayan noong %1$s</string>
-    <string name="market_search_hint">Hanapin ang ani</string>
-    <string name="market_filter_all">Lahat</string>
-    <string name="market_kind_retail">Palengke</string>
-    <string name="market_kind_farmgate">Farmgate</string>
-    <string name="market_kind_retail_long">Presyo sa palengke</string>
-    <string name="market_kind_farmgate_long">Presyo sa bukid (farmgate)</string>
-    <string name="market_hint_psa">Karaniwang presyo bawat buwan sa %1$s mula sa Philippine Statistics Authority (PSA). Ang presyo sa palengke ay ang binabayad ng mamimili sa pampublikong palengke. Ang presyo sa bukid (farmgate) ay ang binabayad ng mga biyahero sa magsasaka sa bukid. Gamitin ito para ihambing sa presyo ng co-op.</string>
-    <string name="market_change_up">Tumaas nang %1$s mula %2$s</string>
-    <string name="market_change_down">Bumaba nang %1$s mula %2$s</string>
-    <string name="market_change_same">Kapareho noong %1$s</string>
-    <string name="market_none_yet">Wala pang presyo sa merkado. Ina-update ito bawat linggo.</string>
-    <string name="market_no_match">Walang ani na tugma sa hinahanap mo.</string>
-    <string-array name="month_names">
-        <item>Enero</item>
-        <item>Pebrero</item>
-        <item>Marso</item>
-        <item>Abril</item>
-        <item>Mayo</item>
-        <item>Hunyo</item>
-        <item>Hulyo</item>
-        <item>Agosto</item>
-        <item>Setyembre</item>
-        <item>Oktubre</item>
-        <item>Nobyembre</item>
-        <item>Disyembre</item>
-    </string-array>
 
     <!-- Unsold goods and notifications -->
     <string name="unsold_title">Hindi naibenta</string>
@@ -164,7 +127,6 @@
     <string name="profile_sales_report">Aking benta</string>
     <string name="profile_hint_sales">Kita bawat araw, linggo, buwan, o taon</string>
     <string name="profile_hint_payouts">Mga naibayad at hinihintay pang bayad</string>
-    <string name="profile_hint_prices">Presyo sa palengke at sa bukid</string>
     <string name="profile_hint_unsold">Mga ibinalik at nasirang paninda</string>
     <string name="profile_notifications">Mga abiso</string>
     <string name="profile_hint_notifications">Mga balita tungkol sa benta at account mo</string>
