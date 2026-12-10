@@ -695,9 +695,9 @@
     <string name="courier_cash_taken">Cash received</string>
     <string name="courier_cash_delivered">Delivered &amp; paid</string>
     <string name="courier_try_again">Reschedule delivery</string>
-    <string name="courier_try_again_question">Reschedule delivery of %1$s to %2$s? It will show as on the way again, try %3$d.</string>
-    <string name="courier_status_retry">On the way, try %1$d</string>
-    <string name="courier_last_try">Last try: %1$s</string>
+    <string name="courier_try_again_question">Reschedule delivery of %1$s to %2$s? It will show as on the way again, attempt %3$d.</string>
+    <string name="courier_status_retry">On the way, attempt %1$d</string>
+    <string name="courier_last_try">Last attempt: %1$s</string>
     <string name="courier_receipt">Receipt %1$s</string>
     <string name="courier_cash_received">Cash received</string>
     <string name="courier_cash_question">Did you hand %1$s to %2$s and receive %3$s in cash? The buyer gets a receipt number.</string>
