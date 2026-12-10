@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Tagalog text for farmers. BaseActivity switches a farmer's screens to this locale; customers,
+  couriers and staff keep the English in values/. Anything not listed here shows in English.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+
+    <!-- Bottom bar and shared -->
+    <string name="nav_dashboard">Tahanan</string>
+    <string name="nav_products">Produkto</string>
+    <string name="nav_sales">Benta</string>
+    <string name="nav_profile">Profile</string>
+    <string name="top_bar_back">Bumalik</string>
+    <string name="common_cancel">Kanselahin</string>
+    <string name="common_ok">OK</string>
+    <string name="common_save">I-save</string>
+    <string name="common_harvested_on">Inani noong %1$s</string>
+    <string name="list_nothing_here_yet">Wala pang laman dito.</string>
+    <string name="product_product_photo">Larawan ng produkto</string>
+
+    <!-- Categories -->
+    <string name="buyer_vegetables">Gulay</string>
+    <string name="buyer_fruits">Prutas</string>
+    <string name="buyer_grains">Butil</string>
+    <string name="buyer_root_crops">Lamang-ugat</string>
+
+    <!-- Farm dashboard -->
+    <string name="farmer_home_subtitle">Ang co-op ang nagbebenta ng ani mo para sa iyo. Ito ang takbo ng benta mo.</string>
+    <string name="farmer_today_s_earnings">Kita ngayong araw</string>
+    <string name="farmer_pending_payout">Bayad na hinihintay</string>
+    <string name="farmer_products_listed">Nakalistang produkto</string>
+    <string name="farmer_home_this_week_s_earnings">Kita ngayong linggo</string>
+    <string name="farmer_home_week_hint">Pindutin para makita ang buong ulat ng benta</string>
+    <string name="farmer_quick_actions">Mabilisang puntahan</string>
+    <string name="farmer_home_my_farm">Aking sakahan</string>
+    <string name="farmer_home_my_products">Aking mga produkto</string>
+    <string name="farmer_home_my_sales">Aking benta</string>
+    <string name="farmer_home_payouts">Mga bayad sa akin</string>
+    <string name="farmer_home_market_prices">Presyo sa merkado</string>
+    <string name="farmer_home_harvest_notice">Hindi naibenta</string>
+    <string name="farmer_home_notifications">Mga abiso</string>
+    <string name="farmer_home_top_products">Pinakamabenta ngayong linggo</string>
+    <string name="farmer_home_no_sales_yet">Wala pang benta ngayong linggo. Lalabas ito rito kapag naitala na ng co-op.</string>
+    <string name="farmer_home_low_stock">Paubos na: %1$s. Magdala pa sa asosasyon kapag kaya mo.</string>
+
+    <!-- My products -->
+    <string name="my_products_hint">Ang asosasyon ang naglilista ng mga produkto mo kapag dinala mo ang mga ito. Sila rin ang nagtatakda ng napagkasunduang presyo, dami, at petsa kung hanggang kailan ibebenta.</string>
+    <string name="my_products_none_listed">Wala pang produkto mo na nailista ng co-op.</string>
+    <string name="my_products_show_archived">Ipakita ang naka-archive</string>
+    <string name="my_products_archived">Naka-archive</string>
+    <string name="my_products_on_sale">Ibinebenta</string>
+    <string name="my_products_out_of_stock">Ubos na</string>
+    <string name="my_products_coop_price">Presyo ng co-op: %1$s</string>
+    <string name="my_products_available">Natitira: %1$s</string>
+    <string name="my_products_on_hold"> · %1$s nakareserba para sa mga order</string>
+    <string name="my_products_bulk_suffix"> · pakyawan %1$s simula %2$s</string>
+    <string name="my_products_sell_by">Ibenta hanggang %1$s</string>
+
+    <!-- Sales report -->
+    <string name="report_title">Aking benta</string>
+    <string name="sales_report_today">Ngayon</string>
+    <string name="sales_report_this_week">Ngayong linggo</string>
+    <string name="sales_report_this_month">Ngayong buwan</string>
+    <string name="sales_report_this_year">Ngayong taon</string>
+    <string name="sales_report_privacy">Kabuuan bawat produkto. Nasa co-op lang ang detalye ng mga mamimili.</string>
+    <string name="sales_report_your_earnings">Kita mo</string>
+    <string name="sales_report_sales_value">Halaga ng benta</string>
+    <string name="sales_report_total_quantity_sold">Kabuuang dami na naibenta</string>
+    <string name="sales_report_earnings_by_day">Kita bawat araw</string>
+    <string name="sales_report_earnings_by_week">Kita bawat linggo</string>
+    <string name="sales_report_earnings_by_month">Kita bawat buwan</string>
+    <string name="sales_report_per_product">Benta bawat produkto</string>
+    <string name="sales_report_sales_by_category">Benta ayon sa uri</string>
+    <string name="sales_report_sold">%1$s ang naibenta</string>
+    <string name="sales_report_no_sales">Walang benta sa panahong ito</string>
+    <string name="sales_report_download_pdf_report">I-download ang ulat (PDF)</string>
+    <string name="report_no_products">Wala pang produkto</string>
+    <string name="report_period">%1$s hanggang %2$s</string>
+    <string name="report_share_title">I-save o ipadala ang ulat</string>
+
+    <!-- Payouts -->
+    <string name="payouts_title">Mga bayad sa akin</string>
+    <string name="payouts_paid_to_you">Naibayad na sa iyo</string>
+    <string name="payouts_pending">Hinihintay pa</string>
+    <string name="payouts_hint">Ang \"hinihintay pa\" ay ang kinita mo sa benta na hindi pa naibabayad ng asosasyon. Lingguhan ang bayad. Pindutin ang isang slip para makita ang detalye.</string>
+    <string name="payouts_history">Mga nakaraang bayad</string>
+    <string name="payouts_none">Wala pang bayad.</string>
+    <string name="payouts_period">Para sa benta mula %1$s hanggang %2$s</string>
+    <string name="payouts_released_on">Ibinigay noong %1$s</string>
+    <string name="payouts_status_released">Bayad na</string>
+    <string name="payouts_status_pending">Hinihintay</string>
+    <string name="payouts_slip">Slip %1$s</string>
+    <string name="payouts_slip_sales">Halaga ng benta: %1$s</string>
+    <string name="payouts_slip_share">Bahagi ng asosasyon: −%1$s</string>
+    <string name="payouts_slip_paid">Ibinayad sa iyo: %1$s sa pamamagitan ng %2$s</string>
+    <string name="payouts_slip_by">Ibinigay ni %1$s</string>
+
+    <!-- Market prices -->
+    <string name="list_title_market_prices">Presyo sa merkado</string>
+    <string name="list_hint_market_prices">Ang presyo ng co-op, katabi ng presyong batayan ng gobyerno para sa parehong produkto.</string>
+    <string name="market_coop_price">Co-op: %1$s</string>
+    <string name="market_reference">%1$s: %2$s (%3$s)</string>
+    <string name="market_reference_default">Presyong batayan ng DA</string>
+    <string name="market_no_reference">Walang presyong batayan ng gobyerno para rito</string>
+    <string name="market_same">kapareho ng co-op</string>
+    <string name="market_above">mas mataas ang co-op nang %1$s</string>
+    <string name="market_below">mas mababa ang co-op nang %1$s</string>
+    <string name="market_as_of">Batayan noong %1$s</string>
+
+    <!-- Unsold goods and notifications -->
+    <string name="unsold_title">Hindi naibenta</string>
+    <string name="unsold_hint">Mga paninda na ibinalik sa iyo ng asosasyon o kinailangang itapon. Walang kita mula rito.</string>
+    <string name="unsold_returned">Ibinalik sa iyo</string>
+    <string name="unsold_spoiled">Nasira</string>
+    <string name="list_title_notifications">Mga abiso</string>
+
+    <!-- Profile -->
+    <string name="profile_my_details">Aking detalye</string>
+    <string name="profile_my_farm">Aking sakahan</string>
+    <string name="profile_section_farm_business">Negosyo sa sakahan</string>
+    <string name="profile_section_account">Account</string>
+    <string name="profile_section_settings">Mga setting</string>
+    <string name="profile_label_farm">Sakahan</string>
+    <string name="profile_label_location">Lokasyon</string>
+    <string name="profile_label_size">Laki ng sakahan</string>
+    <string name="profile_farm_size">%1$s ektarya</string>
+    <string name="profile_label_rsbsa">RSBSA no.</string>
+    <string name="profile_label_mobile">Cellphone</string>
+    <string name="profile_label_payout">Paraan ng bayad</string>
+    <string name="profile_payout_cash">Cash sa asosasyon</string>
+    <string name="profile_label_age">Edad</string>
+    <string name="profile_age_value">%1$d taong gulang · ipinanganak noong %2$s</string>
+    <string name="profile_label_gender">Kasarian</string>
+    <string name="profile_label_bio">Tungkol sa akin</string>
+    <string name="profile_label_member_since">Kasapi mula</string>
+    <string name="profile_farm_managed">Ang asosasyon ang may hawak ng detalye ng sakahan at bayad mo. Sa kanila ka magpapalit ng mga ito.</string>
+    <string name="profile_sales_report">Aking benta</string>
+    <string name="profile_hint_sales">Kita bawat araw, linggo, buwan, o taon</string>
+    <string name="profile_hint_payouts">Mga naibayad at hinihintay pang bayad</string>
+    <string name="profile_hint_prices">Presyo ng co-op at presyong batayan</string>
+    <string name="profile_hint_unsold">Mga ibinalik at nasirang paninda</string>
+    <string name="profile_notifications">Mga abiso</string>
+    <string name="profile_hint_notifications">Mga balita tungkol sa benta at account mo</string>
+    <string name="profile_edit">I-edit ang profile</string>
+    <string name="profile_hint_edit">Pangalan, numero ng cellphone, at iba pang detalye</string>
+    <string name="profile_saved">Na-save ang profile</string>
+    <string name="profile_sign_out">Mag-sign out</string>
+    <string name="profile_sign_out_question">Mag-sign out sa AniPrince sa teleponong ito?</string>
+    <string name="profile_full_name">Buong pangalan</string>
+    <string name="profile_mobile_number">Numero ng cellphone</string>
+    <string name="profile_birthday_hint">Kaarawan</string>
+    <string name="profile_gender_hint">Kasarian</string>
+    <string name="profile_bio_hint">Tungkol sa akin (hindi kailangan, hal. ano ang itinatanim mo)</string>
+    <string name="profile_change_photo">Larawan sa profile</string>
+    <string name="profile_photo_change">Pumili ng bagong larawan</string>
+    <string name="profile_photo_remove">Alisin ang larawan</string>
+    <string name="profile_photo_saved">Napalitan na ang larawan</string>
+    <string name="farm_name_hint">Pangalan ng sakahan</string>
+    <string name="farm_barangay_hint">Barangay</string>
+    <string name="farm_municipality_hint">Lungsod o bayan</string>
+    <string name="farm_province_hint">Lalawigan</string>
+    <string name="farm_categories_label">Ano ang itinatanim mo?</string>
+
+    <!-- Settings -->
+    <string name="settings_text_size">Laki ng letra</string>
+    <string-array name="text_size_names">
+        <item>Karaniwan</item>
+        <item>Malaki</item>
+        <item>Napakalaki</item>
+    </string-array>
+    <string name="settings_password">Palitan ang password</string>
+    <string name="settings_password_hint">Padadalhan ka namin ng link sa email para gumawa ng bago</string>
+    <string name="settings_password_question">Ipadala sa %1$s ang link para sa bagong password?</string>
+    <string name="settings_password_send">Ipadala</string>
+    <string name="settings_password_sent">Naipadala na ang link sa %1$s. Tingnan ang inbox mo.</string>
+    <string name="settings_password_no_email">Walang email ang account na ito. Hilingin sa co-op na i-reset ang password mo.</string>
+    <string name="settings_help">Tulong at kontak ng co-op</string>
+    <string name="settings_help_hint">Saan at kailan makakausap ang co-op</string>
+    <string name="settings_help_intro">May tanong tungkol sa benta, bayad, o account mo? Pumunta o mag-message sa opisina ng co-op at tutulungan ka ng staff.</string>
+    <string name="settings_help_phone">Telepono: 09158337157</string>
+    <string name="settings_help_address">Address: %1$s</string>
+    <string name="settings_help_hours">Oras ng opisina: %1$s</string>
+</resources>

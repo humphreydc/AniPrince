@@ -288,6 +288,16 @@ final class Ui {
         t.setGravity(android.view.Gravity.CENTER_VERTICAL);
     }
 
+    /** Category name in the screen's language (Tagalog for farmers). */
+    static String categoryName(Context c, Category cat) {
+        return switch (cat) {
+            case VEGETABLES -> c.getString(R.string.buyer_vegetables);
+            case FRUITS -> c.getString(R.string.buyer_fruits);
+            case GRAINS -> c.getString(R.string.buyer_grains);
+            case ROOT_CROPS -> c.getString(R.string.buyer_root_crops);
+        };
+    }
+
     static String unitLabel(Unit u) {
         return switch (u) {
             case PACK -> "Pack";

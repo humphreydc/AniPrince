@@ -120,7 +120,7 @@ public class SalesReportActivity extends BaseActivity {
 
         LinearLayout categories = clear(R.id.llCategories);
         for (SalesReport.CategorySales c : r.byCategory) {
-            Rows.row(categories, c.category(), c.category().label(),
+            Rows.row(categories, c.category(), Ui.categoryName(this, c.category()),
                     SalesReport.quantities(c.quantity()), Ui.money(c.earningCentavos()));
         }
         if (r.byCategory.isEmpty()) {

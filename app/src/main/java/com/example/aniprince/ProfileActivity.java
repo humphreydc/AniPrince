@@ -127,11 +127,11 @@ public class ProfileActivity extends BaseActivity {
             detail(details, R.string.profile_label_mobile, profile.getPhone());
             if (profile.getPayoutMethod() != null) {
                 detail(details, R.string.profile_label_payout, "GCASH".equals(profile.getPayoutMethod())
-                        ? "GCash " + (profile.getGcashNumber() == null ? "" : profile.getGcashNumber()) : "Cash at the association");
+                        ? "GCash " + (profile.getGcashNumber() == null ? "" : profile.getGcashNumber()) : getString(R.string.profile_payout_cash));
             }
             for (Category c : f.getProducedCategories()) {
                 TextView tag = new TextView(this);
-                tag.setText(c.label());
+                tag.setText(Ui.categoryName(this, c));
                 iconStart(tag, R.drawable.ic_grass, R.color.gold_ink, 16);
                 tag.setTextColor(ContextCompat.getColor(this, R.color.gold_ink));
                 tag.setTextSize(13);

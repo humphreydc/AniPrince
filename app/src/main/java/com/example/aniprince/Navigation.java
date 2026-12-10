@@ -14,6 +14,7 @@ final class Navigation {
 
     static void openHome(Activity from, AuthUser user) {
         Session.set(user);
+        BaseActivity.setTagalog(from, user.role() == Role.FARMER);
         Class<?> target = user.role() == Role.FARMER ? FarmerHomeActivity.class
                 : user.role() == Role.COURIER ? CourierActivity.class
                 : user.role().isStaff() ? PickupActivity.class : BuyerHomeActivity.class;

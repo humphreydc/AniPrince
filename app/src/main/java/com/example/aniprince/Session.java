@@ -33,6 +33,7 @@ final class Session {
                 return;
             }
             user = u;
+            BaseActivity.setTagalog(activity, u.role() == com.example.aniprince.data.model.Role.FARMER);
             then.accept(u);
         });
     }
@@ -40,6 +41,7 @@ final class Session {
     static void signOut(Activity activity) {
         new AuthRepository().signOut();
         user = null;
+        BaseActivity.setTagalog(activity, false);
         toWelcome(activity);
     }
 

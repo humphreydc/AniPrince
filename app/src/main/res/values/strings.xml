@@ -250,6 +250,7 @@
     <string name="my_products_sell_by">Sell by %1$s</string>
     <string name="profile_is_business">I buy for a business (restaurant, store, reseller)</string>
     <string name="profile_farm_managed">Your farm and payout details are kept by the association. Ask them to change these.</string>
+    <string name="profile_payout_cash">Cash at the association</string>
     <string name="profile_label_payout">Payout</string>
     <string name="unsold_title">Unsold goods</string>
     <string name="unsold_hint">Goods the association gave back to you or had to throw away. They earn nothing.</string>
