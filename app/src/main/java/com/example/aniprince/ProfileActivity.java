@@ -493,7 +493,7 @@ public class ProfileActivity extends BaseActivity {
                 .show();
     }
 
-    /** Birthday picker: today at the latest, opening on the saved date or 30 years ago. */
+    /** Birthday picker with Save and Cancel: today at the latest, opening on the saved date or 30 years ago. */
     private void pickBirthday(TextView field) {
         java.time.LocalDate start;
         try {
@@ -501,11 +501,20 @@ public class ProfileActivity extends BaseActivity {
         } catch (java.time.format.DateTimeParseException e) {
             start = java.time.LocalDate.now().minusYears(30);
         }
-        android.app.DatePickerDialog d = new android.app.DatePickerDialog(this,
-                (picker, y, m, day) -> field.setText(java.time.LocalDate.of(y, m + 1, day).toString()),
-                start.getYear(), start.getMonthValue() - 1, start.getDayOfMonth());
-        d.getDatePicker().setMaxDate(System.currentTimeMillis());
-        d.show();
+        View v = LayoutInflater.from(this).inflate(R.layout.dialog_birthday, null, false);
+        android.widget.DatePicker picker = v.findViewById(R.id.dpBirthday);
+        picker.setMaxDate(System.currentTimeMillis());
+        picker.updateDate(start.getYear(), start.getMonthValue() - 1, start.getDayOfMonth());
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.profile_birthday_hint)
+                .setView(v)
+                .setPositiveButton(R.string.common_save, (d, w) -> {
+                    picker.clearFocus(); // commit a typed-in value from the wheels
+                    field.setText(java.time.LocalDate.of(picker.getYear(), picker.getMonth() + 1,
+                            picker.getDayOfMonth()).toString());
+                })
+                .setNegativeButton(R.string.common_cancel, null)
+                .show();
     }
 
     private void pickGender(TextView field) {
