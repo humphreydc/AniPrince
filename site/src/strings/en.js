@@ -187,17 +187,6 @@ export const EN = {
   install4Title: 'Sign in',
   install4Body: 'Open AniPrince and sign in with the same email or mobile number and password you use here.',
   installNote: 'The app is not on the Play Store yet, so Android may warn you about installing it. Only download it from this website.',
-  mockGreeting: 'Good morning',
-  mockSearch: 'Search vegetables, rice, fruits…',
-  mockBanner: 'Harvest season is here',
-  mockItem1: 'Tomatoes',
-  mockItem2: 'Mangoes',
-  mockItem3: 'Dinorado rice',
-  mockItem4: 'Kamote',
-  mockOrderTitle: 'Your order is on the way',
-  mockOrderSub: 'Tomatoes and 2 more · ₱345.00',
-  mockHome: 'Home',
-  mockProfile: 'Profile',
 
   // categories and units
   cat_VEGETABLES: 'Vegetables',

@@ -187,17 +187,6 @@ export const TL = {
   install4Title: 'Mag-sign in',
   install4Body: 'Buksan ang AniPrince at mag-sign in gamit ang parehong email o numero ng mobile at password na gamit mo dito.',
   installNote: 'Wala pa ang app sa Play Store, kaya baka magbabala ang Android sa pag-install. Sa website lang na ito i-download.',
-  mockGreeting: 'Magandang umaga',
-  mockSearch: 'Maghanap ng gulay, bigas, prutas…',
-  mockBanner: 'Panahon na ng anihan',
-  mockItem1: 'Kamatis',
-  mockItem2: 'Mangga',
-  mockItem3: 'Bigas na dinorado',
-  mockItem4: 'Kamote',
-  mockOrderTitle: 'Papunta na ang order mo',
-  mockOrderSub: 'Kamatis at 2 pa · ₱345.00',
-  mockHome: 'Tahanan',
-  mockProfile: 'Profile',
 
   // categories and units
   cat_VEGETABLES: 'Gulay',

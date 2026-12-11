@@ -32,26 +32,10 @@ export function appBand() {
 }
 
 /** The app's buyer home screen, drawn in HTML (no screenshot files to keep up to date). */
+/** The app's real home screen (a screenshot from a phone) in a phone frame. */
 export function phoneMock() {
-  const card = (cat, ic, name, price) => h('div', { class: 'ph-card' },
-    h('div', { class: `tile cat-${cat}` }, icon(ic)), h('div', { class: 't' }, h('b', name), h('i', price)));
-  return h('div', { class: 'phone', role: 'img', 'aria-label': t('phoneAlt') }, h('div', { class: 'phone-screen' },
-    h('div', { class: 'phone-notch' }),
-    h('div', { class: 'ph-head' }, h('small', t('mockGreeting')), h('b', 'Maria Santos'),
-      h('div', { class: 'ph-search' }, icon('search'), t('mockSearch'))),
-    h('div', { class: 'ph-body' },
-      h('div', { class: 'ph-banner', style: 'background-image:url(img/market-800.jpg)' }, h('span', t('mockBanner'))),
-      h('div', { class: 'ph-chips' }, h('span', { class: 'on' }, t('all')), h('span', t('cat_VEGETABLES')), h('span', t('cat_FRUITS'))),
-      h('div', { class: 'ph-grid' },
-        card('VEGETABLES', 'cat_vegetables', t('mockItem1'), '₱80.00'),
-        card('FRUITS', 'cat_fruits', t('mockItem2'), '₱120.00'),
-        card('GRAINS', 'cat_grains', t('mockItem3'), '₱1,450.00'),
-        card('ROOT_CROPS', 'cat_root_crops', t('mockItem4'), '₱65.00')),
-      h('div', { class: 'ph-order' }, icon('truck'), h('div', h('b', t('mockOrderTitle')), h('span', t('mockOrderSub')),
-        h('div', { class: 'ph-track' }, h('i', { class: 'on' }), h('i', { class: 'on' }), h('i', { class: 'on' }), h('i'))))),
-    h('div', { class: 'ph-nav' },
-      h('span', { class: 'on' }, icon('home'), t('mockHome')), h('span', icon('receipt'), t('navOrders')),
-      h('span', icon('cart'), t('navCart')), h('span', icon('person'), t('mockProfile')))));
+  return h('div', { class: 'phone' }, h('div', { class: 'phone-screen' },
+    h('img', { class: 'phone-shot', src: 'img/app-home.jpg', alt: t('phoneAlt'), width: 640, height: 1386, loading: 'eager', decoding: 'async' })));
 }
 
 export async function render(view) {
