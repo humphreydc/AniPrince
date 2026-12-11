@@ -68,6 +68,23 @@
                 android:textColor="@color/muted"
                 android:textSize="13sp" />
 
+            <!-- Buyers only: opens Browse with this farmer's listing (all their products on sale). -->
+            <TextView
+                android:id="@+id/tvFarmerMore"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:background="?attr/selectableItemBackground"
+                android:drawableEnd="@drawable/ic_chevron_right"
+                android:drawableTint="@color/leaf"
+                android:gravity="center_vertical"
+                android:minHeight="36dp"
+                android:text=""
+                android:textColor="@color/leaf"
+                android:textSize="14sp"
+                android:fontFamily="@font/figtree_semibold"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/tvPrice"
                 android:layout_width="wrap_content"

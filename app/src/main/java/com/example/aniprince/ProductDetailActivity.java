@@ -8,6 +8,7 @@ import android.text.TextWatcher;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.TextView;
 
 
 import com.example.aniprince.data.AuthUser;
@@ -83,6 +84,16 @@ public class ProductDetailActivity extends BaseActivity {
                     : p.getFarmMunicipality() + (p.getFarmProvince() == null ? "" : ", " + p.getFarmProvince());
             Ui.set(root, R.id.tvFarm, town.isEmpty() ? getString(R.string.product_detail_from_farm, p.getFarmName())
                     : getString(R.string.product_detail_from, p.getFarmName(), town));
+            TextView more = findViewById(R.id.tvFarmerMore);
+            String who = p.getFarmerName() != null && !p.getFarmerName().trim().isEmpty() ? p.getFarmerName().trim()
+                    : p.getFarmName();
+            boolean showMore = user.role().isBuyer() && p.getFarmerId() != null && who != null
+                    && !user.uid().equals(p.getFarmerId());
+            more.setVisibility(showMore ? View.VISIBLE : View.GONE);
+            if (showMore) {
+                more.setText(getString(R.string.product_detail_farmer_more, who));
+                more.setOnClickListener(v -> BrowseActivity.openFarmer(this, p.getFarmerId()));
+            }
             Ui.set(root, R.id.tvPrice, Ui.price(p.getPriceCentavos(), p.getUnit()));
             if (p.getBulkPriceCentavos() != null) {
                 View bulk = findViewById(R.id.tvBulk);

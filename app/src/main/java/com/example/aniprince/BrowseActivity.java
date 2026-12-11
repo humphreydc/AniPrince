@@ -9,6 +9,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 
+import com.example.aniprince.data.domain.BrowseFarmers;
 import com.example.aniprince.data.domain.BrowseSort;
 import com.example.aniprince.data.domain.KeywordIndexer;
 import com.example.aniprince.data.model.Category;
@@ -17,14 +18,21 @@ import com.example.aniprince.data.repo.ProductRepository;
 
 import java.util.List;
 
-/** Search products, narrow them by category, and sort them. Only products in stock are listed. */
+/**
+ * Search products, narrow them by category or by farmer, and sort them. Only products in stock are
+ * listed. Picking a farmer shows that farmer's listing: a short card about them and every product
+ * they have on sale.
+ */
 public class BrowseActivity extends BaseActivity {
 
     private static final String EXTRA_QUERY = "query";
     private static final String EXTRA_CATEGORY = "category";
+    private static final String EXTRA_FARMER = "farmerId";
 
     private final ProductRepository products = new ProductRepository();
     private Category category;
+    /** The farmer whose listing is shown, or null for every farmer. */
+    private String farmerId;
     private BrowseSort sort = BrowseSort.NAME;
     /** Active products from the last Firestore read; null until the first one lands. */
     private List<Product> active;
@@ -41,6 +49,13 @@ public class BrowseActivity extends BaseActivity {
         from.startActivity(i);
     }
 
+    /** Opens Browse showing one farmer's listing: everything they have on sale. */
+    static void openFarmer(Activity from, String farmerId) {
+        Intent i = new Intent(from, BrowseActivity.class);
+        i.putExtra(EXTRA_FARMER, farmerId);
+        from.startActivity(i);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -49,6 +64,7 @@ public class BrowseActivity extends BaseActivity {
         Ui.topBar(this, getString(R.string.browse_title));
         String cat = getIntent().getStringExtra(EXTRA_CATEGORY);
         category = cat == null ? null : Category.valueOf(cat);
+        farmerId = getIntent().getStringExtra(EXTRA_FARMER);
         EditText search = findViewById(R.id.etSearch);
         search.setText(getIntent().getStringExtra(EXTRA_QUERY));
         Ui.searchBox(this, search, () -> load(false));
@@ -78,6 +94,11 @@ public class BrowseActivity extends BaseActivity {
         TextView sortView = findViewById(R.id.tvSort);
         showSort(sortView);
         sortView.setOnClickListener(v -> chooseSort(sortView));
+        findViewById(R.id.tvFarmerFilter).setOnClickListener(v -> chooseFarmer());
+        findViewById(R.id.btnClearFarmer).setOnClickListener(v -> {
+            farmerId = null;
+            render();
+        });
 
         // More cards appear on their own as the buyer scrolls (LazyRows), so no Load more button.
         findViewById(R.id.btnLoadMore).setVisibility(View.GONE);
@@ -118,6 +139,31 @@ public class BrowseActivity extends BaseActivity {
                 .show();
     }
 
+    /** Lists the farmers who have something in stock; picking one shows their listing. */
+    private void chooseFarmer() {
+        if (active == null) {
+            Ui.toast(this, getString(R.string.browse_farmer_loading));
+            return;
+        }
+        List<BrowseFarmers.Farmer> farmers = BrowseFarmers.list(active);
+        String[] names = new String[farmers.size() + 1];
+        names[0] = getString(R.string.browse_farmer_all);
+        int checked = 0;
+        for (int i = 0; i < farmers.size(); i++) {
+            BrowseFarmers.Farmer f = farmers.get(i);
+            names[i + 1] = getString(R.string.browse_farmer_option, f.displayName(), f.productCount);
+            if (f.id.equals(farmerId)) checked = i + 1;
+        }
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(R.string.browse_farmer_title)
+                .setSingleChoiceItems(names, checked, (d, which) -> {
+                    d.dismiss();
+                    farmerId = which == 0 ? null : farmers.get(which - 1).id;
+                    render();
+                })
+                .show();
+    }
+
     private void pick(View chip, Category c) {
         category = c;
         Ui.select(chips, chip);
@@ -150,10 +196,42 @@ public class BrowseActivity extends BaseActivity {
     }
 
     private void render() {
+        BrowseFarmers.Farmer farmer = farmerId == null ? null : BrowseFarmers.find(BrowseFarmers.list(active), farmerId);
+        showFarmer(farmer);
         LinearLayout list = findViewById(R.id.llResults);
         String token = KeywordIndexer.searchToken(Ui.text(findViewById(R.id.etSearch)));
-        List<Product> matching = BrowseSort.filter(active, category, null, true, token, sort);
+        List<Product> matching = BrowseSort.filter(active, farmerId, category, null, true, token, sort);
         LazyRows.show(list, matching, (l, p) -> Rows.product(this, l, p));
-        findViewById(R.id.tvEmpty).setVisibility(matching.isEmpty() ? View.VISIBLE : View.GONE);
+        TextView empty = findViewById(R.id.tvEmpty);
+        empty.setText(farmerId != null && farmer == null ? R.string.browse_farmer_none : R.string.browse_no_products_match);
+        empty.setVisibility(matching.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    /** The farmer filter label, and the card about the chosen farmer above their products. */
+    private void showFarmer(BrowseFarmers.Farmer farmer) {
+        TextView filter = findViewById(R.id.tvFarmerFilter);
+        View header = findViewById(R.id.llFarmerHeader);
+        if (farmerId == null) {
+            filter.setText(getString(R.string.browse_farmer_label, getString(R.string.browse_farmer_all)));
+            header.setVisibility(View.GONE);
+            return;
+        }
+        if (farmer == null) {
+            // Nothing in stock from this farmer right now: the empty message says so.
+            filter.setText(R.string.browse_farmer_clear);
+            header.setVisibility(View.GONE);
+            return;
+        }
+        header.setVisibility(View.VISIBLE);
+        filter.setText(getString(R.string.browse_farmer_label, farmer.displayName()));
+        Ui.set(header, R.id.tvFarmerName, farmer.displayName());
+        String farm = farmer.farmName == null || farmer.farmName.trim().isEmpty()
+                || farmer.farmName.trim().equals(farmer.displayName()) ? "" : farmer.farmName.trim();
+        String place = farm.isEmpty() ? farmer.town
+                : farmer.town.isEmpty() ? farm : getString(R.string.product_detail_from, farm, farmer.town);
+        header.findViewById(R.id.tvFarmerFarm).setVisibility(place.isEmpty() ? View.GONE : View.VISIBLE);
+        Ui.set(header, R.id.tvFarmerFarm, place);
+        Ui.set(header, R.id.tvFarmerCount, farmer.productCount == 1 ? getString(R.string.browse_farmer_count_one)
+                : getString(R.string.browse_farmer_count, farmer.productCount));
     }
 }
