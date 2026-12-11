@@ -28,7 +28,7 @@ export function render(root, ctx) {
     ],
   });
   const summary = h('div', { class: 'row', style: 'gap:8px;margin-bottom:12px' });
-  root.append(pageHead('Couriers', 'Riders who deliver orders. They sign in to the AniPrince app and see the buyer, contact number and address of each delivery you give them.',
+  root.append(pageHead('Couriers', 'Couriers deliver orders. They sign in to the AniPrince app and see the customer, contact number and address of each delivery you give them.',
     h('button', { onclick: () => newCourier(ctx) }, 'Create courier account')),
   summary, h('div', { class: 'card' }, h('div', { class: 'card-head' }, table.searchBox), table.el));
   const draw = () => {
@@ -50,7 +50,7 @@ function newCourier(ctx) {
   const pass = h('input', { value: tempPassword() });
   openModal({
     title: 'Create courier account',
-    body: [field('Full name', name), field('Mobile number', phone, 'Buyers see it when their order is on the way'),
+    body: [field('Full name', name), field('Mobile number', phone, 'Customers see it when their order is on the way'),
       field('Email (sign-in)', email), field('Temporary password', pass, 'They choose their own at first sign-in')],
     actions: [{ label: 'Back', class: 'secondary' }, {
       label: 'Create account',

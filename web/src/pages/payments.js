@@ -17,7 +17,7 @@ export function render(root, ctx) {
   const tabs = h('div', { class: 'tabs' });
   const help = h('p', { class: 'muted small', style: 'padding:12px 18px 0' });
   const table = dataTable({
-    search: { placeholder: 'Order no., buyer or reference', text: (o) => `${o.orderNo} ${o.buyerName} ${o.paymentReference ?? ''} ${o.paymentReceiptNo ?? ''}` },
+    search: { placeholder: 'Order no., customer or reference', text: (o) => `${o.orderNo} ${o.buyerName} ${o.paymentReference ?? ''} ${o.paymentReceiptNo ?? ''}` },
     empty: 'Nothing waiting here.',
     onRow: (o) => { location.hash = `#/order/${o.id}`; },
     columns: [
@@ -36,8 +36,8 @@ export function render(root, ctx) {
     clear(tabs, TABS.map(([id, label, test]) => h('button', { type: 'button', class: tab === id ? 'active' : '', onclick: () => { tab = id; draw(); table.reset(); } },
       label, h('span', { class: 'pill' }, store.orders.filter(test).length))));
     help.textContent = {
-      online: 'Buyers who chose to pay online and have not finished paying yet. Nothing to do: the order becomes Paid by itself once HitPay confirms.',
-      cash: 'Pickup: mark cash received when the buyer pays at the counter. Delivery: when whoever delivered hands the money in.',
+      online: 'Customers who chose to pay online and have not finished paying yet. Nothing to do: the order becomes Paid by itself once HitPay confirms.',
+      cash: 'Pickup: mark cash received when the customer pays at the counter. Delivery: when the courier or staff who delivered remits the cash.',
       refund: 'Cancelled or rejected orders that were paid. Return the money (online orders: refund in the HitPay dashboard), then record the reference or "cash".',
       paid: 'Paid and refunded orders from the live window.',
     }[tab];

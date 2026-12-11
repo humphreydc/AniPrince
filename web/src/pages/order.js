@@ -43,15 +43,15 @@ function actionsCard(ctx, o) {
     b.addEventListener('click', () => {
       if (m.reason) {
         promptDialog({
-          title: `${m.label}: ${o.orderNo}`, label: 'Reason (the buyer sees this)', multiline: true, danger: true, confirm: m.label,
+          title: `${m.label}: ${o.orderNo}`, label: 'Reason (the customer sees this)', multiline: true, danger: true, confirm: m.label,
           message: m.to === 'CANCELLED' && o.status !== 'PENDING' ? 'The sold goods go back on sale.' : 'The reserved goods go back on sale.',
           onConfirm: (reason) => ctx.api.changeStatus(o.id, m.to, reason), success: `Order ${STATUS[m.to].toLowerCase()}.`,
         });
       } else if (m.remit) {
         confirmDialog({
-          title: `Cash received from ${o.courierName ?? 'the courier'}`, confirm: 'Cash received',
+          title: `Cash remittance from ${o.courierName ?? 'the courier'}`, confirm: 'Confirm remittance',
           message: `Confirm ${o.courierName ?? 'the courier'} handed you ${peso(o.totalCentavos)} in cash for ${o.orderNo} (receipt ${o.paymentReceiptNo}). This completes the order.`,
-          onConfirm: () => ctx.api.changeStatus(o.id, m.to, null, { remit: true }), success: 'Cash confirmed. The order is complete.',
+          onConfirm: () => ctx.api.changeStatus(o.id, m.to, null, { remit: true }), success: 'Remittance confirmed. The order is complete.',
         });
       } else if (m.needsPaid && o.paymentStatus !== 'PAID') {
         confirmDialog({ title: 'Payment needed first', message: o.paymentMethod === 'CASH' ? 'Mark the cash as received before completing the order.' : 'This order is paid online. It becomes paid once HitPay confirms the payment.', confirm: 'OK' });
@@ -65,7 +65,7 @@ function actionsCard(ctx, o) {
   const left = o.status === 'PENDING' ? hoursLeft(o, store.settings.pendingLimitHours ?? 24) : null;
   return h('div', { class: 'card card-pad no-print' }, h('div', { class: 'spread' },
     h('div', h('h3', isOpen(o) ? 'Next step' : 'This order is closed'),
-      h('p', { class: 'muted small' }, left != null ? `Expires in ${Math.max(0, left).toFixed(1)} hours if not accepted.` : (o.rejectReason || o.cancelReason ? `Reason: ${o.rejectReason ?? o.cancelReason}` : '')), flag(o)),
+      h('p', { class: 'muted small' }, left != null ? `Expires in ${Math.max(0, left).toFixed(1)} hours if not confirmed.` : (o.rejectReason || o.cancelReason ? `Reason: ${o.rejectReason ?? o.cancelReason}` : '')), flag(o)),
     h('div', { class: 'row' }, ...buttons, ...pay,
       h('button', { class: 'secondary', onclick: () => printOrderReceipt(o) }, icon('print'), 'Order receipt'),
       o.paymentReceiptNo ? h('button', { class: 'secondary', onclick: () => printPaymentReceipt(o) }, icon('print'), 'Payment receipt') : null,
@@ -127,22 +127,22 @@ function itemsCard(o) {
 
 function buyerCard(o) {
   const a = o.deliveryAddress;
-  return h('div', { class: 'card card-pad' }, h('h2', { style: 'margin-bottom:10px' }, 'Buyer and fulfillment'),
+  return h('div', { class: 'card card-pad' }, h('h2', { style: 'margin-bottom:10px' }, 'Customer and fulfillment'),
     h('dl', { class: 'kv' },
-      h('dt', 'Buyer'), h('dd', o.buyerName, o.isBusiness ? [' ', badge('Business', 'b-blue')] : null),
+      h('dt', 'Customer'), h('dd', o.buyerName, o.isBusiness ? [' ', badge('Business', 'b-blue')] : null),
       o.businessName ? [h('dt', 'Business name'), h('dd', o.businessName)] : null,
       h('dt', 'Phone'), h('dd', o.buyerPhone ? h('a', { href: `tel:${o.buyerPhone}` }, o.buyerPhone) : '—'),
       h('dt', 'Fulfillment'), h('dd', fulfillmentText(o.fulfillment)),
       o.fulfillment === 'DELIVERY' && a ? [h('dt', 'Deliver to'), h('dd', [a.recipientName, a.phone, a.street, a.barangay, a.municipality, a.province].filter(Boolean).join(', '), a.notes ? h('span', { class: 'sub' }, a.notes) : null)]
-        : [h('dt', 'Pickup at'), h('dd', o.pickupAddress || store.settings.pickupAddress || 'The association')],
-      o.buyerNote ? [h('dt', 'Buyer note'), h('dd', o.buyerNote)] : null));
+        : [h('dt', 'Pickup at'), h('dd', o.pickupAddress || store.settings.pickupAddress || 'The co-op')],
+      o.buyerNote ? [h('dt', 'Customer note'), h('dd', o.buyerNote)] : null));
 }
 
 const DELIVERY = {
-  ASSIGNED: ['Waiting for pickup by courier', 'b-gray'],
-  PICKED_UP: ['Courier has it', 'b-blue'],
+  ASSIGNED: ['Assigned to courier', 'b-gray'],
+  PICKED_UP: ['Picked up by courier', 'b-blue'],
   DELIVERED: ['Delivered by courier', 'b-green'],
-  FAILED: ["Courier couldn't deliver", 'b-red'],
+  FAILED: ['Delivery failed', 'b-red'],
 };
 
 /** The courier's progress on a delivery order, as a badge (nothing when no courier). */
@@ -176,7 +176,7 @@ function courierCard(ctx, o) {
   if (!open) return h('div', { class: 'card card-pad' }, head, info);
   if (o.status === 'PENDING') {
     return h('div', { class: 'card card-pad' }, head,
-      h('p', { class: 'muted small' }, 'Accept the order first. Then pick a courier and they get the delivery in the app.'));
+      h('p', { class: 'muted small' }, 'Confirm the order first. Then pick a courier and they get the delivery in the app.'));
   }
   if (!couriers.length) {
     return h('div', { class: 'card card-pad' }, head, info,
@@ -196,7 +196,7 @@ function courierCard(ctx, o) {
   const remitted = o.cashRemittedAt
     ? h('p', { class: 'small muted' }, `Cash handed in, confirmed by ${o.cashRemittedByName ?? 'staff'} ${dateTime(o.cashRemittedAt)}.`)
     : (o.paymentMethod === 'CASH' && o.paidBy && o.paidBy === o.courierId
-      ? h('p', { class: 'small', style: 'margin-top:6px' }, `${o.courierName ?? 'The courier'} has the cash. When they hand it in, press Cash received from courier above.`) : null);
+      ? h('p', { class: 'small', style: 'margin-top:6px' }, `${o.courierName ?? 'The courier'} has the cash. When they remit it, press Confirm cash remittance above.`) : null);
   return h('div', { class: 'card card-pad no-print' }, head, info, hint, remitted,
     h('div', { class: 'row', style: 'margin-top:12px' }, pick, assign, remove));
 }

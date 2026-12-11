@@ -7,7 +7,7 @@ const logo = () => new URL('logo.png', document.baseURI).href;
 
 function header(title, no) {
   const s = store.settings;
-  return `<header><img src="${logo()}" alt=""><div><h1>AniPrince Farmers' Association</h1>
+  return `<header><img src="${logo()}" alt=""><div><h1>AniPrince Cooperative</h1>
     <div class="muted">${e(s.pickupAddress || '')}</div></div>
     <div style="margin-left:auto;text-align:right"><b>${e(title)}</b><br><span class="mono">${e(no ?? '—')}</span></div></header>`;
 }
@@ -17,11 +17,11 @@ function buyerBlock(o) {
   const where = o.fulfillment === 'DELIVERY' && addr
     ? [addr.recipientName, addr.phone, addr.street, addr.barangay, addr.municipality, addr.province].filter(Boolean).join(', ')
       + (addr.notes ? ` (${addr.notes})` : '')
-    : (o.pickupAddress || store.settings.pickupAddress || 'At the association');
+    : (o.pickupAddress || store.settings.pickupAddress || 'At the co-op');
   return `<div class="kv">
     <span>Order no.</span><span>${e(o.orderNo)}</span>
     <span>Date</span><span>${e(dateTime(o.placedAt))}</span>
-    <span>Buyer</span><span>${e(o.isBusiness && o.businessName ? `${o.businessName} (${o.buyerName})` : o.buyerName)}</span>
+    <span>Customer</span><span>${e(o.isBusiness && o.businessName ? `${o.businessName} (${o.buyerName})` : o.buyerName)}</span>
     <span>Phone</span><span>${e(o.buyerPhone ?? '')}</span>
     ${o.courierName ? `<span>Courier</span><span>${e(o.courierName)}${o.courierPhone ? ` · ${e(o.courierPhone)}` : ''}</span>` : ''}
     <span>Fulfillment</span><span>${e(FULFILLMENT[o.fulfillment] ?? '')} — ${e(where)}</span>
@@ -59,7 +59,7 @@ export function printPaymentReceipt(o) {
 export function printRefundReceipt(o) {
   printHtml(`Refund receipt ${o.refundReceiptNo}`,
     `${header('REFUND RECEIPT', o.refundReceiptNo)}<div class="kv">
-    <span>Order no.</span><span>${e(o.orderNo)}</span><span>Buyer</span><span>${e(o.buyerName)}</span>
+    <span>Order no.</span><span>${e(o.orderNo)}</span><span>Customer</span><span>${e(o.buyerName)}</span>
     <span>Amount</span><span><b>${peso(o.totalCentavos)}</b></span>
     <span>Method</span><span>${e(PAYMENT_METHOD[o.refundMethod] ?? o.refundMethod)}</span>
     <span>Reference</span><span>${e(o.refundReference)}</span>
@@ -72,8 +72,8 @@ export function printPayoutSlip(p) {
   const lines = (p.lines ?? []).map((l) => `<tr><td>${e(l.productName)}</td><td class="num">${units(l.quantityHundredths)} ${e(unitLabel(l.unit, units(l.quantityHundredths)))}</td>
     <td class="num">${peso(l.salesCentavos)}</td><td class="num">${peso(l.shareCentavos)}</td><td class="num">${peso(l.salesCentavos - l.shareCentavos)}</td></tr>`).join('');
   const adj = (p.adjustments ?? []).map((a) => `<tr><td colspan="4">Adjustment: ${e(a.reason)}</td><td class="num">${peso(a.amountCentavos)}</td></tr>`).join('');
-  printHtml(`Payout slip ${p.slipNo}`,
-    `${header('PAYOUT SLIP', p.slipNo)}<div class="kv">
+  printHtml(`Payout statement ${p.slipNo}`,
+    `${header('PAYOUT STATEMENT', p.slipNo)}<div class="kv">
     <span>Farmer</span><span>${e(p.farmerName)}${p.farmName ? ` — ${e(p.farmName)}` : ''}</span>
     <span>Week covered</span><span>${e(shortDay(p.weekStart))} to ${e(shortDay(p.weekEnd))}</span>
     <span>Method</span><span>${e(PAYMENT_METHOD[p.method] ?? p.method)}</span>
@@ -81,8 +81,8 @@ export function printPayoutSlip(p) {
     <span>Released</span><span>${e(dateTime(p.releasedAt))} by ${e(p.releasedByName ?? '')}</span></div>
     <table><thead><tr><th>Product</th><th class="num">Qty sold</th><th class="num">Sales</th><th class="num">Share</th><th class="num">Earnings</th></tr></thead>
     <tbody>${lines}${adj}
-    <tr><td colspan="4" class="num">Sales value</td><td class="num">${peso(p.salesValueCentavos)}</td></tr>
-    <tr><td colspan="4" class="num">Association share${p.shareRateBps != null ? ` (${percent(p.shareRateBps)})` : ''}</td><td class="num">-${peso(p.shareCentavos)}</td></tr>
+    <tr><td colspan="4" class="num">Gross sales</td><td class="num">${peso(p.salesValueCentavos)}</td></tr>
+    <tr><td colspan="4" class="num">Co-op commission${p.shareRateBps != null ? ` (${percent(p.shareRateBps)})` : ''}</td><td class="num">-${peso(p.shareCentavos)}</td></tr>
     ${p.adjustmentsCentavos ? `<tr><td colspan="4" class="num">Adjustments</td><td class="num">${peso(p.adjustmentsCentavos)}</td></tr>` : ''}
     <tr class="total"><td colspan="4" class="num">Earnings paid</td><td class="num">${peso(p.earningsCentavos)}</td></tr></tbody></table>
     <p class="muted" style="margin-top:20px">Received by: ______________________ &nbsp; Date: ____________</p>${footer()}`);

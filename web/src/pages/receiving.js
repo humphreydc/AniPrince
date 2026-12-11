@@ -1,4 +1,4 @@
-// Intake: goods received from farmers (spec section 5).
+// Receiving: goods received from farmers (spec section 5).
 import { collection, getDocs, limit, orderBy, query, where } from 'firebase/firestore';
 import { h, clear, pageHead, field, select, dataTable, run, toast, errorText } from '../ui/dom.js';
 import { store, on, farmers } from '../store.js';
@@ -7,7 +7,7 @@ import { CATEGORIES, UNITS, manilaDate, suggestedSellBy, toCentavos, toHundredth
 export function render(root, ctx) {
   const form = h('div', { class: 'card card-pad' });
   const history = h('div', { class: 'card' });
-  root.append(pageHead('Intake', 'Record goods a farmer brings in. The stock goes on sale in the app as soon as you save.'), form, h('div', { style: 'height:18px' }), history);
+  root.append(pageHead('Receiving', 'Record goods a farmer delivers to the co-op. The stock goes on sale in the app as soon as you save.'), form, h('div', { style: 'height:18px' }), history);
 
   const state = { farmerId: '', productId: 'NEW' };
   const offs = [on('users', () => { if (!form.dataset.dirty) drawForm(); }), on('products', () => { if (!form.dataset.dirty) drawForm(); })];
@@ -23,7 +23,7 @@ export function render(root, ctx) {
     const farmerSel = select([{ value: '', label: fs.length ? 'Choose a farmer…' : 'No farmer accounts yet' },
       ...fs.map((f) => ({ value: f.id, label: `${f.fullName} — ${f.farmProfile?.farmName ?? ''}` }))], state.farmerId,
     { onchange: (e) => { state.farmerId = e.target.value; state.productId = 'NEW'; delete form.dataset.dirty; drawForm(); loadHistory(); } });
-    const listingSel = select([{ value: 'NEW', label: '+ New listing' }, ...listings.map((p) => ({ value: p.id,
+    const listingSel = select([{ value: 'NEW', label: '+ New product' }, ...listings.map((p) => ({ value: p.id,
       label: `${p.name} (${p.packContents ?? p.unit}) · ${units(p.availableHundredths)} in stock${p.status === 'ARCHIVED' ? ' · archived' : ''}` }))],
     state.productId, { onchange: (e) => { state.productId = e.target.value; delete form.dataset.dirty; drawForm(); } });
 
@@ -42,7 +42,7 @@ export function render(root, ctx) {
     const agreedName = h('input', { maxlength: 100, value: farmer?.fullName ?? '' });
     const agreed = h('input', { type: 'checkbox' });
     const note = h('input', { maxlength: 200, placeholder: 'optional' });
-    const save = h('button', { type: 'submit', disabled: true }, 'Save intake');
+    const save = h('button', { type: 'submit', disabled: true }, 'Receive stock');
     const syncSave = () => { save.disabled = !(agreed.checked && agreedName.value.trim() && farmer); };
     agreed.addEventListener('change', syncSave);
     agreedName.addEventListener('input', syncSave);
@@ -80,7 +80,7 @@ export function render(root, ctx) {
           return;
         }
         try {
-          await run(save, () => ctx.api.recordIntake(input), 'Intake saved. The stock is on sale in the app.');
+          await run(save, () => ctx.api.recordIntake(input), 'Stock received. It is on sale in the app.');
         } catch {
           return; // run() showed the error
         }
@@ -92,12 +92,12 @@ export function render(root, ctx) {
     },
     h('div', { class: 'form-grid' },
       field('Farmer', farmerSel),
-      field('Add to', listingSel, farmer ? 'Add to an existing listing of this farmer, or create a new one.' : 'Choose the farmer first.')),
-    isNew ? h('fieldset', { style: 'border:1px solid var(--line-soft);border-radius:12px;padding:14px' }, h('legend', { class: 'small muted' }, 'New listing'),
+      field('Add to', listingSel, farmer ? 'Add to an existing product of this farmer, or create a new one.' : 'Choose the farmer first.')),
+    isNew ? h('fieldset', { style: 'border:1px solid var(--line-soft);border-radius:12px;padding:14px' }, h('legend', { class: 'small muted' }, 'New product'),
       h('div', { class: 'form-grid' },
         field('Product name', name), field('Category', category),
-        field('Sold by (unit)', unit, 'Buyers order whole units only'), field('Pack contents', pack, 'What one unit holds'),
-        field('Pack weight in grams', weight, 'Optional; used for the per-kg comparison'), field('Market price per kg (₱)', market, 'Optional; the app shows buyers the savings')))
+        field('Sold by (unit)', unit, 'Customers order whole units only'), field('Pack contents', pack, 'What one unit holds'),
+        field('Pack weight in grams', weight, 'Optional; used for the per-kg comparison'), field('Market price per kg (₱)', market, 'Optional; the app shows customers the savings')))
       : h('div', { class: 'banner info' }, `Adding stock to ${current?.name}. Current price ${peso(current?.priceCentavos ?? 0)}, ${units(current?.availableHundredths ?? 0)} in stock.`),
     h('div', { class: 'form-grid' },
       field('Quantity received (units)', qty, 'Count of packed units, after packing'),
@@ -105,7 +105,7 @@ export function render(root, ctx) {
       field('Sell-by date', sellBy, 'Suggested from the category; change it if needed'),
       field('Agreed price per unit (₱)', price),
       field('Bulk price per unit (₱)', bulk, 'Optional; must be lower than the price'),
-      field('Bulk minimum (units)', bulkMin, 'Any buyer ordering at least this many gets the bulk price'),
+      field('Bulk minimum (units)', bulkMin, 'Any customer ordering at least this many gets the bulk price'),
       field('Note', note)),
     h('div', { class: 'banner warn' }, h('label', { class: 'check' }, agreed,
       h('span', h('b', 'Farmer agreed'), ' to this price. The farmer\'s name is saved with the price record.')),
@@ -115,7 +115,7 @@ export function render(root, ctx) {
   }
 
   async function loadHistory() {
-    clear(history, h('div', { class: 'card-head' }, h('h2', 'Intake history'), h('span', { class: 'muted small' }, 'Loading…')));
+    clear(history, h('div', { class: 'card-head' }, h('h2', 'Receiving history'), h('span', { class: 'muted small' }, 'Loading…')));
     try {
       const q = state.farmerId
         ? query(collection(ctx.db, 'intakes'), where('farmerId', '==', state.farmerId))
@@ -125,20 +125,20 @@ export function render(root, ctx) {
       const table = dataTable({
         rows: list,
         search: { placeholder: 'Search product or farmer', text: (r) => `${r.productName} ${r.farmerName} ${r.recordedByName}` },
-        empty: 'No intake recorded yet.',
+        empty: 'No stock received yet.',
         columns: [
           { key: 'date', label: 'Received', render: (r) => [r.receivedDate, h('span', { class: 'sub' }, dateTime(r.recordedAt))], sort: (r) => r.receivedDate },
           { key: 'farmer', label: 'Farmer', render: (r) => r.farmerName, sort: (r) => r.farmerName },
-          { key: 'product', label: 'Product', render: (r) => [r.productName, r.newListing ? h('span', { class: 'sub' }, 'New listing') : null] },
+          { key: 'product', label: 'Product', render: (r) => [r.productName, r.newListing ? h('span', { class: 'sub' }, 'New product') : null] },
           { key: 'qty', label: 'Quantity', num: true, render: (r) => qtyText(r.quantityHundredths, r.unit), sort: (r) => r.quantityHundredths },
           { key: 'price', label: 'Agreed price', num: true, render: (r) => peso(r.agreedPriceCentavos) },
           { key: 'sellby', label: 'Sell by', render: (r) => r.sellByDate ?? '—' },
           { key: 'by', label: 'Recorded by', render: (r) => r.recordedByName },
         ],
       });
-      clear(history, h('div', { class: 'card-head' }, h('h2', state.farmerId ? `Intake history — ${farmers().find((f) => f.id === state.farmerId)?.fullName ?? ''}` : 'Recent intake'), table.searchBox), table.el);
+      clear(history, h('div', { class: 'card-head' }, h('h2', state.farmerId ? `Receiving history — ${farmers().find((f) => f.id === state.farmerId)?.fullName ?? ''}` : 'Recently received'), table.searchBox), table.el);
     } catch (e) {
-      clear(history, h('div', { class: 'card-head' }, h('h2', 'Intake history')), h('p', { class: 'empty' }, errorText(e)));
+      clear(history, h('div', { class: 'card-head' }, h('h2', 'Receiving history')), h('p', { class: 'empty' }, errorText(e)));
     }
   }
 

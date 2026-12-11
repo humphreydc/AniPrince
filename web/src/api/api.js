@@ -143,7 +143,7 @@ export function makeApi(F, db, getMe) {
     ]);
     const stock = prods.docs.map((d) => d.data()).filter((p) => p.availableHundredths > 0 || p.reservedHundredths > 0);
     const out = [];
-    if (stock.length) out.push(`still has stock at the association (${stock.map((p) => p.name).join(', ')})`);
+    if (stock.length) out.push(`still has stock at the co-op (${stock.map((p) => p.name).join(', ')})`);
     if (!unpaid.empty) out.push(`has ${unpaid.size} sold line(s) not yet paid out`);
     return out;
   }
@@ -214,8 +214,8 @@ export function makeApi(F, db, getMe) {
       let p;
       let before;
       if (productId) {
-        p = await mustGet(tx, pRef, 'Listing');
-        if (p.farmerId !== farmer.id) fail('That listing belongs to another farmer.');
+        p = await mustGet(tx, pRef, 'Product');
+        if (p.farmerId !== farmer.id) fail('That product belongs to another farmer.');
         before = { available: p.availableHundredths, reserved: p.reservedHundredths };
       } else {
         if (!listing?.name?.trim() || listing.name.trim().length < 2) fail('Enter the product name.');
@@ -268,7 +268,7 @@ export function makeApi(F, db, getMe) {
   async function editListing(productId, f) {
     const pRef = ref('products', productId);
     await F.runTransaction(db, async (tx) => {
-      const p = await mustGet(tx, pRef, 'Listing');
+      const p = await mustGet(tx, pRef, 'Product');
       if (!f.packContents?.trim()) fail('Enter what is in one unit (for example 1 kg).');
       const changes = {
         name: f.name.trim(), nameLower: f.name.trim().toLowerCase(), searchKeywords: keywords(f.name, f.category),
@@ -295,7 +295,7 @@ export function makeApi(F, db, getMe) {
     const m = me();
     const pRef = ref('products', productId);
     await F.runTransaction(db, async (tx) => {
-      const p = await mustGet(tx, pRef, 'Listing');
+      const p = await mustGet(tx, pRef, 'Product');
       if (p.priceCentavos === priceCentavos && (p.bulkPriceCentavos ?? null) === bulkPriceCentavos
         && (p.bulkMinHundredths ?? null) === bulkMinHundredths) fail('The price is the same as before.');
       const pc = newRef('priceChanges');
@@ -323,7 +323,7 @@ export function makeApi(F, db, getMe) {
     if (!reason?.trim()) fail('Give a reason.');
     const pRef = ref('products', productId);
     await F.runTransaction(db, async (tx) => {
-      const p = await mustGet(tx, pRef, 'Listing');
+      const p = await mustGet(tx, pRef, 'Product');
       const available = p.availableHundredths + deltaHundredths;
       if (available < 0) fail(`Only ${units(p.availableHundredths)} unit(s) are available; the rest is held by open orders.`);
       const after = { available, reserved: p.reservedHundredths };
@@ -344,7 +344,7 @@ export function makeApi(F, db, getMe) {
     const m = me();
     await F.runTransaction(db, async (tx) => {
       const pRef = ref('products', productId);
-      await mustGet(tx, pRef, 'Listing');
+      await mustGet(tx, pRef, 'Product');
       if (dataUrl) tx.set(ref('productPhotos', productId), { dataUrl, updatedBy: m.uid, updatedAt: now() });
       else tx.delete(ref('productPhotos', productId));
       tx.update(pRef, { photoUrls: thumbDataUrl ? [thumbDataUrl] : [], hasPhoto: !!dataUrl, updatedBy: m.uid, updatedAt: now() });
@@ -380,7 +380,7 @@ export function makeApi(F, db, getMe) {
         : staffMoves(o).find((x) => x.to === to);
       if (!move) fail(`This order is ${STATUS[o.status]?.toLowerCase()} and can't be moved to ${STATUS[to]?.toLowerCase()}. Someone may have changed it already.`);
       const why = reason?.trim() || null;
-      if ((to === 'REJECTED' || to === 'CANCELLED') && !why) fail('Give a reason. The buyer will see it.');
+      if ((to === 'REJECTED' || to === 'CANCELLED') && !why) fail('Give a reason. The customer will see it.');
       if (why && why.length > 300) fail('Keep the reason under 300 characters.');
       if (!system && !!move.remit !== !!remit) {
         fail(remit ? 'This order has no courier cash to confirm.' : 'Confirm the cash you received from the courier first.');
@@ -448,11 +448,11 @@ export function makeApi(F, db, getMe) {
       tx.update(oRef, fields);
       txnRecord(tx, orderId, o, txnTypeFor(to), to, paymentStatus, why);
       const msg = {
-        ACCEPTED: 'The association accepted your order and is preparing it.',
-        REJECTED: `Your order was not accepted: ${why}`,
+        ACCEPTED: 'The co-op confirmed your order and is preparing it.',
+        REJECTED: `Your order was declined: ${why}`,
         CANCELLED: `Your order was cancelled: ${why}`,
         OUT_FOR_DELIVERY: 'Your order is on its way.',
-        READY_FOR_PICKUP: 'Your order is ready for pickup at the association.',
+        READY_FOR_PICKUP: 'Your order is ready for pickup at the co-op.',
         COMPLETED: 'Your order is complete. Thank you!',
       }[to];
       notify(tx, o.buyerId, 'ORDER_STATUS', `Order ${o.orderNo}: ${STATUS[to]}`, msg, orderId);
@@ -465,7 +465,7 @@ export function makeApi(F, db, getMe) {
     let done = 0;
     for (const o of orders) {
       try {
-        await changeStatus(o.id, 'CANCELLED', `Not accepted within ${limitHours} hours`, { system: true });
+        await changeStatus(o.id, 'CANCELLED', `Not confirmed within ${limitHours} hours`, { system: true });
         done++;
       } catch (e) {
         // Someone else moved it first; nothing to do.
@@ -508,7 +508,7 @@ export function makeApi(F, db, getMe) {
     return paymentChange(orderId, (o) => {
       if (o.paymentMethod !== 'CASH') fail('This order is paid online, not in cash.');
       if (o.paymentStatus !== 'UNPAID') fail('This order is not waiting for cash.');
-      if (['REJECTED', 'CANCELLED', 'PENDING'].includes(o.status)) fail('Accept the order before taking cash.');
+      if (['REJECTED', 'CANCELLED', 'PENDING'].includes(o.status)) fail('Confirm the order before taking cash.');
     }, {
       counter: 'PR', txn: 'PAYMENT_RECEIVED', action: 'CASH_RECEIVED',
       fields: (o, no) => ({ paymentStatus: 'PAID', paymentReceiptNo: no, paidAt: now(), paidBy: m.uid, paidByName: m.name }),
@@ -585,7 +585,7 @@ export function makeApi(F, db, getMe) {
           'updatedBy', m.uid, 'updatedAt', now());
       }
       notify(tx, farmer.id, 'PAYOUT', 'Payout released',
-        `Your payout for ${weekStart} to ${weekEnd} was released by ${method === 'GCASH' ? 'GCash' : 'cash'}. Slip ${slipNo}.`);
+        `Your payout for ${weekStart} to ${weekEnd} was released by ${method === 'GCASH' ? 'GCash' : 'cash'}. Statement ${slipNo}.`);
       audit(tx, 'PAYOUT_RELEASED', `payouts/${pRef.id}`, null, { farmer: farmer.fullName, amount: sum.earningsCentavos, slipNo });
       return { id: pRef.id, slipNo };
     });
@@ -606,7 +606,7 @@ export function makeApi(F, db, getMe) {
       const o = await mustGet(tx, oRef, 'Order');
       if (o.fulfillment !== 'DELIVERY') fail('Only delivery orders get a courier.');
       if (!OPEN.includes(o.status)) fail('This order is closed.');
-      if (courier && o.status === 'PENDING') fail('Accept the order first. Couriers only get accepted orders.');
+      if (courier && o.status === 'PENDING') fail('Confirm the order first. Couriers only get confirmed orders.');
       if (courier) {
         const c = await mustGet(tx, ref('users', courier.id), 'Courier');
         if (c.role !== 'COURIER') fail('That account is not a courier.');

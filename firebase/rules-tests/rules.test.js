@@ -152,7 +152,7 @@ describe('accounts and roles', () => {
     await assertFails(placeOrder(as(GONE), GONE, [{ productId: await firstProductId(), units: 1 }]));
   });
 
-  it('will not deactivate a farmer who still has stock at the association', async () => {
+  it('will not deactivate a farmer who still has stock at the co-op', async () => {
     await listTomatoes();
     await assert.rejects(api(STAFF).setActive(FARMER, false, await profile(FARMER)), /still has stock/);
     await assertSucceeds(api(STAFF).setActive(OTHER_FARMER, false, await profile(OTHER_FARMER)));
@@ -323,7 +323,7 @@ describe('checkout (one order per cart)', () => {
     await assertFails(placeOrder(as(BUYER), BUYER, [{ productId: t, units: 1.5 }], { force: true }));
   });
 
-  it('refuses delivery when the association has turned it off', async () => {
+  it('refuses delivery when the co-op has turned it off', async () => {
     const t = await listTomatoes(5);
     await api(ADMIN, 'Ana', 'ADMIN').saveSettings({ ...(await peek('settings/main')), deliveryEnabled: false });
     await assertFails(placeOrder(as(BUYER), BUYER, [{ productId: t, units: 1 }], { fulfillment: 'DELIVERY', force: true }));
@@ -709,7 +709,7 @@ describe('couriers', () => {
   it('flows: accept, courier picks up (on its way), delivered & paid, staff confirm the cash and complete', async () => {
     const t = await listTomatoes(50);
     const { orderId } = await placeOrder(as(BUYER), BUYER, [{ productId: t, units: 2 }], { fulfillment: 'DELIVERY' });
-    await assert.rejects(api(STAFF, 'Sam Staff').assignCourier(orderId, courier(COURIER)), /Accept the order first/);
+    await assert.rejects(api(STAFF, 'Sam Staff').assignCourier(orderId, courier(COURIER)), /Confirm the order first/);
     const sdb = as(STAFF);
     await assertFails(updateDoc(doc(sdb, 'orders', orderId), { courierId: COURIER, courierName: 'Carlo Rider', courierAssignedAt: serverTimestamp(),
       deliveryStatus: 'ASSIGNED', updatedAt: serverTimestamp(), updatedBy: STAFF }));

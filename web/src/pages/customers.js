@@ -21,7 +21,7 @@ export function render(root, ctx) {
     ],
   });
   const count = (id) => store.orders.filter((o) => o.buyerId === id).length;
-  root.append(pageHead('Customers', 'Buyers who signed up in the app. Deactivated accounts cannot sign in or order; their history stays.'),
+  root.append(pageHead('Customers', 'Customers who signed up in the app. Deactivated accounts cannot sign in or order; their history stays.'),
     h('div', { class: 'card' }, h('div', { class: 'card-head' }, table.searchBox), table.el));
   const draw = () => table.update(store.users.filter((u) => u.role === 'CUSTOMER' || u.role === 'BUSINESS_BUYER'));
   draw();

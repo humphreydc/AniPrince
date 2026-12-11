@@ -9,7 +9,7 @@ import { h, clear, icon, toast, errorText, field } from './ui/dom.js';
 import { overdue, peso } from './domain/core.js';
 
 import * as dashboard from './pages/dashboard.js';
-import * as intake from './pages/intake.js';
+import * as receiving from './pages/receiving.js';
 import * as products from './pages/products.js';
 import * as orders from './pages/orders.js';
 import * as order from './pages/order.js';
@@ -26,28 +26,33 @@ import * as couriers from './pages/couriers.js';
 import * as reviews from './pages/reviews.js';
 import * as community from './pages/community.js';
 
+// Sections follow the usual commerce admin layout (see docs/TERMINOLOGY.md).
 const NAV = [
-  { group: 'Today' },
+  { group: 'Overview' },
   { path: 'dashboard', label: 'Dashboard', icon: 'dashboard', page: dashboard },
+  { group: 'Sales' },
   { path: 'orders', label: 'Orders', icon: 'orders', page: orders, count: () => store.orders.filter((o) => o.status === 'PENDING').length },
-  { path: 'payments', label: 'Payments', icon: 'payments', page: payments,
+  { path: 'payments', label: 'Payments & refunds', icon: 'payments', page: payments,
     count: () => store.orders.filter((o) => o.paymentStatus === 'REFUND_PENDING').length },
-  { group: 'Goods' },
-  { path: 'intake', label: 'Intake', icon: 'intake', page: intake },
+  { group: 'Inventory' },
+  { path: 'receiving', label: 'Receiving', icon: 'intake', page: receiving },
   { path: 'products', label: 'Products', icon: 'products', page: products },
-  { path: 'unsold', label: 'Unsold goods', icon: 'unsold', page: unsold },
-  { path: 'reviews', label: 'Reviews', icon: 'reviews', page: reviews },
-  { path: 'community', label: 'Community', icon: 'community', page: community, count: () => store.communityReports.length },
-  { group: 'People and money' },
+  { path: 'unsold', label: 'Expiring stock', icon: 'unsold', page: unsold },
+  { group: 'Finance' },
   { path: 'payouts', label: 'Payouts', icon: 'payouts', page: payouts },
   { path: 'donations', label: 'Donations', icon: 'donations', page: donations },
+  { group: 'People' },
   { path: 'farmers', label: 'Farmers', icon: 'farmers', page: farmers },
   { path: 'customers', label: 'Customers', icon: 'customers', page: customers },
   { path: 'couriers', label: 'Couriers', icon: 'couriers', page: couriers },
+  { group: 'Engagement' },
+  { path: 'reviews', label: 'Reviews', icon: 'reviews', page: reviews },
+  { path: 'community', label: 'Community', icon: 'community', page: community, count: () => store.communityReports.length },
+  { group: 'Analytics' },
   { path: 'reports', label: 'Reports', icon: 'reports', page: reports },
-  { group: 'Admin', admin: true },
+  { group: 'Administration', admin: true },
   { path: 'settings', label: 'Settings', icon: 'settings', page: settings, admin: true },
-  { path: 'staff', label: 'Staff', icon: 'staff', page: staff, admin: true },
+  { path: 'staff', label: 'Staff accounts', icon: 'staff', page: staff, admin: true },
 ];
 
 const appEl = document.getElementById('app');
@@ -78,7 +83,7 @@ async function boot() {
         return;
       }
       if (p.active === false) {
-        showLogin(fb, { error: 'This account has been deactivated. Ask the association admin.' });
+        showLogin(fb, { error: 'This account has been deactivated. Ask the co-op admin.' });
         await signOut(fb.auth);
         return;
       }
@@ -117,7 +122,7 @@ function showLogin(fb, { error, uid } = {}) {
       }
     },
   },
-  h('div', { class: 'login-head' }, h('h1', 'Staff sign-in'), h('p', { class: 'muted' }, 'For association staff and admins.')),
+  h('div', { class: 'login-head' }, h('h1', 'Staff sign-in'), h('p', { class: 'muted' }, 'For co-op staff and admins.')),
   msg, field('Email', email), field('Password', password), submit,
   h('button', { type: 'button', class: 'link', onclick: async () => {
     if (!email.value.trim()) { msg.className = 'banner info'; msg.textContent = 'Type your email first, then tap Forgot password.'; return; }
@@ -127,7 +132,7 @@ function showLogin(fb, { error, uid } = {}) {
   } }, 'Forgot password?'));
   clear(appEl, h('div', { class: 'login' },
     h('div', { class: 'hero' }, h('div', h('img', { src: 'logo.png', alt: 'AniPrince' }),
-      h('h1', 'AniPrince Association'), h('p', 'Intake, listings, orders, payments and farmer payouts, in one place. Everything you do here shows up in the AniPrince app right away.'))),
+      h('h1', 'AniPrince Cooperative'), h('p', 'Receiving, products, orders, payments and farmer payouts, in one place. Everything you do here shows up in the AniPrince app right away.'))),
     h('div', { class: 'panel' }, form)));
   setTimeout(() => email.focus(), 30);
 }
@@ -175,7 +180,7 @@ function startApp() {
   contentEl = h('main', { class: 'content', id: 'content' });
   shellEl = h('div', { class: 'shell' },
     h('aside', { class: 'sidebar' },
-      h('div', { class: 'brand' }, h('img', { src: 'logo.png', alt: '' }), h('div', h('b', 'AniPrince'), h('span', 'Association website'))),
+      h('div', { class: 'brand' }, h('img', { src: 'logo.png', alt: '' }), h('div', h('b', 'AniPrince'), h('span', 'Staff website'))),
       navEl,
       h('div', { class: 'me' }, h('b', ctx.me.name), h('span', `${isAdmin ? 'Admin' : 'Staff'} · ${ctx.me.email ?? ''}`),
         h('button', { class: 'secondary small', onclick: () => signOut(ctx.auth) }, 'Sign out'))),
@@ -273,7 +278,7 @@ function watchCourierUpdates() {
         const text = o.deliveryStatus === 'PICKED_UP' && (before[0] !== 'PICKED_UP' || before[2] !== String(o.deliveryAttempt ?? 1))
           ? `${who} picked up ${o.orderNo}. It is on its way${(o.deliveryAttempt ?? 1) > 1 ? ` (attempt ${o.deliveryAttempt})` : ''}.`
           : o.deliveryStatus === 'DELIVERED' && o.paymentMethod === 'CASH' && o.paymentStatus === 'PAID' && before[1] !== 'PAID'
-            ? `${who} delivered ${o.orderNo} and collected ${peso(o.totalCentavos)} in cash.`
+            ? `${who} delivered ${o.orderNo} and collected ${peso(o.totalCentavos)} cash on delivery.`
             : o.deliveryStatus === 'DELIVERED' && before[0] !== 'DELIVERED' ? `${who} delivered ${o.orderNo}.`
               : o.deliveryStatus === 'FAILED' && before[0] !== 'FAILED' ? `${who} couldn't deliver ${o.orderNo}: ${o.deliveryNote ?? ''}` : null;
         if (text) toast(text, o.deliveryStatus === 'FAILED' ? 'error' : 'ok');

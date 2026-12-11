@@ -5,8 +5,8 @@ import { deliveryBadge } from './order.js';
 import { STATUS, PAYMENT_STATUS, ago, dateTime, hoursLeft, manilaDate, peso, toCsv, toDate, orderLines, units } from '../domain/core.js';
 
 const TABS = [
-  ['ALL', 'All'], ['PENDING', 'Pending'], ['ACCEPTED', 'Accepted'], ['OUT_FOR_DELIVERY', 'Out for delivery'],
-  ['READY_FOR_PICKUP', 'Ready for pickup'], ['COMPLETED', 'Completed'], ['REJECTED', 'Rejected'], ['CANCELLED', 'Cancelled'],
+  ['ALL', 'All'], ['PENDING', 'Pending'], ['ACCEPTED', 'Confirmed'], ['OUT_FOR_DELIVERY', 'Out for delivery'],
+  ['READY_FOR_PICKUP', 'Ready for pickup'], ['COMPLETED', 'Completed'], ['REJECTED', 'Declined'], ['CANCELLED', 'Cancelled'],
 ];
 
 let saved = { tab: 'PENDING', payment: '', method: '', fulfillment: '', from: '', to: '' };
@@ -16,14 +16,14 @@ export function render(root) {
   const tabs = h('div', { class: 'tabs' });
   const filterBar = h('div', { class: 'filters' });
   const table = dataTable({
-    search: { placeholder: 'Order no., buyer, courier or payment ref.', text: (o) => `${o.orderNo} ${o.orderReceiptNo ?? ''} ${o.buyerName} ${o.businessName ?? ''} ${o.paymentReference ?? ''} ${o.buyerPhone ?? ''} ${o.courierName ?? ''}` },
+    search: { placeholder: 'Order no., customer, courier or payment ref.', text: (o) => `${o.orderNo} ${o.orderReceiptNo ?? ''} ${o.buyerName} ${o.businessName ?? ''} ${o.paymentReference ?? ''} ${o.buyerPhone ?? ''} ${o.courierName ?? ''}` },
     empty: 'No orders here.',
     onRow: (o) => { location.hash = `#/order/${o.id}`; },
     sort: { key: 'placed', dir: -1 },
     columns: [
       { key: 'no', label: 'Order', sort: (o) => o.orderNo, render: (o) => [h('b', o.orderNo), h('span', { class: 'sub' }, `${o.itemCount ?? orderLines(o).length} item(s)`)] },
       { key: 'placed', label: 'Placed', sort: (o) => toDate(o.placedAt)?.getTime() ?? 0, render: (o) => [dateTime(o.placedAt), h('span', { class: 'sub' }, ago(o.placedAt))] },
-      { key: 'buyer', label: 'Buyer', sort: (o) => o.buyerName, render: (o) => [o.buyerName, o.isBusiness && o.businessName ? h('span', { class: 'sub' }, o.businessName) : null] },
+      { key: 'buyer', label: 'Customer', sort: (o) => o.buyerName, render: (o) => [o.buyerName, o.isBusiness && o.businessName ? h('span', { class: 'sub' }, o.businessName) : null] },
       { key: 'ful', label: 'Fulfillment', render: (o) => fulfillmentText(o.fulfillment) },
       { key: 'total', label: 'Total', num: true, sort: (o) => o.totalCentavos, render: (o) => peso(o.totalCentavos) },
       { key: 'pay', label: 'Payment', render: (o) => [paymentBadge(o.paymentStatus), h('span', { class: 'sub' }, methodText(o.paymentMethod))] },
@@ -62,7 +62,7 @@ export function render(root) {
     const rows = table.rows();
     download(`aniprince-orders-${manilaDate()}.csv`, toCsv(rows, [
       { label: 'Order no.', value: (o) => o.orderNo }, { label: 'Order receipt', value: (o) => o.orderReceiptNo ?? '' },
-      { label: 'Placed', value: (o) => dateTime(o.placedAt) }, { label: 'Buyer', value: (o) => o.buyerName },
+      { label: 'Placed', value: (o) => dateTime(o.placedAt) }, { label: 'Customer', value: (o) => o.buyerName },
       { label: 'Business', value: (o) => o.businessName ?? '' }, { label: 'Phone', value: (o) => o.buyerPhone ?? '' },
       { label: 'Fulfillment', value: (o) => fulfillmentText(o.fulfillment) }, { label: 'Status', value: (o) => STATUS[o.status] },
       { label: 'Payment method', value: (o) => methodText(o.paymentMethod) }, { label: 'Payment status', value: (o) => PAYMENT_STATUS[o.paymentStatus] },
@@ -83,7 +83,7 @@ export function render(root) {
 export function flag(o) {
   if (o.status === 'PENDING') {
     const left = hoursLeft(o, store.settings.pendingLimitHours ?? 24);
-    if (left != null && left < 3) return h('span', { class: 'sub flag' }, left <= 0 ? 'Past the time limit' : `${left.toFixed(1)} h left to accept`);
+    if (left != null && left < 3) return h('span', { class: 'sub flag' }, left <= 0 ? 'Past the time limit' : `${left.toFixed(1)} h left to confirm`);
   }
   if (o.status === 'READY_FOR_PICKUP' && toDate(o.dispatchedAt) && Date.now() - toDate(o.dispatchedAt).getTime() > 24 * 3600 * 1000) {
     return h('span', { class: 'sub flag warn' }, `Waiting ${ago(o.dispatchedAt).replace(' ago', '')}`);
