@@ -189,7 +189,10 @@
                 android:orientation="horizontal"
                 android:background="@drawable/bg_card"
                 android:tag="card"
-                android:padding="8dp">
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp">
 
                 <LinearLayout
                     android:id="@+id/catVegetables"
@@ -200,15 +203,17 @@
                     android:gravity="center"
                     android:clickable="true"
                     android:focusable="true"
-                    android:background="?attr/selectableItemBackground"
-                    android:padding="8dp">
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:padding="6dp">
 
                     <ImageView
-                        android:layout_width="52dp"
-                        android:layout_height="52dp"
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
                         android:src="@drawable/ic_cat_vegetables"
                         android:background="@drawable/bg_circle_light"
-                        android:padding="13dp"
+                        android:backgroundTint="@color/leaf_tint"
+                        app:tint="@color/leaf"
+                        android:padding="15dp"
                         android:importantForAccessibility="no" />
 
                     <TextView
@@ -216,8 +221,9 @@
                         android:layout_height="wrap_content"
                         android:text="@string/buyer_vegetables"
                         android:textColor="@color/ink"
-                        android:textSize="12sp"
-                        android:layout_marginTop="6dp"
+                        android:textSize="12.5sp"
+                        android:fontFamily="@font/figtree_medium"
+                        android:layout_marginTop="8dp"
                         android:gravity="center" />
                 </LinearLayout>
 
@@ -230,15 +236,17 @@
                     android:gravity="center"
                     android:clickable="true"
                     android:focusable="true"
-                    android:background="?attr/selectableItemBackground"
-                    android:padding="8dp">
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:padding="6dp">
 
                     <ImageView
-                        android:layout_width="52dp"
-                        android:layout_height="52dp"
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
                         android:src="@drawable/ic_cat_fruits"
                         android:background="@drawable/bg_circle_light"
-                        android:padding="13dp"
+                        android:backgroundTint="@color/clay_tint"
+                        app:tint="@color/clay"
+                        android:padding="15dp"
                         android:importantForAccessibility="no" />
 
                     <TextView
@@ -246,8 +254,9 @@
                         android:layout_height="wrap_content"
                         android:text="@string/buyer_fruits"
                         android:textColor="@color/ink"
-                        android:textSize="12sp"
-                        android:layout_marginTop="6dp"
+                        android:textSize="12.5sp"
+                        android:fontFamily="@font/figtree_medium"
+                        android:layout_marginTop="8dp"
                         android:gravity="center" />
                 </LinearLayout>
 
@@ -260,15 +269,17 @@
                     android:gravity="center"
                     android:clickable="true"
                     android:focusable="true"
-                    android:background="?attr/selectableItemBackground"
-                    android:padding="8dp">
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:padding="6dp">
 
                     <ImageView
-                        android:layout_width="52dp"
-                        android:layout_height="52dp"
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
                         android:src="@drawable/ic_cat_grains"
                         android:background="@drawable/bg_circle_light"
-                        android:padding="13dp"
+                        android:backgroundTint="@color/gold_tint"
+                        app:tint="@color/gold_ink"
+                        android:padding="15dp"
                         android:importantForAccessibility="no" />
 
                     <TextView
@@ -276,8 +287,9 @@
                         android:layout_height="wrap_content"
                         android:text="@string/buyer_grains"
                         android:textColor="@color/ink"
-                        android:textSize="12sp"
-                        android:layout_marginTop="6dp"
+                        android:textSize="12.5sp"
+                        android:fontFamily="@font/figtree_medium"
+                        android:layout_marginTop="8dp"
                         android:gravity="center" />
                 </LinearLayout>
 
@@ -290,15 +302,17 @@
                     android:gravity="center"
                     android:clickable="true"
                     android:focusable="true"
-                    android:background="?attr/selectableItemBackground"
-                    android:padding="8dp">
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:padding="6dp">
 
                     <ImageView
-                        android:layout_width="52dp"
-                        android:layout_height="52dp"
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
                         android:src="@drawable/ic_cat_root_crops"
                         android:background="@drawable/bg_circle_light"
-                        android:padding="13dp"
+                        android:backgroundTint="@color/root_tint"
+                        app:tint="@color/root_ink"
+                        android:padding="15dp"
                         android:importantForAccessibility="no" />
 
                     <TextView
@@ -306,8 +320,9 @@
                         android:layout_height="wrap_content"
                         android:text="@string/buyer_root_crops"
                         android:textColor="@color/ink"
-                        android:textSize="12sp"
-                        android:layout_marginTop="6dp"
+                        android:textSize="12.5sp"
+                        android:fontFamily="@font/figtree_medium"
+                        android:layout_marginTop="8dp"
                         android:gravity="center" />
                 </LinearLayout>
             </LinearLayout>
