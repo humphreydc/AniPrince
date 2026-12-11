@@ -43,12 +43,14 @@ export async function render(view, { anchor }) {
       h('div', { class: 'section-head' }, h('div',
         h('span', { class: 'eyebrow' }, icon('list'), t('howEyebrow')),
         h('h2', t('howTitle')), h('p', t('howSub')))),
-      h('div', { class: 'grid-4 steps' }, [
-        ['agriculture', 'leaf', 'how1'], ['store', 'gold', 'how2'], ['cart', 'clay', 'how3'], ['truck', 'info', 'how4'],
-      ].map(([ic, tone, k], i) => h('div', { class: 'card step' },
-        h('span', { class: `tone ${tone}` }, icon(ic)),
-        h('span', { class: 'step-no' }, t('stepNo', i + 1)),
-        h('h3', t(`${k}Title`)), h('p', t(`${k}Body`))))))),
+      // A numbered path from the farm to the buyer: one icon per step on a dashed line.
+      h('ol', { class: 'howpath' }, [
+        ['cat_basket', 'how1'], ['store', 'how2'], ['cart', 'how3'], ['truck', 'how4'],
+      ].map(([ic, k], i) => h('li', { class: 'tl-step' },
+        h('div', { class: 'tl-mark', 'aria-hidden': 'true' }, h('span', { class: 'tl-icon' }, icon(ic)), h('span', { class: 'tl-no' }, String(i + 1))),
+        h('div', { class: 'tl-text' },
+          h('h3', t(`${k}Title`)), h('p', t(`${k}Body`)),
+          h('span', { class: 'tl-chip' }, icon('check'), t(`${k}Chip`)))))))),
 
     // how it helps farmers
     h('section', { class: 'section' }, h('div', { class: 'wrap split' },

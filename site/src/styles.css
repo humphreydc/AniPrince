@@ -259,9 +259,38 @@ main:focus { outline: none; }
 .tone.clay { background: var(--clay-tint); color: var(--clay); }
 .tone.root { background: var(--root-tint); color: var(--root-ink); }
 .tone.info { background: var(--info-tint); color: var(--info); }
-.steps { counter-reset: step; }
-.step { position: relative; padding-top: 4px; }
-.step-no { font-family: var(--display); font-size: 15px; color: var(--gold-ink); font-weight: 600; display: block; margin-bottom: 8px; }
+/* How it works: four numbered stops on a dashed path (across on wide screens, down on phones). */
+.howpath { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px; }
+.tl-step { position: relative; }
+.tl-step:not(:last-child)::before {
+  content: ''; position: absolute; top: 33px; left: 84px; right: -26px; border-top: 2px dashed #d3c6a8;
+}
+.tl-mark { position: relative; width: 68px; height: 68px; margin-bottom: 22px; }
+.tl-icon {
+  width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--leaf); color: #fff;
+}
+.tl-icon .ic { width: 32px; height: 32px; }
+.tl-no {
+  position: absolute; top: -6px; right: -8px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--gold); color: #2b1c04; font-family: var(--display); font-size: 14px; font-weight: 600; border: 3px solid var(--sand);
+}
+.tl-step h3 { font-family: var(--display); font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+.tl-step p { color: var(--muted); font-size: 15px; }
+.tl-chip {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; padding: 5px 12px 5px 9px; border-radius: 999px;
+  background: #fff; border: 1px solid var(--line); color: var(--leaf); font-size: 13px; font-weight: 600; white-space: nowrap;
+}
+.tl-chip .ic { width: 15px; height: 15px; }
+@media (max-width: 960px) {
+  .howpath { grid-template-columns: 1fr; gap: 30px; }
+  .tl-step { display: grid; grid-template-columns: 56px 1fr; column-gap: 18px; }
+  .tl-step:not(:last-child)::before { top: 64px; bottom: -26px; left: 27px; right: auto; border-top: 0; border-left: 2px dashed #d3c6a8; }
+  .tl-mark, .tl-icon { width: 56px; height: 56px; }
+  .tl-icon .ic { width: 26px; height: 26px; }
+  .tl-mark { margin-bottom: 0; }
+  .tl-step h3 { font-size: 18px; margin-top: 4px; }
+}
 
 /* split photo sections */
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
