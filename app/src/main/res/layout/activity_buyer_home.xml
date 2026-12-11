@@ -183,44 +183,133 @@
                 android:layout_marginTop="0dp"
                 android:layout_marginBottom="8dp" />
 
-            <!-- Categories: a 2 x 2 grid of flat tiles (filled in by BuyerHomeActivity.bindCategories). -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:baselineAligned="false"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:background="@drawable/bg_card"
+                android:tag="card"
+                android:padding="8dp">
 
-                <include
+                <LinearLayout
                     android:id="@+id/catVegetables"
-                    layout="@layout/item_home_category" />
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="?attr/selectableItemBackground"
+                    android:padding="8dp">
 
-                <Space
-                    android:layout_width="10dp"
-                    android:layout_height="0dp" />
+                    <ImageView
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:src="@drawable/ic_cat_vegetables"
+                        android:background="@drawable/bg_circle_light"
+                        android:padding="13dp"
+                        android:importantForAccessibility="no" />
 
-                <include
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/buyer_vegetables"
+                        android:textColor="@color/ink"
+                        android:textSize="12sp"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center" />
+                </LinearLayout>
+
+                <LinearLayout
                     android:id="@+id/catFruits"
-                    layout="@layout/item_home_category" />
-            </LinearLayout>
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="?attr/selectableItemBackground"
+                    android:padding="8dp">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:baselineAligned="false"
-                android:orientation="horizontal">
+                    <ImageView
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:src="@drawable/ic_cat_fruits"
+                        android:background="@drawable/bg_circle_light"
+                        android:padding="13dp"
+                        android:importantForAccessibility="no" />
 
-                <include
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/buyer_fruits"
+                        android:textColor="@color/ink"
+                        android:textSize="12sp"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center" />
+                </LinearLayout>
+
+                <LinearLayout
                     android:id="@+id/catGrains"
-                    layout="@layout/item_home_category" />
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="?attr/selectableItemBackground"
+                    android:padding="8dp">
 
-                <Space
-                    android:layout_width="10dp"
-                    android:layout_height="0dp" />
+                    <ImageView
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:src="@drawable/ic_cat_grains"
+                        android:background="@drawable/bg_circle_light"
+                        android:padding="13dp"
+                        android:importantForAccessibility="no" />
 
-                <include
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/buyer_grains"
+                        android:textColor="@color/ink"
+                        android:textSize="12sp"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center" />
+                </LinearLayout>
+
+                <LinearLayout
                     android:id="@+id/catRootCrops"
-                    layout="@layout/item_home_category" />
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="?attr/selectableItemBackground"
+                    android:padding="8dp">
+
+                    <ImageView
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:src="@drawable/ic_cat_root_crops"
+                        android:background="@drawable/bg_circle_light"
+                        android:padding="13dp"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/buyer_root_crops"
+                        android:textColor="@color/ink"
+                        android:textSize="12sp"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center" />
+                </LinearLayout>
             </LinearLayout>
 
             <!-- Donation entry: one quiet row between the categories and the products. -->

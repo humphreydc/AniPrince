@@ -804,12 +804,4 @@
     <string name="farmer_profile_products">Products</string>
     <string name="farmer_profile_gone">This farmer has no products listed right now.</string>
     <string name="product_detail_farmer_more">View %1$s\'s profile</string>
-    <string name="buyer_cat_blurb_vegetables">Picked this week</string>
-    <string name="buyer_cat_blurb_fruits">Sweet and in season</string>
-    <string name="buyer_cat_blurb_grains">Rice and corn by the sack</string>
-    <string name="buyer_cat_blurb_root_crops">Kamote, gabi and more</string>
-    <string name="buyer_cat_on_sale">%1$d on sale</string>
-    <string name="buyer_cat_on_sale_one">1 on sale</string>
-    <string name="buyer_cat_soon">Coming soon</string>
-    <string name="buyer_cat_browse">Browse</string>
 </resources>

@@ -658,12 +658,4 @@
     <string name="farmer_profile_products">Mga produkto</string>
     <string name="farmer_profile_gone">Walang nakalistang produkto ang magsasakang ito ngayon.</string>
     <string name="product_detail_farmer_more">Tingnan ang profile ni %1$s</string>
-    <string name="buyer_cat_blurb_vegetables">Inani ngayong linggo</string>
-    <string name="buyer_cat_blurb_fruits">Matamis at napapanahon</string>
-    <string name="buyer_cat_blurb_grains">Bigas at mais, kada sako</string>
-    <string name="buyer_cat_blurb_root_crops">Kamote, gabi at iba pa</string>
-    <string name="buyer_cat_on_sale">%1$d mabibili</string>
-    <string name="buyer_cat_on_sale_one">1 mabibili</string>
-    <string name="buyer_cat_soon">Paparating pa</string>
-    <string name="buyer_cat_browse">Tingnan</string>
 </resources>

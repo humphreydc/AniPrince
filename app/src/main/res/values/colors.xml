@@ -47,8 +47,6 @@
     <!-- Category tiles behind product icons when there is no photo. -->
     <color name="root_tint">#FFF6EEE6</color>
     <color name="root_ink">#FF8A5A3C</color>
-    <!-- Dark icon on the gold Grains circle (white is too faint on gold). -->
-    <color name="on_gold">#FF3A2706</color>
     <color name="leaf_pressed">#FFDCE9D3</color>
     <color name="scrim_light">#33FFFFFF</color>
 </resources>
