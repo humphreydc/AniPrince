@@ -10,7 +10,7 @@ same Firestore data and rules as the app, so an account, cart or order is the sa
 - English and Tagalog: every shown string is in `src/strings/en.js` and `src/strings/tl.js`
   (`npm test` checks they match).
 - Same look as the app: Figtree + Fraunces, the app's colours and vector icons, flat white cards.
-- Staff work stays on the association website (`web/` on the `website` branch, published at
+- Staff work stays on the staff website (`web/` on the `website` branch, published at
   `admin/`). The footer and the staff account menu link there as "Admin".
 
 ## Run it locally
