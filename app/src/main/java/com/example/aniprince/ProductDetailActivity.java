@@ -92,7 +92,7 @@ public class ProductDetailActivity extends BaseActivity {
             more.setVisibility(showMore ? View.VISIBLE : View.GONE);
             if (showMore) {
                 more.setText(getString(R.string.product_detail_farmer_more, who));
-                more.setOnClickListener(v -> BrowseActivity.openFarmer(this, p.getFarmerId()));
+                more.setOnClickListener(v -> FarmerProfileActivity.open(this, p.getFarmerId()));
             }
             Ui.set(root, R.id.tvPrice, Ui.price(p.getPriceCentavos(), p.getUnit()));
             if (p.getBulkPriceCentavos() != null) {

@@ -80,6 +80,9 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize|stateHidden" />
         <activity
+            android:name=".FarmerProfileActivity"
+            android:exported="false" />
+        <activity
             android:name=".ProductDetailActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

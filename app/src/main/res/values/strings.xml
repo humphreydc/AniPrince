@@ -796,14 +796,12 @@
         <item>English</item>
         <item>Tagalog</item>
     </string-array>
-    <string name="browse_farmer_label">Farmer: %1$s</string>
-    <string name="browse_farmer_all">All farmers</string>
-    <string name="browse_farmer_title">Show products from</string>
-    <string name="browse_farmer_option">%1$s (%2$d)</string>
-    <string name="browse_farmer_count_one">1 product on sale</string>
-    <string name="browse_farmer_count">%1$d products on sale</string>
-    <string name="browse_farmer_clear">Show all farmers</string>
-    <string name="browse_farmer_none">This farmer has nothing on sale right now.</string>
-    <string name="browse_farmer_loading">Products are still loading.</string>
-    <string name="product_detail_farmer_more">See all products from %1$s</string>
+    <string name="farmer_profile_title">Farmer</string>
+    <string name="farmer_profile_member">Co-op member farmer</string>
+    <string name="farmer_profile_on_sale">On sale now</string>
+    <string name="farmer_profile_listed">Products listed</string>
+    <string name="farmer_profile_grows">Grows: %1$s</string>
+    <string name="farmer_profile_products">Products</string>
+    <string name="farmer_profile_gone">This farmer has no products listed right now.</string>
+    <string name="product_detail_farmer_more">View %1$s\'s profile</string>
 </resources>

@@ -94,15 +94,8 @@ public enum BrowseSort {
      */
     public static List<Product> filter(List<Product> active, Category category, Unit unit, boolean inStockOnly,
                                        String searchToken, BrowseSort sort) {
-        return filter(active, null, category, unit, inStockOnly, searchToken, sort);
-    }
-
-    /** Same as above, kept to one farmer's products when {@code farmerId} is not null. */
-    public static List<Product> filter(List<Product> active, String farmerId, Category category, Unit unit,
-                                       boolean inStockOnly, String searchToken, BrowseSort sort) {
         List<Product> matching = new ArrayList<>();
         for (Product p : active) {
-            if (farmerId != null && !farmerId.equals(p.getFarmerId())) continue;
             if (category != null && p.getCategory() != category) continue;
             if (unit != null && p.getUnit() != unit) continue;
             if (inStockOnly && !p.isInStock()) continue;

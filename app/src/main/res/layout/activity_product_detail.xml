@@ -68,7 +68,7 @@
                 android:textColor="@color/muted"
                 android:textSize="13sp" />
 
-            <!-- Buyers only: opens Browse with this farmer's listing (all their products on sale). -->
+            <!-- Buyers only: opens the farmer's profile (who they are and all their products). -->
             <TextView
                 android:id="@+id/tvFarmerMore"
                 android:layout_width="wrap_content"

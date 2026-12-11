@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Browse products. Kept to three simple controls: one search box, one row of category chips, and
-  a Farmer and a Sort choice. Only products in stock are shown. Results are a two-column grid of product cards.
+  a Sort choice. Only products in stock are shown. Results are a two-column grid of product cards.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
@@ -138,51 +137,23 @@
         </LinearLayout>
     </HorizontalScrollView>
 
-    <!-- Farmer filter (left) and Sort (right). Picking a farmer shows that farmer's listing. -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+    <TextView
+        android:id="@+id/tvSort"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:layout_gravity="end"
+        android:layout_marginEnd="8dp"
         android:layout_marginTop="4dp"
+        android:background="?attr/selectableItemBackground"
+        android:drawableEnd="@drawable/ic_expand_more"
+        android:drawablePadding="2dp"
         android:gravity="center_vertical"
-        android:orientation="horizontal"
         android:paddingStart="8dp"
-        android:paddingEnd="8dp">
-
-        <TextView
-            android:id="@+id/tvFarmerFilter"
-            android:layout_width="0dp"
-            android:layout_height="40dp"
-            android:layout_weight="1"
-            android:background="?attr/selectableItemBackground"
-            android:drawableStart="@drawable/ic_person"
-            android:drawableEnd="@drawable/ic_expand_more"
-            android:drawablePadding="4dp"
-            android:drawableTint="@color/leaf"
-            android:ellipsize="end"
-            android:gravity="center_vertical"
-            android:maxLines="1"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:text=""
-            android:textColor="@color/leaf"
-            android:textSize="14sp"
-            android:fontFamily="@font/figtree_semibold" />
-
-        <TextView
-            android:id="@+id/tvSort"
-            android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:background="?attr/selectableItemBackground"
-            android:drawableEnd="@drawable/ic_expand_more"
-            android:drawablePadding="2dp"
-            android:gravity="center_vertical"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:text=""
-            android:textColor="@color/leaf"
-            android:textSize="14sp"
-            android:fontFamily="@font/figtree_semibold" />
-    </LinearLayout>
+        android:paddingEnd="8dp"
+        android:text=""
+        android:textColor="@color/leaf"
+        android:textSize="14sp"
+        android:fontFamily="@font/figtree_semibold" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -200,65 +171,6 @@
             android:paddingEnd="16dp"
             android:paddingTop="2dp"
             android:paddingBottom="20dp">
-
-            <!-- Shown when a farmer is picked: who they are and how many products they have on sale. -->
-            <LinearLayout
-                android:id="@+id/llFarmerHeader"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:background="@drawable/bg_card"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="16dp"
-                android:tag="card"
-                android:visibility="gone">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/tvFarmerName"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text=""
-                        android:textColor="@color/ink"
-                        android:textSize="18sp"
-                        android:fontFamily="@font/fraunces_semibold" />
-
-                    <TextView
-                        android:id="@+id/tvFarmerFarm"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text=""
-                        android:textColor="@color/muted"
-                        android:textSize="13sp" />
-
-                    <TextView
-                        android:id="@+id/tvFarmerCount"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:text=""
-                        android:textColor="@color/leaf"
-                        android:textSize="13sp"
-                        android:fontFamily="@font/figtree_semibold" />
-                </LinearLayout>
-
-                <ImageView
-                    android:id="@+id/btnClearFarmer"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/browse_farmer_clear"
-                    android:padding="8dp"
-                    android:src="@drawable/ic_close"
-                    app:tint="@color/muted" />
-            </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/llResults"
