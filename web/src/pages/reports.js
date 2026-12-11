@@ -91,7 +91,7 @@ export function render(root, ctx) {
       const logo = await fetch('logo.png').then((x) => x.blob()).then((b) => new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(b); })).catch(() => null);
       if (logo) pdf.addImage(logo, 'PNG', 40, 30, 44, 36);
       pdf.setFontSize(16); pdf.setTextColor(21, 77, 42);
-      pdf.text('AniPrince Farmers\' Association', 92, 46);
+      pdf.text('AniPrince Cooperative', 92, 46);
       pdf.setFontSize(11); pdf.setTextColor(31, 42, 34);
       pdf.text(`${r.title} · ${r.from} to ${r.to}`, 92, 62);
       let y = 90;
@@ -149,11 +149,11 @@ const BUILD = {
     const rows = [...byDay.values()];
     const sales = sum(done, (o) => o.subtotalCentavos);
     return {
-      summary: [['Sales value', peso(sales)], ['Delivery fees', peso(sum(done, (o) => o.deliveryFeeCentavos))], ['Association share', peso(sum(rows, (r) => r.share))],
+      summary: [['Gross sales', peso(sales)], ['Delivery fees', peso(sum(done, (o) => o.deliveryFeeCentavos))], ['Co-op commission', peso(sum(rows, (r) => r.share))],
         ['Completed orders', done.length], ['Average order', peso(done.length ? Math.round(sum(done, (o) => o.totalCentavos) / done.length) : 0)]],
       chart: { labels: rows.map((r) => r.day), values: rows.map((r) => r.sales), format: pesoText },
       tables: [{ title: 'By day (completed orders, by date placed)', rows: rows.filter((r) => r.orders).reverse(), columns: [
-        { label: 'Day', value: (r) => r.day }, { label: 'Orders', num: true, value: (r) => r.orders }, { label: 'Sales value', num: true, value: (r) => peso(r.sales) },
+        { label: 'Day', value: (r) => r.day }, { label: 'Orders', num: true, value: (r) => r.orders }, { label: 'Gross sales', num: true, value: (r) => peso(r.sales) },
         { label: 'Delivery fees', num: true, value: (r) => peso(r.fees) }, { label: 'Share', num: true, value: (r) => peso(r.share) }] }],
     };
   },
@@ -174,11 +174,11 @@ const BUILD = {
     const soldIds = new Set(sales.map((r) => r.productId));
     const slow = store.products.filter((p) => p.status === 'ACTIVE' && !soldIds.has(p.id) && p.availableHundredths > 0);
     const cols = [{ label: 'Product', value: (p) => p.name }, { label: 'Farm', value: (p) => p.farm }, { label: 'Category', value: (p) => categoryLabel(p.category) },
-      { label: 'Qty sold', num: true, value: (p) => `${units(p.q)} ${unitLabel(p.unit, units(p.q))}` }, { label: 'Sales value', num: true, value: (p) => peso(p.s) }];
+      { label: 'Qty sold', num: true, value: (p) => `${units(p.q)} ${unitLabel(p.unit, units(p.q))}` }, { label: 'Gross sales', num: true, value: (p) => peso(p.s) }];
     return {
-      summary: [['Sales value', peso(sum(sales, (r) => r.lineTotalCentavos))], ['Products sold', prods.length], ['Listings with no sale', slow.length]],
+      summary: [['Gross sales', peso(sum(sales, (r) => r.lineTotalCentavos))], ['Products sold', prods.length], ['Products with no sale', slow.length]],
       tables: [
-        { title: 'By category', rows: [...byCat.values()].sort((a, b) => b.s - a.s), columns: [{ label: 'Category', value: (c) => categoryLabel(c.category) }, { label: 'Units sold', num: true, value: (c) => units(c.q) }, { label: 'Sales value', num: true, value: (c) => peso(c.s) }] },
+        { title: 'By category', rows: [...byCat.values()].sort((a, b) => b.s - a.s), columns: [{ label: 'Category', value: (c) => categoryLabel(c.category) }, { label: 'Units sold', num: true, value: (c) => units(c.q) }, { label: 'Gross sales', num: true, value: (c) => peso(c.s) }] },
         { title: 'Best sellers', rows: prods.slice(0, 15), columns: cols },
         { title: 'Slowest sellers', rows: prods.slice(-10).reverse(), columns: cols },
         { title: 'In stock, no sale in this period', rows: slow, columns: [{ label: 'Product', value: (p) => p.name }, { label: 'Farm', value: (p) => p.farmName }, { label: 'Available', num: true, value: (p) => units(p.availableHundredths) }, { label: 'Sell by', value: (p) => p.sellByDate ?? '' }] },
@@ -196,8 +196,8 @@ const BUILD = {
     }
     const rows = [...by.values()].sort((a, b) => b.s - a.s);
     return {
-      summary: [['Sales value', peso(sum(rows, (r) => r.s))], ['Association share', peso(sum(rows, (r) => r.sh))], ['Farmer earnings', peso(sum(rows, (r) => r.e))]],
-      tables: [{ title: 'By farmer', rows, columns: [{ label: 'Farmer', value: (r) => r.name }, { label: 'Sales value', num: true, value: (r) => peso(r.s) },
+      summary: [['Gross sales', peso(sum(rows, (r) => r.s))], ['Co-op commission', peso(sum(rows, (r) => r.sh))], ['Farmer earnings', peso(sum(rows, (r) => r.e))]],
+      tables: [{ title: 'By farmer', rows, columns: [{ label: 'Farmer', value: (r) => r.name }, { label: 'Gross sales', num: true, value: (r) => peso(r.s) },
         { label: 'Share', num: true, value: (r) => peso(r.sh) }, { label: 'Earnings', num: true, value: (r) => peso(r.e) }, { label: 'Paid out', num: true, value: (r) => peso(r.paid) }] }],
     };
   },
@@ -214,10 +214,10 @@ const BUILD = {
     const accepted = orders.filter((o) => o.acceptedAt && o.placedAt);
     const avgMin = accepted.length ? Math.round(sum(accepted, (o) => toDate(o.acceptedAt) - toDate(o.placedAt)) / accepted.length / 60000) : 0;
     return {
-      summary: [['Orders placed', orders.length], ['Completed', counts.find((c) => c.s === 'COMPLETED').n], ['Average time to accept', accepted.length ? `${Math.floor(avgMin / 60)} h ${avgMin % 60} min` : '—']],
+      summary: [['Orders placed', orders.length], ['Completed', counts.find((c) => c.s === 'COMPLETED').n], ['Average time to confirm', accepted.length ? `${Math.floor(avgMin / 60)} h ${avgMin % 60} min` : '—']],
       tables: [
         { title: 'By status', rows: counts, columns: [{ label: 'Status', value: (c) => STATUS[c.s] }, { label: 'Orders', num: true, value: (c) => c.n }] },
-        { title: 'Rejection and cancellation reasons', rows: [...reasons.entries()].sort((a, b) => b[1] - a[1]), columns: [{ label: 'Reason', value: (r) => r[0] }, { label: 'Times', num: true, value: (r) => r[1] }] },
+        { title: 'Decline and cancellation reasons', rows: [...reasons.entries()].sort((a, b) => b[1] - a[1]), columns: [{ label: 'Reason', value: (r) => r[0] }, { label: 'Times', num: true, value: (r) => r[1] }] },
       ],
     };
   },
@@ -249,7 +249,7 @@ const BUILD = {
       tables: [
         { title: 'Per week', rows: [...byWeek.values()].sort((a, b) => b.week.localeCompare(a.week)), columns: [{ label: 'Week', value: (w) => weekLabel(w.week) }, { label: 'Payouts', num: true, value: (w) => w.n },
           { label: 'GCash', num: true, value: (w) => peso(w.g) }, { label: 'Cash', num: true, value: (w) => peso(w.c) }, { label: 'Total', num: true, value: (w) => peso(w.e) }] },
-        { title: 'Per farmer', rows: payouts, columns: [{ label: 'Slip', value: (p) => p.slipNo }, { label: 'Farmer', value: (p) => p.farmerName }, { label: 'Week', value: (p) => p.weekStart },
+        { title: 'Per farmer', rows: payouts, columns: [{ label: 'Statement', value: (p) => p.slipNo }, { label: 'Farmer', value: (p) => p.farmerName }, { label: 'Week', value: (p) => p.weekStart },
           { label: 'Method', value: (p) => (p.method === 'GCASH' ? 'GCash' : 'Cash') }, { label: 'Earnings', num: true, value: (p) => peso(p.earningsCentavos) }] },
       ],
     };
@@ -278,11 +278,11 @@ const BUILD = {
       summary: [['Received', `${units(sum(rows, (r) => r.intake))} units`], ['Sold', `${units(sum(rows, (r) => r.sold))} units`],
         ['Returned', `${units(sum(rows, (r) => r.returned))} units`], ['Spoiled', `${units(sum(rows, (r) => r.spoiled))} units`]],
       tables: [
-        { title: 'Intake vs sold vs returned vs spoiled (spoilage first)', rows, columns: [{ label: 'Product', value: (r) => r.name }, { label: 'Farm', value: (r) => r.farm },
+        { title: 'Received vs sold vs returned vs spoiled (spoilage first)', rows, columns: [{ label: 'Product', value: (r) => r.name }, { label: 'Farm', value: (r) => r.farm },
           { label: 'Received', num: true, value: (r) => units(r.intake) }, { label: 'Sold', num: true, value: (r) => units(r.sold) },
           { label: 'Returned', num: true, value: (r) => units(r.returned) }, { label: 'Spoiled', num: true, value: (r) => units(r.spoiled) }] },
         { title: 'Stock on hand now, per farmer', rows: [...onHand.values()].sort((a, b) => b.units - a.units), columns: [{ label: 'Farmer', value: (f) => f.name },
-          { label: 'Active listings', num: true, value: (f) => f.listings }, { label: 'Units at the association', num: true, value: (f) => f.units }] },
+          { label: 'Active products', num: true, value: (f) => f.listings }, { label: 'Units at the co-op', num: true, value: (f) => f.units }] },
       ],
     };
   },
@@ -295,7 +295,7 @@ const BUILD = {
       }).sort((a, b) => b.saving - a.saving);
     return {
       summary: [['Products compared', rows.length], ['Average saving per kg', peso(rows.length ? Math.round(sum(rows, (r) => r.saving) / rows.length) : 0)]],
-      tables: [{ title: 'AniPrince price vs typed market price (listings with a pack weight and market price)', rows, columns: [
+      tables: [{ title: 'AniPrince price vs typed market price (products with a pack weight and market price)', rows, columns: [
         { label: 'Product', value: (r) => r.name }, { label: 'Farm', value: (r) => r.farmName }, { label: 'Pack', value: (r) => r.packContents },
         { label: 'AniPrince per kg', num: true, value: (r) => peso(r.perKg) }, { label: 'Market per kg', num: true, value: (r) => peso(r.marketPricePerKgCentavos) },
         { label: 'Saving per kg', num: true, value: (r) => `${peso(r.saving)} (${r.marketPricePerKgCentavos ? percent(Math.round(r.saving * 10000 / r.marketPricePerKgCentavos)) : ''})` }] }],

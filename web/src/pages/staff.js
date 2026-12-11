@@ -19,7 +19,7 @@ export function render(root, ctx) {
     ],
   });
   const audit = h('div', { class: 'card' });
-  root.append(pageHead('Staff', 'Every staff member has their own login, and every action records who did it and when.',
+  root.append(pageHead('Staff accounts', 'Every staff member has their own login, and every action records who did it and when.',
     h('button', { onclick: () => newStaff(ctx) }, 'Create staff account')),
   h('div', { class: 'card' }, h('div', { class: 'card-head' }, table.searchBox), table.el), h('div', { style: 'height:18px' }), audit);
   const draw = () => table.update(store.users.filter((u) => u.role === 'STAFF' || u.role === 'ADMIN'));

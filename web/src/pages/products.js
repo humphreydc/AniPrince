@@ -12,7 +12,7 @@ export function render(root, ctx, params) {
   const filters = { status: 'ACTIVE', category: '', farmer: '', stock: '' };
   const table = dataTable({
     search: { placeholder: 'Search product or farm', text: (p) => `${p.name} ${p.farmName} ${p.farmerName}` },
-    empty: 'No listings. Record an intake to create one.',
+    empty: 'No products. Receive stock to create one.',
     onRow: (p) => openProduct(ctx, p.id),
     sort: { key: 'name', dir: 1 },
     columns: [
@@ -29,8 +29,8 @@ export function render(root, ctx, params) {
   });
   const filterBar = h('div', { class: 'filters' });
   const card = h('div', { class: 'card' }, h('div', { class: 'card-head' }, h('div', { class: 'row grow' }, table.searchBox, filterBar)), table.el);
-  root.append(pageHead('Products', 'Every listing is one farmer\'s product in one pack size. Click a row to edit, change the price, adjust stock or add a photo.',
-    h('a', { class: 'btn', href: '#/intake' }, 'Record intake'),
+  root.append(pageHead('Products', 'Each product is one farmer\'s item in one pack size. Click a row to edit, change the price, adjust stock or add a photo.',
+    h('a', { class: 'btn', href: '#/receiving' }, 'Receive stock'),
     h('button', { class: 'secondary', onclick: () => exportCsv() }, 'Export CSV')), card);
 
   function drawFilters() {
@@ -89,14 +89,14 @@ export function openProduct(ctx, productId, startTab = 'details') {
   const body = h('div', { class: 'stack' });
   const tabs = h('div', { class: 'tabs' });
   let tab = startTab;
-  const m = openModal({ title: 'Listing', wide: true, body: [tabs, body] });
+  const m = openModal({ title: 'Product', wide: true, body: [tabs, body] });
   const off = on('products', () => { if (!body.contains(document.activeElement)) draw(); });
   const origClose = m.close;
   m.close = () => { off(); origClose(); };
 
   function draw() {
     const p = store.products.find((x) => x.id === productId);
-    if (!p) { clear(body, h('p', { class: 'empty' }, 'This listing was not found.')); return; }
+    if (!p) { clear(body, h('p', { class: 'empty' }, 'This product was not found.')); return; }
     m.modal.querySelector('h2').textContent = `${p.name} — ${p.farmName}`;
     clear(tabs, [['details', 'Details'], ['price', 'Price'], ['stock', 'Stock'], ['photo', 'Photo'], ['reviews', 'Reviews'], ['log', 'History']].map(([id, label]) =>
       h('button', { type: 'button', class: tab === id ? 'active' : '', onclick: () => { tab = id; draw(); } }, label)));
@@ -112,12 +112,12 @@ function reviews(ctx, p, redraw) {
   const list = store.reviews.filter((r) => r.productId === p.id)
     .sort((a, b) => (b.updatedAt?.seconds ?? 0) - (a.updatedAt?.seconds ?? 0));
   const { avg, count } = ratingOf(p.id);
-  if (!count) return h('p', { class: 'empty' }, 'No reviews yet. Buyers can rate it after their order is completed.');
+  if (!count) return h('p', { class: 'empty' }, 'No reviews yet. Customers can rate it after their order is completed.');
   const t = dataTable({ rows: list, pageSize: 10, empty: '', onRow: (r) => reviewDetail(ctx, r, redraw), columns: [
     { key: 'w', label: 'When', render: (r) => dateTime(r.updatedAt) },
     { key: 'r', label: 'Rating', render: (r) => stars(r.rating) },
     { key: 'c', label: 'Comment', render: (r) => r.comment ?? '' },
-    { key: 'b', label: 'Buyer', render: (r) => r.buyerName ?? '' },
+    { key: 'b', label: 'Customer', render: (r) => r.buyerName ?? '' },
   ] });
   return h('div', { class: 'stack' }, h('div', { class: 'row', style: 'gap:10px;align-items:center' },
     h('span', { style: 'font-size:26px;font-weight:700' }, avg.toFixed(1)), stars(avg, 18), h('span', { class: 'muted' }, `${count} review${count === 1 ? '' : 's'}`)), t.el);
@@ -126,13 +126,13 @@ function reviews(ctx, p, redraw) {
 function details(ctx, p) {
   const name = h('input', { value: p.name, maxlength: 80 });
   const category = select(CATEGORIES.map((c) => ({ value: c.id, label: c.label })), p.category);
-  const unit = select([...UNITS, ...(p.unit === 'KILOGRAM' ? [{ id: 'KILOGRAM', label: 'kg (old listing)' }] : [])].map((u) => ({ value: u.id, label: u.label })), p.unit);
+  const unit = select([...UNITS, ...(p.unit === 'KILOGRAM' ? [{ id: 'KILOGRAM', label: 'kg (old product)' }] : [])].map((u) => ({ value: u.id, label: u.label })), p.unit);
   const pack = h('input', { value: p.packContents ?? '', maxlength: 60 });
   const weight = h('input', { type: 'number', min: 1, value: p.packWeightGrams ?? '' });
   const market = h('input', { inputmode: 'decimal', value: centavosToInput(p.marketPricePerKgCentavos) });
   const sellBy = h('input', { type: 'date', value: p.sellByDate ?? '' });
   const desc = h('textarea', { maxlength: 1000 }, p.description ?? '');
-  const status = select([{ value: 'ACTIVE', label: 'Active (buyers can see it)' }, { value: 'ARCHIVED', label: 'Archived (hidden from buyers)' }], p.status);
+  const status = select([{ value: 'ACTIVE', label: 'Active (customers can see it)' }, { value: 'ARCHIVED', label: 'Archived (hidden from customers)' }], p.status);
   const save = h('button', { type: 'button' }, 'Save details');
   save.addEventListener('click', async () => {
     let f;
@@ -142,14 +142,14 @@ function details(ctx, p) {
         marketPricePerKgCentavos: market.value.trim() ? toCentavos(market.value, 'Market price') : null,
         sellByDate: sellBy.value || null, description: desc.value, status: status.value };
     } catch (e) { toast(errorText(e), 'error'); return; }
-    await run(save, () => ctx.api.editListing(p.id, f), 'Listing saved.').catch(() => {});
+    await run(save, () => ctx.api.editListing(p.id, f), 'Product saved.').catch(() => {});
   });
   return h('div', { class: 'stack' },
     h('dl', { class: 'kv' }, h('dt', 'Farmer'), h('dd', `${p.farmerName} — ${p.farmName}`),
       h('dt', 'In stock'), h('dd', `${qtyText(p.availableHundredths, p.unit)} available, ${units(p.reservedHundredths)} reserved by open orders`)),
     h('div', { class: 'form-grid' },
       field('Product name', name), field('Category', category), field('Sold by (unit)', unit), field('Pack contents', pack),
-      field('Pack weight (grams)', weight), field('Market price per kg (₱)', market, 'Shown to buyers as savings'),
+      field('Pack weight (grams)', weight), field('Market price per kg (₱)', market, 'Shown to customers as savings'),
       field('Sell-by date', sellBy), field('Status', status), h('div', { class: 'full' }, field('Description', desc))),
     h('div', { class: 'form-actions' }, save));
 }
@@ -223,7 +223,7 @@ function photo(ctx, p) {
       await ctx.api.savePhoto(p.id, full, thumb);
       img.src = full;
       status.textContent = `${Math.round(full.length / 1024)} KB stored`;
-    }, 'Photo saved. Buyers see it in the app.').catch(() => {});
+    }, 'Photo saved. Customers see it in the app.').catch(() => {});
   });
   remove.addEventListener('click', () => run(remove, async () => { await ctx.api.savePhoto(p.id, null, null); img.removeAttribute('src'); status.textContent = 'No photo yet.'; }, 'Photo removed.').catch(() => {}));
   return h('div', { class: 'grid grid-2' }, h('div', img, status),
@@ -239,7 +239,7 @@ function log(ctx, p) {
   ]).then(([mv, pc]) => {
     const moves = mv.docs.map((d) => d.data()).sort((a, b) => (b.at?.seconds ?? 0) - (a.at?.seconds ?? 0));
     const prices = pc.docs.map((d) => d.data()).sort((a, b) => (b.at?.seconds ?? 0) - (a.at?.seconds ?? 0));
-    const typeText = { INTAKE: 'Intake', RESERVE: 'Reserved', RELEASE: 'Released', SALE: 'Sold', RETURN_TO_STOCK: 'Back on sale', RETURNED: 'Returned to farmer', SPOILED: 'Spoiled', ADJUST: 'Adjusted' };
+    const typeText = { INTAKE: 'Received', RESERVE: 'Reserved', RELEASE: 'Released', SALE: 'Sold', RETURN_TO_STOCK: 'Back on sale', RETURNED: 'Returned to farmer', SPOILED: 'Spoiled', ADJUST: 'Adjusted' };
     const mt = dataTable({ rows: moves, pageSize: 10, empty: 'No stock movements.', columns: [
       { key: 'at', label: 'When', render: (m) => dateTime(m.at) },
       { key: 'type', label: 'Movement', render: (m) => [typeText[m.type] ?? m.type, m.orderNo ? h('span', { class: 'sub' }, m.orderNo) : null] },

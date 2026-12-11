@@ -8,9 +8,9 @@ export function render(root, ctx) {
   const formBox = h('div');
   const payBox = h('div', { class: 'card card-pad stack' },
     h('h2', 'Online payment'),
-    h('p', { class: 'muted' }, 'Buyers pay online through HitPay (GCash, QR Ph, cards) or in cash. HitPay confirms each online payment and the order becomes Paid by itself, with a payment receipt. The HitPay keys are set on the payment server, not here.'));
+    h('p', { class: 'muted' }, 'Customers pay online through HitPay (GCash, QR Ph, cards) or in cash. HitPay confirms each online payment and the order becomes Paid by itself, with a payment receipt. The HitPay keys are set on the payment server, not here.'));
   const logBox = h('div', { class: 'card' });
-  root.append(pageHead('Settings', 'Association-wide values. The app reads them at checkout, so changes apply to new orders right away. Orders already placed keep their share rate and delivery fee.'),
+  root.append(pageHead('Settings', 'Co-op-wide values. The app reads them at checkout, so changes apply to new orders right away. Orders already placed keep their commission rate and delivery fee.'),
     formBox, h('div', { style: 'height:18px' }), payBox, h('div', { style: 'height:18px' }), logBox);
 
   function drawForm() {
@@ -19,7 +19,7 @@ export function render(root, ctx) {
     const delivery = h('input', { type: 'checkbox', checked: s.deliveryEnabled });
     const fee = h('input', { inputmode: 'decimal', value: centavosToInput(s.deliveryFeeCentavos) });
     const area = h('input', { value: s.deliveryArea ?? '', maxlength: 200, placeholder: 'Within Malolos only' });
-    const pickup = h('input', { value: s.pickupAddress ?? '', maxlength: 300, placeholder: 'Association hall, Brgy. …' });
+    const pickup = h('input', { value: s.pickupAddress ?? '', maxlength: 300, placeholder: 'Co-op office, Brgy. …' });
     const hours = h('input', { value: s.pickupHours ?? '', maxlength: 200, placeholder: 'Mon–Sat, 7 AM to 5 PM' });
     const pending = h('input', { type: 'number', min: 1, max: 168, value: s.pendingLimitHours });
     const near = h('input', { type: 'number', min: 0, max: 30, value: s.nearSellByDays });
@@ -45,15 +45,15 @@ export function render(root, ctx) {
       await run(save, () => ctx.api.saveSettings(values), 'Settings saved. The app uses them for new orders.').catch(() => {});
       loadLog();
     } },
-    !s.saved ? h('div', { class: 'banner warn' }, 'These are suggested starting values and are not saved yet. Buyers cannot check out until you save.') : null,
+    !s.saved ? h('div', { class: 'banner warn' }, 'These are suggested starting values and are not saved yet. Customers cannot check out until you save.') : null,
     h('h2', 'Money'),
-    h('div', { class: 'form-grid' }, field('Association share (% of sales value)', share, `Now ${percent(s.shareRateBps)}. Suggested 5–10%. Copied onto each new order.`)),
+    h('div', { class: 'form-grid' }, field('Co-op commission (% of gross sales)', share, `Now ${percent(s.shareRateBps)}. Suggested 5–10%. Copied onto each new order.`)),
     h('h2', 'Delivery and pickup'),
     h('label', { class: 'check' }, delivery, h('span', h('b', 'Offer delivery'), h('span', { class: 'muted' }, ' — pickup is always offered'))),
-    h('div', { class: 'form-grid' }, field('Delivery fee per order (₱)', fee, 'Flat fee; it goes to the association, not the farmers'), field('Delivery area', area, 'Shown at checkout'),
+    h('div', { class: 'form-grid' }, field('Delivery fee per order (₱)', fee, 'Flat fee; it goes to the co-op, not the farmers'), field('Delivery area', area, 'Shown at checkout'),
       field('Pickup address', pickup), field('Pickup hours', hours)),
     h('h2', 'Limits'),
-    h('div', { class: 'form-grid' }, field('Pending time limit (hours)', pending, 'Unaccepted orders are cancelled after this'),
+    h('div', { class: 'form-grid' }, field('Pending time limit (hours)', pending, 'Orders not confirmed in time are cancelled'),
       field('Near-sell-by warning (days)', near), field('Low-stock level (units)', low)),
     h('div', { class: 'form-actions' }, h('span', { class: 'muted small grow' }, s.saved ? `Last saved ${dateTime(s.updatedAt)} by ${s.updatedByName ?? ''}` : ''), save)));
   }

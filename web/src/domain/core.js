@@ -23,8 +23,8 @@ export const UNITS = [
 
 export const STATUS = {
   PENDING: 'Pending',
-  ACCEPTED: 'Accepted',
-  REJECTED: 'Rejected',
+  ACCEPTED: 'Confirmed',
+  REJECTED: 'Declined',
   CANCELLED: 'Cancelled',
   OUT_FOR_DELIVERY: 'Out for delivery',
   READY_FOR_PICKUP: 'Ready for pickup',
@@ -202,7 +202,7 @@ export function suggestedSellBy(category, receivedDay) {
 // ------------------------------------------------------------------ orders
 
 /** Which status changes staff may make, and what each one is called on a button. */
-/** A cash order whose money the courier collected on delivery (and still has to hand in). */
+/** A cash order whose money the courier collected on delivery (and still has to remit). */
 export function courierHasCash(order) {
   return order.paymentMethod === 'CASH' && !!order.courierId && order.paidBy === order.courierId
     && order.paymentStatus === 'PAID';
@@ -211,7 +211,7 @@ export function courierHasCash(order) {
 export function staffMoves(order) {
   const s = order.status;
   const moves = [];
-  if (s === 'PENDING') moves.push({ to: 'ACCEPTED', label: 'Accept' }, { to: 'REJECTED', label: 'Reject', reason: true, danger: true });
+  if (s === 'PENDING') moves.push({ to: 'ACCEPTED', label: 'Confirm order' }, { to: 'REJECTED', label: 'Decline', reason: true, danger: true });
   if (s === 'ACCEPTED') {
     // With a courier, the courier's "I picked it up" in the app sets it out for delivery.
     if (order.fulfillment === 'DELIVERY' && !order.courierId) moves.push({ to: 'OUT_FOR_DELIVERY', label: 'Out for delivery' });
@@ -220,9 +220,9 @@ export function staffMoves(order) {
   if (s === 'OUT_FOR_DELIVERY' || s === 'READY_FOR_PICKUP') {
     // Cash the courier collected: staff confirm they got it from the courier, which completes the order.
     if (courierHasCash(order) && !order.cashRemittedAt) {
-      moves.push({ to: 'COMPLETED', label: 'Cash received from courier', needsPaid: true, remit: true });
+      moves.push({ to: 'COMPLETED', label: 'Confirm cash remittance', needsPaid: true, remit: true });
     } else {
-      moves.push({ to: 'COMPLETED', label: s === 'READY_FOR_PICKUP' ? 'Collected' : 'Delivered', needsPaid: true });
+      moves.push({ to: 'COMPLETED', label: s === 'READY_FOR_PICKUP' ? 'Picked up' : 'Delivered', needsPaid: true });
     }
   }
   if (['PENDING', 'ACCEPTED', 'OUT_FOR_DELIVERY', 'READY_FOR_PICKUP'].includes(s)) {

@@ -5,7 +5,7 @@ import { ago, daysBetween, hoursLeft, manilaDate, peso, toDate, units, weekStart
 
 export function render(root, ctx) {
   const body = h('div', { class: 'stack' });
-  root.append(pageHead(`Good ${greeting()}, ${ctx.me.name.split(' ')[0]}`, 'Today at the association. Everything here updates live.'), body);
+  root.append(pageHead(`Good ${greeting()}, ${ctx.me.name.split(' ')[0]}`, 'Today at the co-op. Everything here updates live.'), body);
   const draw = () => clear(body, ...content(ctx));
   const offs = ['orders', 'products', 'unpaidSales', 'settings', 'users'].map((k) => on(k, draw));
   draw();
@@ -42,7 +42,7 @@ function content(ctx) {
   const banners = [];
   if (!s.saved && store.ready.has('settings')) {
     banners.push(h('div', { class: 'banner warn' }, h('div', h('b', 'Settings have not been saved yet. '),
-      'Buyers cannot check out until an admin saves the share rate, delivery and pickup details. ',
+      'Customers cannot check out until an admin saves the commission rate, delivery and pickup details. ',
       ctx.me.role === 'ADMIN' ? h('a', { href: '#/settings' }, 'Open Settings') : 'Ask an admin to open Settings.')));
   }
   if (Object.keys(store.errors).length) {
@@ -56,9 +56,9 @@ function content(ctx) {
   return [
     ...banners,
     h('div', { class: 'tiles' },
-      tile({ label: 'Orders to accept', value: pending.length, href: '#/orders', kind: pending.length ? 'warn' : 'quiet',
+      tile({ label: 'Orders to confirm', value: pending.length, href: '#/orders', kind: pending.length ? 'warn' : 'quiet',
         sub: oldest ? `Oldest ${ago(oldest.placedAt)}${oldestLeft != null && oldestLeft < 4 ? ` · ${Math.max(0, oldestLeft).toFixed(1)} h left` : ''}` : 'All caught up' }),
-      tile({ label: 'Pickups ready, not collected', value: pickups.length, href: '#/orders', kind: pickupsLate.length ? 'alert' : (pickups.length ? '' : 'quiet'),
+      tile({ label: 'Ready for pickup, not picked up yet', value: pickups.length, href: '#/orders', kind: pickupsLate.length ? 'alert' : (pickups.length ? '' : 'quiet'),
         sub: pickupsLate.length ? `${pickupsLate.length} waiting more than a day` : null }),
       tile({ label: 'Cash deliveries not handed in', value: cashOut.length, href: '#/payments', kind: cashOut.length ? 'warn' : 'quiet' }),
       tile({ label: 'Refunds pending', value: refunds.length, href: '#/payments', kind: refunds.length ? 'alert' : 'quiet' }),
@@ -67,7 +67,7 @@ function content(ctx) {
       tile({ label: 'Farmers with a payout due', value: dueFarmers.size, href: '#/payouts', kind: dueFarmers.size ? 'warn' : 'quiet', sub: 'From earlier weeks' }),
       tile({ label: 'Sales today', value: peso(salesToday), sub: `${todays.length} completed order${todays.length === 1 ? '' : 's'}`, href: '#/reports' })),
     h('div', { class: 'grid grid-2' },
-      listCard('Waiting to be accepted', pending.slice(-8).reverse(), (o) => [h('b', o.orderNo), h('span', { class: 'sub' }, `${o.buyerName} · ${peso(o.totalCentavos)} · ${ago(o.placedAt)}`)], (o) => `#/order/${o.id}`, 'No orders waiting.'),
+      listCard('Waiting for confirmation', pending.slice(-8).reverse(), (o) => [h('b', o.orderNo), h('span', { class: 'sub' }, `${o.buyerName} · ${peso(o.totalCentavos)} · ${ago(o.placedAt)}`)], (o) => `#/order/${o.id}`, 'No orders waiting.'),
       listCard('Near sell-by date', nearSellBy.sort((a, b) => a.sellByDate.localeCompare(b.sellByDate)).slice(0, 8),
         (p) => [h('b', p.name), h('span', { class: 'sub' }, `${p.farmName} · ${units(p.availableHundredths)} left · sell by ${p.sellByDate}`)], () => '#/unsold', 'Nothing close to its sell-by date.')),
   ];

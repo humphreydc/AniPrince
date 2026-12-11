@@ -1,4 +1,4 @@
-# AniPrince association website
+# AniPrince staff website
 
 Staff and admin tools for the AniPrince co-op market. It runs on the **same Firebase project as
 the Android app** (`aniprince`) and talks to Cloud Firestore directly, so it works on the free
@@ -7,17 +7,24 @@ from the website and the app alike.
 
 | Page | What staff do there |
 |---|---|
-| Dashboard | Today's work: orders to accept, pickups, refunds, near sell-by, low stock, payouts due |
-| Orders, order detail | Accept, reject, ready for pickup, out for delivery, delivered/collected, cancel; notes; print receipts |
-| Payments | Online (HitPay) orders waiting for payment, record cash, record refunds |
-| Intake | Record goods a farmer brings in, with the agreed price (creates or restocks a listing) |
-| Products | Edit listings, photos, price changes (with the farmer's agreement), stock adjustments |
-| Unsold goods | Near and past sell-by stock: return to farmer, mark spoiled |
-| Payouts | Weekly payouts per farmer (Monday–Sunday, Philippine time), slips PS-YYYYMMDD-0001 |
-| Farmers, Customers | Create farmer accounts, edit, deactivate; customer history |
-| Reports | Sales, products, farmers, orders, payments, payouts, stock, market prices; CSV and PDF |
-| Settings (admin) | Association share %, delivery on/off and fee, pickup address and hours, limits |
-| Staff (admin) | Staff and admin accounts, roles, audit log |
+Pages are grouped like a standard commerce admin panel. Words follow
+[docs/TERMINOLOGY.md](../docs/TERMINOLOGY.md).
+
+| Group | Page | What staff do there |
+|---|---|---|
+| Overview | Dashboard | Today's work: orders to confirm, pickups, refunds, near sell-by, low stock, payouts due |
+| Sales | Orders, order detail | Confirm, decline, ready for pickup, out for delivery, delivered/picked up, cancel; assign a courier; confirm cash remittance; print receipts |
+| Sales | Payments & refunds | Online (HitPay) orders waiting for payment, record cash, record refunds |
+| Inventory | Receiving | Record goods a farmer delivers, with the agreed price (creates or restocks a product) |
+| Inventory | Products | Edit products, photos, price changes (with the farmer's agreement), stock adjustments |
+| Inventory | Expiring stock | Near and past sell-by stock: markdown, return to farmer, mark spoiled |
+| Finance | Payouts | Weekly payouts per farmer (Monday–Sunday, Philippine time), payout statements PS-YYYYMMDD-0001 |
+| Finance | Donations | Donations to the farmer support fund |
+| People | Farmers, Customers, Couriers | Create and edit farmer and courier accounts, deactivate; customer history |
+| Engagement | Reviews, Community | Remove reviews or posts that break the rules; post co-op news |
+| Analytics | Reports | Sales, products, farmers, orders, payments, payouts, stock, market prices; CSV and PDF |
+| Administration (admin) | Settings | Co-op commission %, delivery on/off and fee, pickup address and hours, limits |
+| Administration (admin) | Staff accounts | Staff and admin accounts, roles, audit log |
 
 ## 1. Put it online (Firebase Hosting)
 
@@ -36,7 +43,7 @@ You need Node.js 20 or newer and the Firebase CLI (`npm install -g firebase-tool
    `hosting` builds the site first (`npm ci` and `npm run build` in `web/`) and uploads `web/dist`.
    The site is then at **https://aniprince.web.app**.
 4. Create the first admin (below), sign in, open **Settings** and press **Save settings**.
-   Buyers cannot check out until the settings are saved once.
+   Customers cannot check out until the settings are saved once.
 
 Only deploy these rules together with the matching Android app (main branch). The rules expect
 the new order fields, `farmerSales` and `stockMovements`, so an older app build cannot check out
@@ -108,15 +115,15 @@ Tests: `npm test` in `web/` (money, dates, payouts, CSV) and `npm test` in
 
 - **At most 8 different products per order, and 60 sold lines per payout.** Firestore rules can
   only evaluate 1000 expressions per write, and every line is checked. The app splits nothing:
-  it stops a cart at 8 products. The website splits a bigger payout into several slips.
-- **Overdue orders** (not accepted within the pending time limit in Settings) are cancelled
+  it stops a cart at 8 products. The website splits a bigger payout into several payout statements.
+- **Overdue orders** (not confirmed within the pending time limit in Settings) are cancelled
   when any staff member has the website open; it checks on load and every 5 minutes.
 - **Receipt numbers** come from Firestore counters, one per day: `OR-YYYYMMDD-0001` (order),
-  `PR-…` (payment), `RF-…` (refund), `PS-…` (payout slip). They never repeat or skip.
+  `PR-…` (payment), `RF-…` (refund), `PS-…` (payout statement). They never repeat or skip.
 - **Photos** are stored in Firestore (`productPhotos/{productId}`, compressed in the browser) with a
   small thumbnail on the product, because the Spark plan has no Storage bucket.
 - **Field names follow the app**: quantities are hundredths of a unit (`availableHundredths`,
-  `reservedHundredths`, `quantityHundredths`; listings sell whole units, so always multiples of
+  `reservedHundredths`, `quantityHundredths`; products sell whole units, so always multiples of
   100) and money is centavos. The spec's `availableQty` is `availableHundredths / 100`.
 - **Every action is logged** in `auditLogs` with who did it and when (Staff page → Audit log).
 - Composite indexes are not needed: every query uses one equality filter or one sort.

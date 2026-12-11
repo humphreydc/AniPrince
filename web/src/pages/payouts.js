@@ -11,7 +11,7 @@ let view = { tab: 'due', week: '' };
 export function render(root, ctx) {
   const tabs = h('div', { class: 'tabs' });
   const body = h('div');
-  root.append(pageHead('Payouts', 'Each week, every farmer is paid their sales from completed, paid orders, minus the association\'s share. Returned and spoiled goods earn nothing; delivery fees stay with the association.'),
+  root.append(pageHead('Payouts', 'Each week, every farmer is paid their sales from completed, paid orders, minus the co-op\'s commission. Returned and spoiled goods earn nothing; delivery fees stay with the co-op.'),
     h('div', { class: 'card' }, tabs, body));
 
   function draw() {
@@ -39,7 +39,7 @@ export function render(root, ctx) {
         { key: 'f', label: 'Farmer', render: (x) => [h('b', x.farmer?.fullName ?? x.farmerId), h('span', { class: 'sub' }, x.farmer?.farmProfile?.farmName ?? '')] },
         { key: 'm', label: 'Paid by', render: (x) => prefText(x.farmer) },
         { key: 'n', label: 'Lines', num: true, render: (x) => x.lines.length },
-        { key: 's', label: 'Sales value', num: true, render: (x) => peso(x.sum.salesValueCentavos) },
+        { key: 's', label: 'Gross sales', num: true, render: (x) => peso(x.sum.salesValueCentavos) },
         { key: 'sh', label: 'Share', num: true, render: (x) => peso(x.sum.shareCentavos) },
         { key: 'e', label: 'Earnings', num: true, render: (x) => h('b', peso(x.sum.earningsCentavos)) },
         { key: 'a', label: '', render: (x) => h('button', { class: 'small', onclick: () => releaseDialog(ctx, x.farmer ?? { id: x.farmerId, fullName: x.farmerId }, view.week, x.lines) }, 'Release') },
@@ -58,19 +58,19 @@ export function render(root, ctx) {
       const list = (await getDocs(query(collection(ctx.db, 'payouts'), orderBy('releasedAt', 'desc'), limit(500)))).docs.map((d) => ({ id: d.id, ...d.data() }));
       const table = dataTable({
         rows: list, empty: 'No payouts released yet.',
-        search: { placeholder: 'Farmer, slip no. or reference', text: (p) => `${p.farmerName} ${p.slipNo} ${p.reference}` },
+        search: { placeholder: 'Farmer, statement no. or reference', text: (p) => `${p.farmerName} ${p.slipNo} ${p.reference}` },
         columns: [
-          { key: 'slip', label: 'Slip', render: (p) => [h('b', p.slipNo), h('span', { class: 'sub' }, dateTime(p.releasedAt))] },
+          { key: 'slip', label: 'Statement', render: (p) => [h('b', p.slipNo), h('span', { class: 'sub' }, dateTime(p.releasedAt))] },
           { key: 'f', label: 'Farmer', render: (p) => p.farmerName },
           { key: 'w', label: 'Week', render: (p) => weekLabel(p.weekStart) },
           { key: 'm', label: 'Method', render: (p) => [p.method === 'GCASH' ? 'GCash' : 'Cash', h('span', { class: 'sub' }, p.reference)] },
           { key: 'e', label: 'Earnings', num: true, render: (p) => peso(p.earningsCentavos) },
           { key: 'b', label: 'Released by', render: (p) => p.releasedByName },
-          { key: 'p', label: '', render: (p) => h('button', { class: 'secondary small', onclick: () => printPayoutSlip(p) }, icon('print'), 'Slip') },
+          { key: 'p', label: '', render: (p) => h('button', { class: 'secondary small', onclick: () => printPayoutSlip(p) }, icon('print'), 'Statement') },
         ],
       });
       clear(body, h('div', { class: 'card-head' }, table.searchBox, h('button', { class: 'secondary small', onclick: () => download(`aniprince-payouts-${manilaDate()}.csv`, toCsv(table.rows(), [
-        { label: 'Slip', value: (p) => p.slipNo }, { label: 'Released', value: (p) => dateTime(p.releasedAt) }, { label: 'Farmer', value: (p) => p.farmerName },
+        { label: 'Statement', value: (p) => p.slipNo }, { label: 'Released', value: (p) => dateTime(p.releasedAt) }, { label: 'Farmer', value: (p) => p.farmerName },
         { label: 'Week start', value: (p) => p.weekStart }, { label: 'Method', value: (p) => p.method }, { label: 'Reference', value: (p) => p.reference },
         { label: 'Sales', value: (p) => (p.salesValueCentavos / 100).toFixed(2) }, { label: 'Share', value: (p) => (p.shareCentavos / 100).toFixed(2) },
         { label: 'Adjustments', value: (p) => ((p.adjustmentsCentavos ?? 0) / 100).toFixed(2) }, { label: 'Earnings', value: (p) => (p.earningsCentavos / 100).toFixed(2) },
@@ -88,7 +88,7 @@ export function render(root, ctx) {
 function prefText(f) {
   if (!f) return '—';
   if (f.payoutMethod === 'GCASH') return [badge('GCash', 'b-blue'), h('span', { class: 'sub' }, `${f.gcashNumber ?? ''} ${f.gcashName ?? ''}`)];
-  return [badge('Cash'), h('span', { class: 'sub' }, 'Collect at the association')];
+  return [badge('Cash'), h('span', { class: 'sub' }, 'Collect at the co-op')];
 }
 
 function releaseDialog(ctx, farmer, weekStart, allLines) {
@@ -106,7 +106,7 @@ function releaseDialog(ctx, farmer, weekStart, allLines) {
   const summaryBox = h('div');
   const adjBox = h('div', { class: 'stack' });
   const adjAmt = h('input', { inputmode: 'decimal', placeholder: '-50.00 or 50.00' });
-  const adjWhy = h('input', { placeholder: 'Reason, e.g. correction for slip PS-…', maxlength: 200 });
+  const adjWhy = h('input', { placeholder: 'Reason, e.g. correction for statement PS-…', maxlength: 200 });
   const addAdj = h('button', { type: 'button', class: 'secondary small' }, 'Add adjustment');
   addAdj.addEventListener('click', () => {
     try {
@@ -128,8 +128,8 @@ function releaseDialog(ctx, farmer, weekStart, allLines) {
         h('td', { class: 'num' }, peso(l.salesCentavos)), h('td', { class: 'num' }, peso(l.shareCentavos)), h('td', { class: 'num' }, peso(l.salesCentavos - l.shareCentavos)))),
       adjustments.map((a, i) => h('tr', h('td', { colspan: 4 }, `Adjustment: ${a.reason} `, h('button', { type: 'button', class: 'link small', onclick: () => { adjustments.splice(i, 1); drawSummary(); } }, 'remove')), h('td', { class: 'num' }, peso(a.amountCentavos))))))),
     h('div', { class: 'totals', style: 'margin-top:10px' },
-      h('div', h('span', 'Sales value'), h('span', peso(s.salesValueCentavos))),
-      h('div', h('span', `Association share${s.shareRateBps != null ? ` (${percent(s.shareRateBps)})` : ''}`), h('span', `-${peso(s.shareCentavos)}`)),
+      h('div', h('span', 'Gross sales'), h('span', peso(s.salesValueCentavos))),
+      h('div', h('span', `Co-op commission${s.shareRateBps != null ? ` (${percent(s.shareRateBps)})` : ''}`), h('span', `-${peso(s.shareCentavos)}`)),
       adjustments.length ? h('div', h('span', 'Adjustments'), h('span', peso(s.adjustmentsCentavos))) : null,
       h('div', { class: 'grand' }, h('span', 'Pay the farmer'), h('span', peso(s.earningsCentavos)))));
   }
@@ -139,14 +139,14 @@ function releaseDialog(ctx, farmer, weekStart, allLines) {
     title: `Release payout: ${farmer.fullName}`, subtitle: `${weekLabel(weekStart)} · ${lines.length} sold line(s)`, wide: true,
     body: [
       allLines.length > lines.length ? h('div', { class: 'banner warn' }, `This farmer has ${allLines.length} lines this week; one payout holds ${MAX_PAYOUT_LINES}. Release this one, then release the rest as a second payout.`) : null,
-      h('div', { class: 'banner info' }, farmer.payoutMethod === 'GCASH' ? `Farmer prefers GCash: ${farmer.gcashNumber ?? ''} (${farmer.gcashName ?? ''}).` : 'Farmer prefers cash, collected at the association.'),
+      h('div', { class: 'banner info' }, farmer.payoutMethod === 'GCASH' ? `Farmer prefers GCash: ${farmer.gcashNumber ?? ''} (${farmer.gcashName ?? ''}).` : 'Farmer prefers cash, collected at the co-op.'),
       summaryBox,
       h('details', h('summary', { class: 'small', style: 'cursor:pointer' }, 'Add an adjustment (correction from an earlier payout)'),
         h('div', { class: 'form-grid', style: 'margin-top:10px' }, field('Amount (₱, minus to deduct)', adjAmt), field('Reason', adjWhy), h('div', addAdj)), adjBox),
       h('p', { class: 'muted small' }, 'Pay the farmer first, then save. A released payout cannot be edited; fix mistakes with an adjustment next week.'),
       h('div', { class: 'form-grid' }, field('Method', method), h('label', { class: 'field' }, refLabel, reference))],
     actions: [{ label: 'Back', class: 'secondary' }, {
-      label: 'Save payout and print slip', class: 'gold',
+      label: 'Save payout and print statement', class: 'gold',
       onClick: async () => {
         const out = await ctx.api.releasePayout({ farmer, weekStart, saleIds: lines.map((l) => l.id), method: method.value, reference: reference.value, adjustments });
         const s = payoutSummary(lines, adjustments);

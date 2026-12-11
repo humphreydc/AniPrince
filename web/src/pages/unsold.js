@@ -1,4 +1,4 @@
-// Unsold goods: stock at or near its sell-by date (spec section 8).
+// Expiring stock: stock at or near its sell-by date (spec section 8).
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { h, clear, pageHead, dataTable, openModal, field, select, badge, errorText } from '../ui/dom.js';
 import { store, on } from '../store.js';
@@ -13,16 +13,16 @@ export function render(root, ctx) {
     columns: [
       { key: 'name', label: 'Product', render: (p) => [h('b', p.name), h('span', { class: 'sub' }, `${p.farmName} · ${p.farmerName}`)] },
       { key: 'sellby', label: 'Sell by', sort: (p) => p.sellByDate, render: (p) => sellByCell(p) },
-      { key: 'avail', label: 'Unsold stock', num: true, render: (p) => [qtyText(p.availableHundredths, p.unit), p.reservedHundredths ? h('span', { class: 'sub' }, `${units(p.reservedHundredths)} held by orders`) : null] },
+      { key: 'avail', label: 'Stock left', num: true, render: (p) => [qtyText(p.availableHundredths, p.unit), p.reservedHundredths ? h('span', { class: 'sub' }, `${units(p.reservedHundredths)} held by orders`) : null] },
       { key: 'price', label: 'Price', num: true, render: (p) => peso(p.priceCentavos) },
       { key: 'act', label: '', render: (p) => h('div', { class: 'row' },
         daysBetween(manilaDate(), p.sellByDate) >= 0 ? h('button', { class: 'secondary small', onclick: () => openProduct(ctx, p.id, 'price') }, 'Mark down') : null,
-        h('button', { class: 'small', onclick: () => unsoldDialog(ctx, p, 'RETURNED') }, 'Returned'),
-        h('button', { class: 'danger small', onclick: () => unsoldDialog(ctx, p, 'SPOILED') }, 'Spoiled')) },
+        h('button', { class: 'small', onclick: () => unsoldDialog(ctx, p, 'RETURNED') }, 'Return to farmer'),
+        h('button', { class: 'danger small', onclick: () => unsoldDialog(ctx, p, 'SPOILED') }, 'Mark spoiled')) },
     ],
   });
   const logBox = h('div', { class: 'card' });
-  root.append(pageHead('Unsold goods', `Stock within ${store.settings.nearSellByDays ?? 2} days of its sell-by date. Mark it down with the farmer's agreement, or once it is due, contact the farmer and mark it Returned or Spoiled. The farmer is not paid for unsold goods.`),
+  root.append(pageHead('Expiring stock', `Stock within ${store.settings.nearSellByDays ?? 2} days of its sell-by date. Mark it down with the farmer's agreement, or once it is due, contact the farmer and mark it Returned or Spoiled. The farmer is not paid for returned or spoiled goods.`),
     h('div', { class: 'card' }, h('div', { class: 'card-head' }, h('h2', 'Near or past sell-by'), table.searchBox), table.el),
     h('div', { style: 'height:18px' }), logBox);
 

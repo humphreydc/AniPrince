@@ -8,7 +8,7 @@ import { tempPassword, createAccount, credentialsNotice, activeBadge } from './a
 export function render(root, ctx) {
   const table = dataTable({
     search: { placeholder: 'Name, farm, town or phone', text: (f) => `${f.fullName} ${f.farmProfile?.farmName} ${f.farmProfile?.municipality} ${f.phone} ${f.email}` },
-    empty: 'No farmer accounts yet. Create one to start recording intake.',
+    empty: 'No farmer accounts yet. Create one to start receiving stock.',
     onRow: (f) => farmerDetail(ctx, f.id),
     sort: { key: 'name', dir: 1 },
     columns: [
@@ -22,7 +22,7 @@ export function render(root, ctx) {
       { key: 'st', label: 'Status', render: activeBadge },
     ],
   });
-  root.append(pageHead('Farmers', 'Farmer accounts are created here; farmers sign in to the app to see their products, sales, earnings and payouts (never buyer names).',
+  root.append(pageHead('Farmers', 'Farmer accounts are created here; farmers sign in to the app to see their products, sales, earnings and payouts (never customer names).',
     h('button', { onclick: () => farmerForm(ctx) }, 'Create farmer account')),
   h('div', { class: 'card' }, h('div', { class: 'card-head' }, table.searchBox), table.el));
   const draw = () => table.update(farmers());
@@ -105,7 +105,7 @@ export function farmerForm(ctx, farmer = null) {
   const town = h('input', { value: fp.municipality ?? '', maxlength: 80 });
   const province = h('input', { value: fp.province ?? 'Bulacan', maxlength: 80 });
   const cats = CATEGORIES.map((c) => h('label', { class: 'check' }, h('input', { type: 'checkbox', value: c.id, checked: (fp.producedCategories ?? []).includes(c.id) }), c.label));
-  const method = select([{ value: 'GCASH', label: 'GCash' }, { value: 'CASH', label: 'Cash (collected at the association)' }], farmer?.payoutMethod ?? 'GCASH');
+  const method = select([{ value: 'GCASH', label: 'GCash' }, { value: 'CASH', label: 'Cash (collected at the co-op)' }], farmer?.payoutMethod ?? 'GCASH');
   const gNum = h('input', { value: farmer?.gcashNumber ?? '', placeholder: '09171234567' });
   const gName = h('input', { value: farmer?.gcashName ?? '', maxlength: 100 });
   const gBox = h('div', { class: 'form-grid' }, field('GCash number', gNum), field('Name on the GCash account', gName));
@@ -180,7 +180,7 @@ function farmerDetail(ctx, farmerId) {
     title: f.fullName, subtitle: `${f.farmProfile?.farmName ?? ''} · ${f.email ?? ''} · ${f.phone ?? ''}`, wide: true,
     body: [
       h('div', { class: 'row' }, farmerAvatar(ctx, f, 56), activeBadge(f), h('span', { class: 'muted small' }, `Account created ${dateTime(f.createdAt)}${f.createdByName ? ` by ${f.createdByName}` : ''}`)),
-      h('h3', 'Products at the association'),
+      h('h3', 'Products at the co-op'),
       products.length ? h('ul', products.map((p) => h('li', `${p.name} (${p.packContents ?? ''}) — ${units(p.availableHundredths)} available, ${units(p.reservedHundredths)} reserved, ${peso(p.priceCentavos)}${p.status === 'ARCHIVED' ? ' · archived' : ''}`))) : h('p', { class: 'muted' }, 'None.'),
       h('h3', 'Sales'), salesBox],
     actions: [{ label: 'Edit details', class: 'secondary', onClick: () => { m.close(); farmerForm(ctx, f); return false; } },
@@ -205,7 +205,7 @@ function farmerDetail(ctx, farmerId) {
     }
     clear(salesBox,
       h('div', { class: 'tiles' },
-        h('div', { class: 'tile' }, h('span', { class: 'label' }, 'Sales value, all time'), h('span', { class: 'value' }, peso(total))),
+        h('div', { class: 'tile' }, h('span', { class: 'label' }, 'Gross sales, all time'), h('span', { class: 'value' }, peso(total))),
         h('div', { class: 'tile' }, h('span', { class: 'label' }, 'Earnings, all time'), h('span', { class: 'value' }, peso(earn))),
         h('div', { class: 'tile warn' }, h('span', { class: 'label' }, 'Not yet paid out'), h('span', { class: 'value' }, peso(unpaid)))),
       byProduct.size ? h('ul', [...byProduct.entries()].map(([n, v]) => h('li', `${n}: ${units(v.q)} ${unitLabel(v.unit, units(v.q))} sold, ${peso(v.s)}`))) : h('p', { class: 'muted' }, 'No sales yet.'),

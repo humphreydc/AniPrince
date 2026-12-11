@@ -16,21 +16,21 @@ const product = (r) => store.products.find((p) => p.id === r.productId);
 export function render(root, ctx) {
   const filters = { rating: '', product: '' };
   const table = dataTable({
-    search: { placeholder: 'Product, farm, buyer or comment', text: (r) => `${product(r)?.name ?? ''} ${product(r)?.farmName ?? ''} ${r.buyerName ?? ''} ${r.comment ?? ''}` },
-    empty: 'No reviews yet. Buyers can rate a product after their order is completed.',
+    search: { placeholder: 'Product, farm, customer or comment', text: (r) => `${product(r)?.name ?? ''} ${product(r)?.farmName ?? ''} ${r.buyerName ?? ''} ${r.comment ?? ''}` },
+    empty: 'No reviews yet. Customers can rate a product after their order is completed.',
     onRow: (r) => reviewDetail(ctx, r),
     sort: { key: 'when', dir: -1 },
     columns: [
       { key: 'when', label: 'When', sort: (r) => toDate(r.updatedAt)?.getTime() ?? 0, render: (r) => dateTime(r.updatedAt) },
-      { key: 'p', label: 'Product', sort: (r) => product(r)?.name ?? '', render: (r) => [h('b', product(r)?.name ?? 'Removed listing'), h('span', { class: 'sub' }, product(r)?.farmName ?? '')] },
+      { key: 'p', label: 'Product', sort: (r) => product(r)?.name ?? '', render: (r) => [h('b', product(r)?.name ?? 'Removed product'), h('span', { class: 'sub' }, product(r)?.farmName ?? '')] },
       { key: 'r', label: 'Rating', sort: (r) => r.rating ?? 0, render: (r) => stars(r.rating) },
       { key: 'c', label: 'Comment', render: (r) => (r.comment ? h('span', { class: 'clamp' }, r.comment) : h('span', { class: 'muted' }, 'No comment')) },
-      { key: 'b', label: 'Buyer', render: (r) => r.buyerName ?? '' },
+      { key: 'b', label: 'Customer', render: (r) => r.buyerName ?? '' },
     ],
   });
   const summary = h('div', { class: 'row', style: 'gap:24px;flex-wrap:wrap' });
   const filterBar = h('div', { class: 'filters' });
-  root.append(pageHead('Reviews', 'What buyers say about each product after a completed order. Click a review to read it in full or remove it.'),
+  root.append(pageHead('Reviews', 'What customers say about each product after a completed order. Click a review to read it in full or remove it.'),
     h('div', { class: 'card card-pad', style: 'margin-bottom:18px' }, summary),
     h('div', { class: 'card' }, h('div', { class: 'card-head' }, h('div', { class: 'row grow' }, table.searchBox, filterBar)), table.el));
 
@@ -79,7 +79,7 @@ export function reviewDetail(ctx, r, after) {
       h('p', { class: 'muted small' }, `${p?.farmName ?? ''}${r.orderId ? ` · from order ${store.orders.find((o) => o.id === r.orderId)?.orderNo ?? r.orderId}` : ''}`)],
     actions: [{ label: 'Remove review', class: 'danger', closes: false, onClick: () => {
       confirmDialog({ title: 'Remove this review?', danger: true, confirm: 'Remove',
-        message: 'Use this for spam, rude words or a review of the wrong product. The buyer can write a new one. What it said is kept in the audit log.',
+        message: 'Use this for spam, rude words or a review of the wrong product. The customer can write a new one. What it said is kept in the audit log.',
         onConfirm: async () => { await ctx.api.deleteReview(r.productId, r.id); m.close(); after?.(); }, success: 'Review removed.' });
       return false;
     } }, { label: 'Close', class: 'secondary' }],
