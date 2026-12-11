@@ -259,6 +259,38 @@ main:focus { outline: none; }
 .tone.clay { background: var(--clay-tint); color: var(--clay); }
 .tone.root { background: var(--root-tint); color: var(--root-ink); }
 .tone.info { background: var(--info-tint); color: var(--info); }
+/* Landing categories: four big coloured circles, each a link into the shop. */
+.cats-section { padding-bottom: 64px; }
+.catpath { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px; }
+.cat-stop { display: flex; flex-direction: column; align-items: flex-start; color: inherit; text-decoration: none; }
+.cat-stop:hover { text-decoration: none; }
+.cat-circle {
+  width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 20px; color: #fff;
+  transition: transform .15s ease;
+}
+.cat-circle .ic { width: 32px; height: 32px; }
+.c-VEGETABLES .cat-circle { background: var(--leaf); }
+.c-FRUITS .cat-circle { background: var(--clay); }
+.c-GRAINS .cat-circle { background: var(--gold); color: #3a2706; }
+.c-ROOT_CROPS .cat-circle { background: var(--root-ink); }
+.cat-stop:hover .cat-circle { transform: translateY(-3px); }
+.cat-name { font-family: var(--display); font-size: 20px; font-weight: 600; margin-bottom: 6px; }
+.cat-blurb { color: var(--muted); font-size: 15px; }
+.cat-link {
+  display: inline-flex; align-items: center; gap: 4px; margin-top: 14px; padding: 5px 8px 5px 12px; border-radius: 999px;
+  border: 1px solid var(--line); color: var(--leaf); font-size: 13px; font-weight: 600; white-space: nowrap;
+}
+.cat-link .ic { width: 16px; height: 16px; }
+.cat-stop:hover .cat-link { border-color: var(--leaf); background: var(--leaf-tint); }
+.cat-stop:focus-visible { outline: none; }
+.cat-stop:focus-visible .cat-circle { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--leaf); }
+@media (max-width: 960px) {
+  .catpath { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 20px; }
+  .cat-circle { width: 56px; height: 56px; margin-bottom: 14px; }
+  .cat-circle .ic { width: 26px; height: 26px; }
+  .cat-name { font-size: 18px; }
+}
+
 /* How it works: four numbered stops on a dashed path (across on wide screens, down on phones). */
 .howpath { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px; }
 .tl-step { position: relative; }

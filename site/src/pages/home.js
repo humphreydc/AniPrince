@@ -12,6 +12,8 @@ import { postCard } from './community.js';
 export async function render(view, { anchor }) {
   setTitle('');
   const facts = h('div', { class: 'hero-facts' });
+  const CATS = ['VEGETABLES', 'FRUITS', 'GRAINS', 'ROOT_CROPS'];
+  const catCounts = Object.fromEntries(CATS.map((c) => [c, h('span', { class: 'cat-count' }, t('catBrowse'))]));
   const featured = h('div', { class: 'products' }, skeletons(4));
   const latest = h('div', { class: 'grid-3' });
 
@@ -31,12 +33,17 @@ export async function render(view, { anchor }) {
         h('div', { class: 'hero-phone' }, phoneMock()))),
 
     // categories
-    h('section', { class: 'section tight' }, h('div', { class: 'wrap' },
-      h('div', { class: 'grid-4' }, ['VEGETABLES', 'FRUITS', 'GRAINS', 'ROOT_CROPS'].map((c) =>
-        h('a', { class: 'card flat row', href: `#/shop?category=${c}`, style: 'text-decoration:none;color:inherit' },
-          h('span', { class: `tone cat-${c}`, style: 'margin:0' }, catIcon(c)),
-          h('div', { class: 'grow' }, h('b', catLabel(c)), h('div', { class: 'muted small' }, t(`catBlurb_${c}`))),
-          icon('chevron_right')))))),
+    // Four big category stops in the same style as How it works; each opens the shop filtered.
+    h('section', { class: 'section cats-section' }, h('div', { class: 'wrap' },
+      h('div', { class: 'section-head' }, h('div',
+        h('span', { class: 'eyebrow' }, icon('cat_basket'), t('catEyebrow')),
+        h('h2', t('catTitle')), h('p', t('catSub')))),
+      h('div', { class: 'catpath' }, CATS.map((c) =>
+        h('a', { class: `cat-stop c-${c}`, href: `#/shop?category=${c}` },
+          h('span', { class: 'cat-circle', 'aria-hidden': 'true' }, catIcon(c)),
+          h('span', { class: 'cat-name' }, catLabel(c)),
+          h('span', { class: 'cat-blurb' }, t(`catBlurb_${c}`)),
+          h('span', { class: 'cat-link' }, catCounts[c], icon('chevron_right'))))))),
 
     // how it works
     h('section', { class: 'section sand', id: 'how' }, h('div', { class: 'wrap' },
@@ -102,6 +109,10 @@ export async function render(view, { anchor }) {
 
   loadProducts().then((list) => {
     const onSale = filterProducts(list, { sort: 'NEWEST' });
+    for (const c of CATS) {
+      const n = onSale.filter((p) => p.category === c).length;
+      catCounts[c].textContent = n ? t('catOnSale', n) : t('catSoon');
+    }
     clear(featured, onSale.length ? onSale.slice(0, 8).map(productCard)
       : h('p', { class: 'muted' }, t('noProductsYet')));
     const farmerCount = farmersFrom(list).length;
