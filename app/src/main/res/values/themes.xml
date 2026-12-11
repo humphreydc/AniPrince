@@ -128,7 +128,7 @@
 
     <!-- Screen heading inside a green header or top bar: Fraunces, a soft, friendly serif that
          gives the app its warm "farm stand" voice. -->
-    <style name="Text.AniPrince.HeaderTitle">
+    <style name="Text.AniPrince.HeaderTitle" parent="">
         <item name="android:textColor">@color/white</item>
         <item name="android:textSize">25sp</item>
         <item name="android:fontFamily">@font/fraunces_semibold</item>
@@ -137,7 +137,7 @@
     </style>
 
     <!-- Title in the green top bar of inner screens. -->
-    <style name="Text.AniPrince.BarTitle">
+    <style name="Text.AniPrince.BarTitle" parent="">
         <item name="android:textColor">@color/white</item>
         <item name="android:textSize">20sp</item>
         <item name="android:fontFamily">@font/fraunces_semibold</item>
@@ -145,7 +145,7 @@
     </style>
 
     <!-- Section heading on the white page ("Quick actions", "Categories", ...). -->
-    <style name="Text.AniPrince.Section">
+    <style name="Text.AniPrince.Section" parent="">
         <item name="android:textColor">@color/ink</item>
         <item name="android:textSize">19sp</item>
         <item name="android:fontFamily">@font/fraunces_semibold</item>
@@ -153,7 +153,7 @@
     </style>
 
     <!-- Money and headline numbers (earnings, totals, prices on detail screens). -->
-    <style name="Text.AniPrince.Amount">
+    <style name="Text.AniPrince.Amount" parent="">
         <item name="android:textColor">@color/ink</item>
         <item name="android:fontFamily">@font/fraunces_semibold</item>
         <item name="fontFamily">@font/fraunces_semibold</item>
@@ -161,7 +161,7 @@
     </style>
 
     <!-- Small label above a value inside a card. -->
-    <style name="Text.AniPrince.Overline">
+    <style name="Text.AniPrince.Overline" parent="">
         <item name="android:textColor">@color/muted</item>
         <item name="android:textSize">12sp</item>
         <item name="android:fontFamily">@font/figtree_medium</item>
@@ -170,7 +170,7 @@
     </style>
 
     <!-- Donation amount choice ("PHP 100"): selectable, leaf text when chosen (selector colors). -->
-    <style name="Widget.AniPrince.AmountChip">
+    <style name="Widget.AniPrince.AmountChip" parent="">
         <item name="android:background">@drawable/bg_amount_chip</item>
         <item name="android:textColor">@color/amount_chip_text</item>
         <item name="android:textSize">17sp</item>
