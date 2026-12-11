@@ -286,7 +286,8 @@ export function download(filename, text, type = 'text/csv;charset=utf-8') {
  * Reads an image file and shrinks it in the browser until the data URL is under maxChars.
  * Returns a JPEG (or PNG when keepPng) data URL.
  */
-export async function compressImage(file, { maxSide = 900, maxChars = 270000, keepPng = false } = {}) {
+/** square: crop the middle square first (profile photos). */
+export async function compressImage(file, { maxSide = 900, maxChars = 270000, keepPng = false, square = false } = {}) {
   if (!file.type.startsWith('image/')) throw Object.assign(new Error('Choose an image file (JPG or PNG).'), { name: 'UserError' });
   const url = URL.createObjectURL(file);
   try {
@@ -298,14 +299,18 @@ export async function compressImage(file, { maxSide = 900, maxChars = 270000, ke
     });
     let side = maxSide;
     for (let attempt = 0; attempt < 8; attempt++) {
-      const scale = Math.min(1, side / Math.max(img.width, img.height));
+      const sw = square ? Math.min(img.width, img.height) : img.width;
+      const sh = square ? sw : img.height;
+      const sx = (img.width - sw) / 2;
+      const sy = (img.height - sh) / 2;
+      const scale = Math.min(1, side / Math.max(sw, sh));
       const c = document.createElement('canvas');
-      c.width = Math.max(1, Math.round(img.width * scale));
-      c.height = Math.max(1, Math.round(img.height * scale));
+      c.width = Math.max(1, Math.round(sw * scale));
+      c.height = Math.max(1, Math.round(sh * scale));
       const ctx = c.getContext('2d');
       ctx.fillStyle = '#fff';
       ctx.fillRect(0, 0, c.width, c.height);
-      ctx.drawImage(img, 0, 0, c.width, c.height);
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
       const out = keepPng ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', Math.max(0.45, 0.82 - attempt * 0.07));
       if (out.length <= maxChars) return out;
       side = Math.round(side * 0.82);

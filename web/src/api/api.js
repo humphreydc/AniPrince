@@ -352,6 +352,18 @@ export function makeApi(F, db, getMe) {
     });
   }
 
+  /** A farmer's profile photo (square, compressed in the browser), or null to remove it. */
+  async function saveFarmerPhoto(farmerId, dataUrl) {
+    const m = me();
+    await F.runTransaction(db, async (tx) => {
+      const u = await mustGet(tx, ref('users', farmerId), 'Farmer');
+      if (u.role !== 'FARMER') throw Object.assign(new Error('Only farmers have a profile photo.'), { name: 'UserError' });
+      if (dataUrl) tx.set(ref('farmerPhotos', farmerId), { dataUrl, updatedBy: m.uid, updatedAt: now() });
+      else tx.delete(ref('farmerPhotos', farmerId));
+      audit(tx, dataUrl ? 'FARMER_PHOTO_CHANGED' : 'FARMER_PHOTO_REMOVED', `users/${farmerId}`);
+    });
+  }
+
   // ---------------------------------------------------------------- orders
 
   /**
@@ -698,7 +710,7 @@ export function makeApi(F, db, getMe) {
     removeCommunityPost, removeCommunityComment, dismissReport,
     assignCourier, deleteReview,
     getSettings, saveSettings,
-    createProfile, updateProfile, setActive, setStaffRole, farmerBlockers,
+    createProfile, updateProfile, saveFarmerPhoto, setActive, setStaffRole, farmerBlockers,
     recordIntake, editListing, changePrice, changeStock, savePhoto,
     changeStatus, expireOverdue, addNote,
     cashReceived, recordRefund,
