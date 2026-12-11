@@ -82,16 +82,23 @@ test('farmers from listings', () => {
   assert.deepEqual([...fs[0].categories].sort(), ['FRUITS', 'VEGETABLES']);
 });
 
-test('farmer filter: one farmer\'s in-stock listing, farmers A to Z', () => {
+test('farmer profile: details and every listed product, in stock first', () => {
   const list = [
-    { ...tomato, id: 'a', name: 'Tomato', farmerId: 'f2', farmerName: 'pedro', farmName: 'Cruz Farm' },
-    { ...tomato, id: 'b', name: 'Mango', farmerId: 'f1', farmerName: 'Ana', farmName: 'Bukid ni Ana' },
-    { ...tomato, id: 'c', name: 'Rice', farmerId: 'f1', farmerName: 'Ana', inStock: false },
-    { ...tomato, id: 'd', name: 'Pechay', farmerId: 'f2', farmerName: 'pedro' },
-    { ...tomato, id: 'e', name: 'Okra', farmerId: 'f3', farmerName: '', farmName: 'Zeny Farm' },
+    { ...tomato, id: 'a', name: 'Tomato', farmerId: 'f1', farmerName: 'Ana Reyes', farmName: 'Bukid ni Ana', farmMunicipality: 'Lipa', farmProvince: 'Batangas' },
+    { ...tomato, id: 'b', name: 'Ampalaya', farmerId: 'f1', farmerName: 'Ana Reyes', inStock: false, category: 'VEGETABLES' },
+    { ...tomato, id: 'c', name: 'Mango', farmerId: 'f1', farmerName: 'Ana Reyes', category: 'FRUITS' },
+    { ...tomato, id: 'd', name: 'Rice', farmerId: 'f1', status: 'ARCHIVED' },
+    { ...tomato, id: 'e', name: 'Pechay', farmerId: 'f2', farmerName: '', farmName: 'Zeny Farm' },
   ];
-  const farmers = f.shopFarmers(list);
-  assert.deepEqual(farmers.map((x) => [f.farmerName(x), x.products]), [['Ana', 1], ['pedro', 2], ['Zeny Farm', 1]]);
-  assert.deepEqual(f.filterProducts(list, { farmer: 'f2', sort: 'NAME' }).map((p) => p.id), ['d', 'a']);
-  assert.equal(f.filterProducts(list, {}).length, 4);
+  const p = f.farmerProfile(list, 'f1');
+  assert.equal(p.name, 'Ana Reyes');
+  assert.equal(p.farm, 'Bukid ni Ana');
+  assert.equal(p.town, 'Lipa, Batangas');
+  assert.equal(p.onSale, 2);
+  assert.deepEqual(p.products.map((x) => x.id), ['c', 'a', 'b']);
+  assert.deepEqual([...p.categories].sort(), ['FRUITS', 'VEGETABLES']);
+  const z = f.farmerProfile(list, 'f2');
+  assert.equal(z.name, 'Zeny Farm');
+  assert.equal(z.farm, null);
+  assert.equal(f.farmerProfile(list, 'nobody'), null);
 });

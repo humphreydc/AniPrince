@@ -664,12 +664,14 @@ export const EN = {
   errServerDown: "The payment service didn't answer. Try again in a moment.",
   notFoundTitle: 'Page not found',
   notFoundBody: "We couldn't find that page. It may have moved.",
-  // farmer filter in the shop (same as the app's Browse)
-  farmerFilter: 'Farmer',
-  allFarmers: 'All farmers',
-  farmerOption: '{0} ({1})',
-  farmerUnknown: 'This farmer',
-  farmerNothingTitle: 'Nothing on sale from this farmer right now',
-  farmerNothingBody: 'Check back after their next harvest, or look at what other farmers have.',
-  seeFarmerProducts: 'See all products from {0}',
+  // farmer profile page
+  farmerProfileTitle: 'Farmer',
+  farmerMember: 'Co-op member farmer',
+  farmerOnSale: 'On sale now',
+  farmerListed: 'Products listed',
+  farmerGrows: 'Grows:',
+  farmerProductsTitle: 'Products from {0}',
+  farmerGoneTitle: 'No products from this farmer right now',
+  farmerGoneBody: 'They may be between harvests. See what our other farmers have.',
+  viewFarmerProfile: "View {0}'s profile",
 };

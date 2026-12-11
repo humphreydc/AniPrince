@@ -196,11 +196,10 @@ export function norm(s) {
 }
 
 /** Products shown in the shop: search, category and sort, on the page (no composite indexes). */
-export function filterProducts(list, { q = '', category = 'ALL', sort = 'NEWEST', farmer = '' } = {}) {
+export function filterProducts(list, { q = '', category = 'ALL', sort = 'NEWEST' } = {}) {
   const words = norm(q).split(/\s+/).filter(Boolean);
   let out = list.filter((p) => isBuyable(p)
     && (category === 'ALL' || p.category === category)
-    && (!farmer || p.farmerId === farmer)
     && words.every((w) => norm(`${p.name} ${p.farmName} ${p.farmerName} ${p.description ?? ''} ${p.farmMunicipality ?? ''}`).includes(w)));
   const by = {
     NEWEST: (a, b) => (toDate(b.createdAt)?.getTime() ?? 0) - (toDate(a.createdAt)?.getTime() ?? 0),
@@ -226,24 +225,30 @@ export function farmersFrom(products) {
   return [...m.values()].sort((a, b) => b.products - a.products || String(a.farm).localeCompare(String(b.farm)));
 }
 
-/** Display name for a farmer: their own name, else their farm's name. */
-export const farmerName = (f) => String(f?.name || f?.farm || '').trim();
-
 /**
- * The farmers a customer can pick in the shop's farmer filter: everyone with something in stock,
- * A to Z, each with how many in-stock products they have (same as the app's Browse filter).
+ * A farmer's public profile from the active products (farmer accounts are private): their name,
+ * farm, town, what they grow, and every product they list, in stock first, each group A to Z.
+ * Null when they have nothing listed. Same as the app's FarmerProfile.
  */
-export function shopFarmers(products) {
-  const m = new Map();
-  for (const p of products) {
-    if (!p.farmerId || !isBuyable(p)) continue;
-    const f = m.get(p.farmerId) ?? { id: p.farmerId, name: p.farmerName, farm: p.farmName, town: p.farmMunicipality,
-      province: p.farmProvince, products: 0 };
-    f.products += 1;
-    m.set(p.farmerId, f);
-  }
-  return [...m.values()].sort((a, b) => farmerName(a).localeCompare(farmerName(b), undefined, { sensitivity: 'base' })
-    || String(a.id).localeCompare(String(b.id)));
+export function farmerProfile(products, farmerId) {
+  if (!farmerId) return null;
+  const mine = products.filter((p) => p.farmerId === farmerId && p.status === 'ACTIVE');
+  if (!mine.length) return null;
+  mine.sort((a, b) => Number(isBuyable(b)) - Number(isBuyable(a))
+    || String(a.name).localeCompare(String(b.name)) || String(a.id).localeCompare(String(b.id)));
+  const first = (k) => mine.map((p) => String(p[k] ?? '').trim()).find(Boolean) || null;
+  const withTown = mine.find((p) => p.farmMunicipality || p.farmProvince) ?? {};
+  const name = first('farmerName');
+  const farm = first('farmName');
+  return {
+    id: farmerId,
+    name: name ?? farm ?? '',
+    farm: farm && farm !== (name ?? farm) ? farm : null,
+    town: [withTown.farmMunicipality, withTown.farmProvince].filter(Boolean).join(', '),
+    categories: [...new Set(mine.map((p) => p.category).filter(Boolean))],
+    onSale: mine.filter(isBuyable).length,
+    products: mine,
+  };
 }
 
 /** Where an order is, for the four-step progress track: 0 placed, 1 accepted, 2 on the way/ready, 3 done. */

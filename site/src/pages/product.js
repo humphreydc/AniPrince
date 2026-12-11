@@ -91,8 +91,8 @@ export async function render(view, { params }) {
         buyable && isLowStock(p) ? h('p', { class: 'pstock low', style: 'margin-top:6px' }, t('stockOnly', qtyText(p.availableHundredths, p.unit))) : null,
         inCart ? h('p', { class: 'small', style: 'margin-top:10px' }, t('alreadyInCart', units(inCart.quantityHundredths)), ' ', h('a', { href: '#/cart' }, t('viewCart'))) : null,
         h('div', { class: 'pd-meta' }, meta.map(([k, v]) => h('div', h('span', k), h('b', v)))),
-        p.farmerId ? h('a', { class: 'link more-from', href: `#/shop?farmer=${encodeURIComponent(p.farmerId)}` },
-          t('seeFarmerProducts', p.farmerName || p.farmName || ''), icon('chevron_right')) : null,
+        p.farmerId ? h('a', { class: 'link more-from', href: `#/farmer/${encodeURIComponent(p.farmerId)}` },
+          t('viewFarmerProfile', p.farmerName || p.farmName || ''), icon('chevron_right')) : null,
         h('div', { class: 'banner info notice', style: 'margin-top:18px' }, icon('shield'), h('span', t('pdPromise'))))),
     h('section', { style: 'margin-top:48px' }, h('h2', { style: 'margin-bottom:16px' }, t('reviewsTitle')), reviewsBox)));
 

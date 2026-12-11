@@ -17,7 +17,7 @@ export async function render(view) {
         h('ul', { class: 'checks' }, ['member1', 'member2', 'member3'].map((k) => h('li', icon('check'), h('div', h('b', t(`${k}Title`)), h('span', t(`${k}Body`))))))))));
   try {
     const farmers = farmersFrom(await loadProducts());
-    clear(grid, farmers.length ? farmers.map((f) => h('a', { class: 'card farmer-card', href: `#/shop?farmer=${encodeURIComponent(f.id)}`, style: 'color:inherit;text-decoration:none' },
+    clear(grid, farmers.length ? farmers.map((f) => h('a', { class: 'card farmer-card', href: `#/farmer/${encodeURIComponent(f.id)}`, style: 'color:inherit;text-decoration:none' },
       h('span', { class: 'avatar lg gold' }, initials(f.farm || f.name)),
       h('div', { class: 'grow', style: 'min-width:0' },
         h('h3', f.farm ?? f.name), h('div', { class: 'muted small' }, [f.name, [f.town, f.province].filter(Boolean).join(', ')].filter(Boolean).join(' · ')),

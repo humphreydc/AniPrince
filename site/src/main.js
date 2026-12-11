@@ -26,6 +26,7 @@ import * as authPages from './pages/auth.js';
 import * as getApp from './pages/get-app.js';
 import * as paymentReturn from './pages/payment-return.js';
 import * as farmers from './pages/farmers.js';
+import * as farmer from './pages/farmer.js';
 
 // need: 'buyer' (signed-in customer), 'user' (any signed-in account), or nothing (public).
 const ROUTES = [
@@ -34,6 +35,7 @@ const ROUTES = [
   ['shop', shop.render],
   ['product/:id', product.render],
   ['farmers', farmers.render],
+  ['farmer/:id', farmer.render],
   ['community', community.render],
   ['community/:id', post.render],
   ['app', getApp.render],
@@ -155,7 +157,7 @@ function notForRole() {
 
 function drawHeader() {
   const { path } = parseHash();
-  const top = path.split('/')[0];
+  const top = path.split('/')[0] === 'farmer' ? 'farmers' : path.split('/')[0];
   const link = (href, label, key) => h('a', { href, class: top === key ? 'active' : null, 'aria-current': top === key ? 'page' : null }, label);
   const nav = [
     link('#/shop', t('navShop'), 'shop'),

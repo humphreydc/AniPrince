@@ -657,12 +657,14 @@ export const TL = {
   errServerDown: 'Hindi sumagot ang serbisyo ng bayad. Subukan ulit maya-maya.',
   notFoundTitle: 'Hindi makita ang pahina',
   notFoundBody: 'Hindi namin makita ang pahinang iyon. Baka nalipat na ito.',
-  // farmer filter in the shop (same as the app's Browse)
-  farmerFilter: 'Magsasaka',
-  allFarmers: 'Lahat ng magsasaka',
-  farmerOption: '{0} ({1})',
-  farmerUnknown: 'Ang magsasakang ito',
-  farmerNothingTitle: 'Wala pang binebenta ang magsasakang ito ngayon',
-  farmerNothingBody: 'Bumalik pagkatapos ng susunod nilang ani, o tingnan ang paninda ng ibang magsasaka.',
-  seeFarmerProducts: 'Tingnan lahat ng produkto ni {0}',
+  // farmer profile page
+  farmerProfileTitle: 'Magsasaka',
+  farmerMember: 'Miyembrong magsasaka ng co-op',
+  farmerOnSale: 'Mabibili ngayon',
+  farmerListed: 'Produktong nakalista',
+  farmerGrows: 'Tanim:',
+  farmerProductsTitle: 'Mga produkto ni {0}',
+  farmerGoneTitle: 'Walang produkto ang magsasakang ito ngayon',
+  farmerGoneBody: 'Baka hinihintay pa ang susunod na ani. Tingnan ang paninda ng ibang magsasaka.',
+  viewFarmerProfile: 'Tingnan ang profile ni {0}',
 };
