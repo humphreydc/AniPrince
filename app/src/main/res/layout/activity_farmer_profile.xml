@@ -44,17 +44,33 @@
                 android:tag="card"
                 android:visibility="invisible">
 
-                <TextView
-                    android:id="@+id/tvAvatar"
+                <!-- Initials, covered by the farmer's photo once it loads (FarmerPhotos). -->
+                <FrameLayout
                     android:layout_width="84dp"
-                    android:layout_height="84dp"
-                    android:background="@drawable/bg_avatar"
-                    android:gravity="center"
-                    android:importantForAccessibility="no"
-                    android:text=""
-                    android:textColor="@color/gold_ink"
-                    android:textSize="30sp"
-                    android:fontFamily="@font/fraunces_semibold" />
+                    android:layout_height="84dp">
+
+                    <TextView
+                        android:id="@+id/tvAvatar"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/bg_avatar"
+                        android:gravity="center"
+                        android:importantForAccessibility="no"
+                        android:text=""
+                        android:textColor="@color/gold_ink"
+                        android:textSize="30sp"
+                        android:fontFamily="@font/fraunces_semibold" />
+
+                    <ImageView
+                        android:id="@+id/ivAvatar"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/bg_avatar_ring"
+                        android:importantForAccessibility="no"
+                        android:padding="2dp"
+                        android:scaleType="centerCrop"
+                        android:visibility="invisible" />
+                </FrameLayout>
 
                 <TextView
                     android:id="@+id/tvName"

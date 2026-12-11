@@ -24,6 +24,8 @@ public class FarmerProfileActivity extends BaseActivity {
     private static final String EXTRA_FARMER = "farmerId";
 
     private final ProductRepository products = new ProductRepository();
+    /** The farmer whose photo was already asked for, so pull-to-refresh doesn't reload it. */
+    private String shownPhotoFor;
 
     static void open(Activity from, String farmerId) {
         Intent i = new Intent(from, FarmerProfileActivity.class);
@@ -67,6 +69,10 @@ public class FarmerProfileActivity extends BaseActivity {
         findViewById(R.id.tvProductsTitle).setVisibility(View.VISIBLE);
         String name = f.displayName();
         Ui.set(card, R.id.tvAvatar, name.isEmpty() ? "" : ProfileActivity.initials(name));
+        if (!f.farmerId.equals(shownPhotoFor)) {
+            shownPhotoFor = f.farmerId;
+            FarmerPhotos.show(this, f.farmerId, findViewById(R.id.ivAvatar));
+        }
         Ui.set(card, R.id.tvName, name);
         showOrHide(card, R.id.tvFarmName, f.farmLine());
         showOrHide(card, R.id.tvTown, f.town.isEmpty() ? null : f.town);

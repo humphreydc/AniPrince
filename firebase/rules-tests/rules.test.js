@@ -168,6 +168,28 @@ async function firstProductId(name = 'Diamante Tomatoes') {
   return id;
 }
 
+describe('farmer photos', () => {
+  const pic = 'data:image/jpeg;base64,' + 'A'.repeat(2000);
+  it('lets staff set and remove a farmer photo that everyone can read', async () => {
+    await assertSucceeds(api(STAFF, 'Sam Staff').saveFarmerPhoto(FARMER, pic));
+    assert.equal((await peek(`farmerPhotos/${FARMER}`)).dataUrl, pic);
+    await assertSucceeds(getDoc(doc(env.unauthenticatedContext().firestore(), 'farmerPhotos', FARMER)));
+    await assertSucceeds(getDoc(doc(as(BUYER), 'farmerPhotos', FARMER)));
+    await assertSucceeds(api(STAFF, 'Sam Staff').saveFarmerPhoto(FARMER, null));
+    assert.equal(await peek(`farmerPhotos/${FARMER}`), undefined);
+  });
+  it('refuses photos from non-staff, for non-farmers, and oversized or non-image data', async () => {
+    const t = serverTimestamp();
+    await assertFails(setDoc(doc(as(FARMER), 'farmerPhotos', FARMER), { dataUrl: pic, updatedBy: FARMER, updatedAt: t }));
+    await assertFails(setDoc(doc(as(BUYER), 'farmerPhotos', FARMER), { dataUrl: pic, updatedBy: BUYER, updatedAt: t }));
+    await assertFails(setDoc(doc(as(STAFF), 'farmerPhotos', BUYER), { dataUrl: pic, updatedBy: STAFF, updatedAt: t }));
+    await assertFails(setDoc(doc(as(STAFF), 'farmerPhotos', FARMER), { dataUrl: 'javascript:alert(1)', updatedBy: STAFF, updatedAt: t }));
+    await assertFails(setDoc(doc(as(STAFF), 'farmerPhotos', FARMER), { dataUrl: 'data:image/jpeg;base64,' + 'A'.repeat(210000), updatedBy: STAFF, updatedAt: t }));
+    await assertFails(setDoc(doc(as(STAFF), 'farmerPhotos', FARMER), { dataUrl: pic, updatedBy: STAFF, updatedAt: t, extra: 1 }));
+    await assertSucceeds(setDoc(doc(as(STAFF), 'farmerPhotos', FARMER), { dataUrl: pic, updatedBy: STAFF, updatedAt: t }));
+  });
+});
+
 describe('settings', () => {
   it('lets only an admin change settings, always with an audit entry', async () => {
     const values = { shareRateBps: 1000, deliveryEnabled: false, deliveryFeeCentavos: 6000, pendingLimitHours: 12 };

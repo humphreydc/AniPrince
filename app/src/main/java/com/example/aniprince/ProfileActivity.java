@@ -90,6 +90,9 @@ public class ProfileActivity extends BaseActivity {
         } else if (photoUrl != null && !photoUrl.isEmpty()) {
             photo.setVisibility(View.VISIBLE);
             com.bumptech.glide.Glide.with(this).load(photoUrl).circleCrop().into(photo);
+        } else if (user.role() == Role.FARMER) {
+            // The photo co-op staff set on the admin website (also on the customer website).
+            FarmerPhotos.show(this, user.uid(), photo);
         } else {
             photo.setVisibility(View.GONE);
         }
