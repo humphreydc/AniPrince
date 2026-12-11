@@ -1,6 +1,6 @@
 // Farmers: accounts the association creates (spec section 10).
-import { collection, getDocs, query, where } from 'firebase/firestore';
-import { h, clear, pageHead, dataTable, openModal, field, select, confirmDialog, run, toast, errorText, badge } from '../ui/dom.js';
+import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore';
+import { h, clear, pageHead, dataTable, openModal, field, select, confirmDialog, run, toast, errorText, badge, compressImage } from '../ui/dom.js';
 import { store, on, farmers } from '../store.js';
 import { CATEGORIES, categoryLabel, peso, units, unitLabel, validPhone, dateTime, weekLabel } from '../domain/core.js';
 import { tempPassword, createAccount, credentialsNotice, activeBadge } from './accounts.js';
@@ -29,6 +29,68 @@ export function render(root, ctx) {
   draw();
   const offs = ['users', 'products', 'unpaidSales'].map((k) => on(k, draw));
   return () => offs.forEach((o) => o());
+}
+
+/** Up to two initials, e.g. "Juan dela Cruz" -> "JC". */
+function initials(name) {
+  const w = String(name ?? '').trim().split(/\s+/).filter(Boolean);
+  return ((w[0]?.[0] ?? '') + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase();
+}
+
+/** A round farmer photo (from farmerPhotos/{id}) or their initials while loading / when there is none. */
+function farmerAvatar(ctx, f, size = 64) {
+  const el = h('span', { class: 'farmer-avatar', style: `width:${size}px;height:${size}px;font-size:${Math.round(size * 0.36)}px` }, initials(f.fullName));
+  getDoc(doc(ctx.db, 'farmerPhotos', f.id)).then((s) => {
+    if (s.exists() && s.data().dataUrl) clear(el, h('img', { src: s.data().dataUrl, alt: '' }));
+  }).catch(() => {});
+  return el;
+}
+
+/**
+ * Photo picker for the farmer form. The photo is cropped to a square and compressed in the browser
+ * (about 30 to 60 KB) and stored in farmerPhotos/{uid}; the customer website and the app show it.
+ * change() is undefined when untouched, a data URL for a new photo, or null to remove it.
+ */
+function photoPicker(ctx, farmer) {
+  let current = null;
+  let change;
+  const preview = h('span', { class: 'farmer-avatar', style: 'width:96px;height:96px;font-size:34px' }, initials(farmer?.fullName) || '+');
+  const note = h('p', { class: 'muted small' }, farmer ? 'Loading photo…' : 'Optional. Shown on the farmer\'s profile in the app and on the customer website.');
+  const input = h('input', { type: 'file', accept: 'image/*' });
+  const remove = h('button', { type: 'button', class: 'secondary' }, 'Remove photo');
+  const show = (url) => {
+    clear(preview, url ? h('img', { src: url, alt: '' }) : (initials(farmer?.fullName) || '+'));
+    remove.classList.toggle('hidden', !url);
+  };
+  show(null);
+  if (farmer) {
+    getDoc(doc(ctx.db, 'farmerPhotos', farmer.id)).then((s) => {
+      current = s.exists() ? s.data().dataUrl : null;
+      if (change === undefined) show(current);
+      note.textContent = current ? 'Shown on the farmer\'s profile in the app and on the customer website.' : 'No photo yet. Shown on the farmer\'s profile in the app and on the customer website.';
+    }).catch((e) => { note.textContent = errorText(e); });
+  }
+  input.addEventListener('change', async () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    try {
+      change = await compressImage(file, { maxSide: 400, maxChars: 90000, square: true });
+      show(change);
+      note.textContent = `New photo, ${Math.round(change.length / 1024)} KB. It is saved when you save the farmer.`;
+    } catch (e) {
+      input.value = '';
+      toast(errorText(e), 'error');
+    }
+  });
+  remove.addEventListener('click', () => {
+    change = null;
+    input.value = '';
+    show(null);
+    note.textContent = 'The photo will be removed when you save.';
+  });
+  const el = h('div', { class: 'photo-pick' }, preview,
+    h('div', { class: 'stack', style: 'gap:8px' }, h('b', 'Profile photo'), note, h('div', { class: 'row' }, input, remove)));
+  return { el, change: () => (change !== undefined && change !== current ? change : undefined) };
 }
 
 /** Create (no farmer given) or edit a farmer. */
@@ -67,9 +129,12 @@ export function farmerForm(ctx, farmer = null) {
     };
   }
 
+  const photo = photoPicker(ctx, farmer);
+
   openModal({
     title: farmer ? `Edit ${farmer.fullName}` : 'Create farmer account', wide: true,
     body: [
+      photo.el,
       h('div', { class: 'form-grid' },
         field('Email (sign-in)', email, farmer ? 'The sign-in email cannot be changed here.' : null),
         farmer ? h('div') : field('Temporary password', pass, 'The farmer changes it at first sign-in'),
@@ -84,9 +149,15 @@ export function farmerForm(ctx, farmer = null) {
         if (farmer) {
           const { role, ...changes } = p;
           await ctx.api.updateProfile(farmer.id, changes, 'FARMER_UPDATED');
+          if (photo.change() !== undefined) await ctx.api.saveFarmerPhoto(farmer.id, photo.change());
           toast('Farmer saved.');
         } else {
-          await createAccount(ctx, { email: email.value, password: pass.value, profile: p });
+          const uid = await createAccount(ctx, { email: email.value, password: pass.value, profile: p });
+          if (photo.change()) {
+            // The account exists by now, so a photo problem must not hide the sign-in details.
+            await ctx.api.saveFarmerPhoto(uid, photo.change())
+              .catch((e) => toast(`Account created, but the photo was not saved: ${errorText(e)} Add it with Edit details.`, 'error'));
+          }
           credentialsNotice(email.value.trim().toLowerCase(), pass.value, 'to the AniPrince app');
         }
       },
@@ -108,7 +179,7 @@ function farmerDetail(ctx, farmerId) {
   const m = openModal({
     title: f.fullName, subtitle: `${f.farmProfile?.farmName ?? ''} · ${f.email ?? ''} · ${f.phone ?? ''}`, wide: true,
     body: [
-      h('div', { class: 'row' }, activeBadge(f), h('span', { class: 'muted small' }, `Account created ${dateTime(f.createdAt)}${f.createdByName ? ` by ${f.createdByName}` : ''}`)),
+      h('div', { class: 'row' }, farmerAvatar(ctx, f, 56), activeBadge(f), h('span', { class: 'muted small' }, `Account created ${dateTime(f.createdAt)}${f.createdByName ? ` by ${f.createdByName}` : ''}`)),
       h('h3', 'Products at the association'),
       products.length ? h('ul', products.map((p) => h('li', `${p.name} (${p.packContents ?? ''}) — ${units(p.availableHundredths)} available, ${units(p.reservedHundredths)} reserved, ${peso(p.priceCentavos)}${p.status === 'ARCHIVED' ? ' · archived' : ''}`))) : h('p', { class: 'muted' }, 'None.'),
       h('h3', 'Sales'), salesBox],

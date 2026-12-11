@@ -461,6 +461,21 @@ service cloud.firestore {
       allow delete: if isStaff();
     }
 
+    // A farmer's profile photo, set by staff on the website (create or edit farmer). Stored as a
+    // small square data URL like product photos (no Firebase Storage on Spark). Everyone can read it:
+    // the customer website and the app show it on the farmer's public profile.
+    match /farmerPhotos/{farmerId} {
+      allow read: if true;
+      allow create, update: if isStaff()
+        && get(/databases/$(database)/documents/users/$(farmerId)).data.role == 'FARMER'
+        && request.resource.data.keys().hasOnly(['dataUrl', 'updatedBy', 'updatedAt'])
+        && request.resource.data.dataUrl is string
+        && request.resource.data.dataUrl.matches('^data:image/(png|jpeg|webp);base64,.*')
+        && request.resource.data.dataUrl.size() < 200000
+        && stamped(request.resource.data, 'updatedBy', 'updatedAt');
+      allow delete: if isStaff();
+    }
+
     // ------------------------------------------------------------------ logs staff write
 
     function ownFarmerOrStaff() {

@@ -258,6 +258,10 @@ dl.kv dd { margin: 0; font-weight: 500; }
 .chart .bar:hover { background: var(--gold); }
 .chart-labels { display: flex; gap: 4px; font-size: 10.5px; color: var(--muted); }
 .chart-labels span { flex: 1; text-align: center; overflow: hidden; white-space: nowrap; }
+.farmer-avatar { display: inline-grid; place-items: center; flex: none; border-radius: 50%; overflow: hidden; background: #FCF4E3; border: 3px solid #E2A33B; color: #8C5A14; font-weight: 700; box-sizing: border-box; }
+.farmer-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-pick { display: flex; gap: 18px; align-items: center; margin-bottom: 16px; }
+.photo-pick input[type=file] { max-width: 260px; }
 .photo-preview { width: 100%; max-width: 260px; aspect-ratio: 1; object-fit: cover; border-radius: 12px; background: var(--sand); border: 1px solid var(--line-soft); }
 .qr-preview { width: 200px; height: 200px; object-fit: contain; border: 1px solid var(--line-soft); border-radius: 12px; background: #fff; }
 
