@@ -1,14 +1,14 @@
 # AniPrince + Firebase
 
-AniPrince is a centralized co-op market. Farmers bring their goods to the association, staff list
-them at the agreed price, buyers order in the Android app, and staff hand the goods over and pay
+AniPrince is a centralized co-op market. Farmers deliver their goods to the co-op, staff receive
+them at the agreed price, customers order in the Android app, and staff release the goods and pay
 the farmers every week.
 
-- **Buyers** (customers) use the Android app: browse, cart, checkout, pay online through HitPay (GCash, QR Ph, card) or cash,
+- **Customers** use the Android app: browse, cart, checkout, pay online through HitPay (GCash, QR Ph, card) or cash,
   track the order, see receipts, cancel while it is pending or accepted.
-- **Farmers** use the Android app read-only: products, sales, unsold goods, payouts with slips,
-  market prices, notifications. They never see buyers' details.
-- **Staff** use the association website for everything else. In the app, a staff account opens
+- **Farmers** use the Android app read-only: products, sales, returns & spoilage, payouts with payout statements,
+  market prices, notifications. They never see customers' details.
+- **Staff** use the staff website for everything else. In the app, a staff account opens
   a single **Pickup** screen: orders ready for pickup, search, **Cash received** and **Collected**.
 - **Admins** are staff who can also change Settings and manage staff accounts on the website.
 
@@ -16,6 +16,8 @@ The website lives on the `website` branch (folder `web/`); its README covers put
 creating the first admin. The app and the website share one Firebase project and one
 `firebase/firestore.rules`, which checks every write from both. There is no server, so it runs on
 the free Spark plan.
+
+Words used in the app and websites: see [docs/TERMINOLOGY.md](docs/TERMINOLOGY.md).
 
 ## 1. Connect the project (one time)
 
@@ -36,12 +38,12 @@ the free Spark plan.
    under them (they expect `farmerSales`, `stockMovements`, `settings/main` and the new order
    fields).
 6. Create the first admin and save **Settings** once on the website (see `web/README.md` on the
-   `website` branch). **Buyers cannot check out until Settings are saved**, because checkout reads
-   the delivery fee, the association share and the pickup address from `settings/main`.
+   `website` branch). **Customers cannot check out until Settings are saved**, because checkout reads
+   the delivery fee, the co-op commission and the pickup address from `settings/main`.
 7. Sync Gradle in Android Studio and run the app.
 8. Optional, but needed for **Continue with Google** and nice for **Forgot password**: see below.
 
-### Firebase web app (the association website)
+### Firebase web app (the staff website)
 
 The website uses this registered web app. The same values are in `web/src/firebase-config.js` on
 the `website` branch. They are not secrets: `firebase/firestore.rules` controls access.
@@ -81,7 +83,7 @@ What happens on sign-in:
 - A new Google account goes to "Finish setting up" (name prefilled, add mobile number) and becomes
   a **customer**. firestore.rules refuse any other role from the app.
 - Anyone who already has an account with that email (including a farmer or staff member the
-  association created) lands on that same account and keeps its role.
+  co-op created) lands on that same account and keeps its role.
 - Gmail addresses: Google sign-in takes over an account whose email is **not verified**, and the
   old password stops working (Forgot password sets a new one). To avoid that for farmers, mark their
   email as verified when you create them (Admin SDK `emailVerified: true`), or just tell farmers to
@@ -112,14 +114,14 @@ password, then they log in in the app. The message never says whether an email h
 | Who | Screen | What works |
 |---|---|---|
 | All | Splash, Welcome, Register, Login, Forgot password | Sign-up makes **customer** accounts only (with an optional business name); everyone else is created on the website; Continue with Google; a turned-off account is signed out |
-| Buyer | Home, Browse | Search, categories, in-stock products with farm, pack contents, price and bulk price |
-| Buyer | Product | Photos, pack contents, from which farm, sell-by date, savings against the market price, bulk price at the minimum quantity, whole units only |
-| Buyer | Cart | Up to 8 different products, warnings for sold-out or archived items |
-| Buyer | Checkout | Pickup (address and hours from Settings) or delivery (only when Settings turn it on, with its fee); online (HitPay) or cash; note; **one order per cart** |
-| Buyer | Order details | Receipt number, items, totals, tracking history (including Ready for pickup and Out for delivery); **Pay online** (opens HitPay) and **check my payment**; cancel with a reason while pending or accepted; **View receipts** (order, payment, refund) |
+| Customer | Home, Browse | Search, categories, in-stock products with farm, pack contents, price and bulk price |
+| Customer | Product | Photos, pack contents, from which farm, sell-by date, savings against the market price, bulk price at the minimum quantity, whole units only |
+| Customer | Cart | Up to 8 different products, warnings for sold-out or archived items |
+| Customer | Checkout | Pickup (address and hours from Settings) or delivery (only when Settings turn it on, with its fee); online (HitPay) or cash; note; **one order per cart** |
+| Customer | Order details | Receipt number, items, totals, tracking history (including Ready for pickup and Out for delivery); **Pay online** (opens HitPay) and **check my payment**; cancel with a reason while pending or accepted; **View receipts** (order, payment, refund) |
 | Farmer | Dashboard | Today's earnings, pending payout, this week's chart, low stock, best sellers |
 | Farmer | My products, Sales, Unsold goods | Listings with pack and sell-by date; sales by day / week / month with PDF; goods returned or spoiled |
-| Farmer | Payouts | Paid and pending; tap a slip for its lines, association share, adjustments and who released it |
+| Farmer | Payouts | Paid and pending; tap a payout statement for its lines, co-op commission, adjustments and who released it |
 | Farmer | Market prices, Notifications | Read-only |
 | Staff | Pickup | Orders ready for pickup, search by receipt or name, **Cash received** (issues a payment receipt) and **Collected** (completes the order and records the farmers' sales); each tap records who did it |
 
@@ -144,38 +146,38 @@ multiples of 100.
 |---|---|---|
 | `users/{uid}` | role (`CUSTOMER`, `FARMER`, `STAFF`, `ADMIN`), name, phone, `active`, business name, farm and payout details | customers create their own; staff create the rest on the website |
 | `settings/main` | share %, delivery on/off and fee, pickup address and hours, pending time limit | admins |
-| `counters/{PREFIX-YYYYMMDD}` | daily receipt counters: `OR` order, `PR` payment, `RF` refund, `PS` payout slip | whoever issues the receipt |
-| `products/{id}` | listing, price, bulk price, pack contents, stock, sell-by date | staff; a buyer's order only moves stock |
-| `carts/{uid}/items/{productId}` | product and quantity | the buyer |
-| `orders/{id}` | one order per checkout, up to 8 lines with prices frozen, status history | buyer at checkout and cancel; HitPay server marks online payments paid; staff for the rest |
+| `counters/{PREFIX-YYYYMMDD}` | daily receipt counters: `OR` order, `PR` payment, `RF` refund, `PS` payout statement | whoever issues the receipt |
+| `products/{id}` | product, price, bulk price, pack contents, stock, sell-by date | staff; a customer's order only moves stock |
+| `carts/{uid}/items/{productId}` | product and quantity | the customer |
+| `orders/{id}` | one order per checkout, up to 8 lines with prices frozen, status history | customer at checkout and cancel; HitPay server marks online payments paid; staff for the rest |
 | `transactions/{orderId}-{TYPE}` | immutable record of each order event | written with the change |
-| `stockMovements/{id}` | every stock change (reserve, release, sale, intake, return, spoil) | written with the change |
-| `farmerSales/{orderId}_{productId}` | one sold line for a farmer with the association share, no buyer details | staff, when an order is completed |
-| `payouts/{id}` | weekly payout slip per farmer (Monday–Sunday, Philippine time) | staff |
+| `stockMovements/{id}` | every stock change (reserve, release, sale, receiving (`INTAKE`), return, spoil) | written with the change |
+| `farmerSales/{orderId}_{productId}` | one sold line for a farmer with the co-op commission, no customer details | staff, when an order is completed |
+| `payouts/{id}` | weekly payout (statement) per farmer (Monday–Sunday, Philippine time) | staff |
 | `notifications/{id}`, `marketPrices/{id}` | messages and reference prices | staff |
 
 Stock (the reservation policy):
 
 | Event | available | reserved |
 |---|---|---|
-| Buyer checks out | − q | + q |
+| Customer checks out | − q | + q |
 | Staff accept | | − q (sold) |
-| Staff reject, buyer cancels a pending order, or the pending time limit passes | + q | − q |
-| Buyer or staff cancel after accepting | + q | |
-| Staff record an intake | + q | |
+| Staff decline, customer cancels a pending order, or the pending time limit passes | + q | − q |
+| Customer or staff cancel after confirming | + q | |
+| Staff receive stock | + q | |
 
 ## 6. Limits of a serverless setup
 
 - **At most 8 different products per order.** Firestore rules evaluate at most 1000 expressions
   per write and every line is checked. `AppRules.MAX_LINES_PER_ORDER` and the rules must match.
-- **Overdue pending orders** are cancelled when the buyer opens their orders, or when staff have
+- **Overdue pending orders** are cancelled when the customer opens their orders, or when staff have
   the website open. A scheduled Cloud Function would make it exact, but needs the Blaze plan.
-- **Orders made before this update** have lines without `farmerId`, so buyers cannot cancel them
+- **Orders made before this update** have lines without `farmerId`, so customers cannot cancel them
   under the new rules. Staff handle those on the website or in the Firebase Console.
 
 ## 7. Online payment (HitPay)
 
-Buyers pay online through HitPay (GCash, QR Ph, cards) or in cash. The old GCash QR with a typed
+Customers pay online through HitPay (GCash, QR Ph, cards) or in cash. The old GCash QR with a typed
 reference was removed completely. If Firestore still has orders from that method, run
 `server/scripts/remove-old-gcash.mjs` once (see the comment at its top); it turns them into cash orders.
 HitPay's keys stay on a small free server on Vercel (`server/`), which marks orders paid when

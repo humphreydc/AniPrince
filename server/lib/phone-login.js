@@ -75,6 +75,6 @@ export async function phoneLogin(body, deps) {
       throw new SetupError(`Firebase refused the password check (${r.error}). Set FIREBASE_WEB_API_KEY to the Web API key from Firebase console > Project settings > General`);
     }
   }
-  if (disabled) throw new HttpError(403, 'This account is turned off. Contact the association.');
+  if (disabled) throw new HttpError(403, 'This account is turned off. Contact the co-op.');
   throw new HttpError(401, WRONG);
 }

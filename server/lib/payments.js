@@ -200,7 +200,7 @@ export async function recordPayment(orderId, pr) {
         paidByName: 'HitPay',
       });
     } else {
-      fields.paymentNote = 'Paid through HitPay after the order was closed. Refund the buyer.';
+      fields.paymentNote = 'Paid through HitPay after the order was closed. Refund the customer.';
     }
     tx.update(ref, fields);
     tx.set(db().collection('transactions').doc(`${orderId}-PAYMENT_RECEIVED`), {

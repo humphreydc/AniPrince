@@ -30,7 +30,7 @@ public record AuthUser(String uid, Role role, String email, String displayName) 
 
     public AuthUser requireStaff() {
         if (role == null || !role.isStaff()) {
-            throw AppException.forbidden("Only association staff can do this");
+            throw AppException.forbidden("Only co-op staff can do this");
         }
         return this;
     }

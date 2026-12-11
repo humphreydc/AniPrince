@@ -42,10 +42,10 @@
     <string name="farmer_home_contact_coop">Tulong ng co-op</string>
     <string name="farmer_home_top_products">Pinakamabenta ngayong linggo</string>
     <string name="farmer_home_no_sales_yet">Wala pang benta ngayong linggo. Lalabas ito rito kapag naitala na ng co-op.</string>
-    <string name="farmer_home_low_stock">Paubos na: %1$s. Magdala pa sa asosasyon kapag kaya mo.</string>
+    <string name="farmer_home_low_stock">Paubos na: %1$s. Magdala pa sa co-op kapag kaya mo.</string>
 
     <!-- My products -->
-    <string name="my_products_hint">Ang asosasyon ang naglilista ng mga produkto mo kapag dinala mo ang mga ito. Sila rin ang nagtatakda ng napagkasunduang presyo, dami, at petsa kung hanggang kailan ibebenta.</string>
+    <string name="my_products_hint">Ang co-op ang naglilista ng mga produkto mo kapag dinala mo ang mga ito. Sila rin ang nagtatakda ng napagkasunduang presyo, dami, at petsa kung hanggang kailan ibebenta.</string>
     <string name="my_products_none_listed">Wala pang produkto mo na nailista ng co-op.</string>
     <string name="my_products_show_archived">Ipakita ang naka-archive</string>
     <string name="my_products_archived">Naka-archive</string>
@@ -65,7 +65,7 @@
     <string name="sales_report_this_year">Ngayong taon</string>
     <string name="sales_report_privacy">Kabuuan bawat produkto. Nasa co-op lang ang detalye ng mga mamimili.</string>
     <string name="sales_report_your_earnings">Kita mo</string>
-    <string name="sales_report_sales_value">Halaga ng benta</string>
+    <string name="sales_report_sales_value">Kabuuang benta</string>
     <string name="sales_report_total_quantity_sold">Kabuuang dami na naibenta</string>
     <string name="sales_report_earnings_by_day">Kita bawat araw</string>
     <string name="sales_report_earnings_by_week">Kita bawat linggo</string>
@@ -83,24 +83,24 @@
     <string name="payouts_title">Mga bayad sa akin</string>
     <string name="payouts_paid_to_you">Naibayad na sa iyo</string>
     <string name="payouts_pending">Hinihintay pa</string>
-    <string name="payouts_hint">Ang \"hinihintay pa\" ay ang kinita mo sa benta na hindi pa naibabayad ng asosasyon. Lingguhan ang bayad. Pindutin ang isang slip para makita ang detalye.</string>
+    <string name="payouts_hint">Ang \"hinihintay pa\" ay ang kinita mo sa benta na hindi pa naibabayad ng co-op. Lingguhan ang bayad. Pindutin ang isang payout statement para makita ang detalye.</string>
     <string name="payouts_history">Mga nakaraang bayad</string>
     <string name="payouts_none">Wala pang bayad.</string>
     <string name="payouts_period">Para sa benta mula %1$s hanggang %2$s</string>
     <string name="payouts_released_on">Ibinigay noong %1$s</string>
     <string name="payouts_status_released">Bayad na</string>
     <string name="payouts_status_pending">Hinihintay</string>
-    <string name="payouts_slip">Slip %1$s</string>
-    <string name="payouts_slip_sales">Halaga ng benta: %1$s</string>
-    <string name="payouts_slip_share">Bahagi ng asosasyon: −%1$s</string>
-    <string name="payouts_slip_paid">Ibinayad sa iyo: %1$s sa pamamagitan ng %2$s</string>
+    <string name="payouts_slip">Statement %1$s</string>
+    <string name="payouts_slip_sales">Kabuuang benta: %1$s</string>
+    <string name="payouts_slip_share">Komisyon ng co-op: −%1$s</string>
+    <string name="payouts_slip_paid">Netong bayad sa iyo: %1$s sa pamamagitan ng %2$s</string>
     <string name="payouts_slip_by">Ibinigay ni %1$s</string>
 
     <!-- Market prices -->
 
     <!-- Unsold goods and notifications -->
     <string name="unsold_title">Hindi naibenta</string>
-    <string name="unsold_hint">Mga paninda na ibinalik sa iyo ng asosasyon o kinailangang itapon. Walang kita mula rito.</string>
+    <string name="unsold_hint">Mga paninda na ibinalik sa iyo ng co-op o kinailangang itapon. Walang kita mula rito.</string>
     <string name="unsold_returned">Ibinalik sa iyo</string>
     <string name="unsold_spoiled">Nasira</string>
     <string name="list_title_notifications">Mga abiso</string>
@@ -118,13 +118,13 @@
     <string name="profile_label_rsbsa">RSBSA no.</string>
     <string name="profile_label_mobile">Cellphone</string>
     <string name="profile_label_payout">Paraan ng bayad</string>
-    <string name="profile_payout_cash">Cash sa asosasyon</string>
+    <string name="profile_payout_cash">Cash sa co-op</string>
     <string name="profile_label_age">Edad</string>
     <string name="profile_age_value">%1$d taong gulang · ipinanganak noong %2$s</string>
     <string name="profile_label_gender">Kasarian</string>
     <string name="profile_label_bio">Tungkol sa akin</string>
     <string name="profile_label_member_since">Kasapi mula</string>
-    <string name="profile_farm_managed">Ang asosasyon ang may hawak ng detalye ng sakahan at bayad mo. Sa kanila ka magpapalit ng mga ito.</string>
+    <string name="profile_farm_managed">Ang co-op ang may hawak ng detalye ng sakahan at bayad mo. Sa kanila ka magpapalit ng mga ito.</string>
     <string name="profile_sales_report">Aking benta</string>
     <string name="profile_hint_sales">Kita bawat araw, linggo, buwan, o taon</string>
     <string name="profile_hint_payouts">Mga naibayad at hinihintay pang bayad</string>
@@ -336,16 +336,16 @@
     <!-- Checkout -->
     <string name="checkout_how_do_you_want_to_get_it">Paano mo gustong makuha?</string>
     <string name="checkout_delivery_50_per_farm">Ipadeliver</string>
-    <string name="checkout_pick_up_at_the_farm">Kunin sa asosasyon</string>
+    <string name="checkout_pick_up_at_the_farm">Kunin sa co-op</string>
     <string name="checkout_deliver_to">Ihatid sa</string>
     <string name="checkout_add_a_delivery_address_first">Magdagdag muna ng address para sa delivery.</string>
     <string name="checkout_add_address">+ Magdagdag ng address</string>
     <string name="checkout_payment">Bayad</string>
     <string name="checkout_cash_on_delivery">Cash</string>
     <string name="checkout_hitpay">Magbayad online (GCash, QR Ph, card)</string>
-    <string name="checkout_note_for_the_farmer_optional">Paalala para sa asosasyon (hindi kailangan)</string>
+    <string name="checkout_note_for_the_farmer_optional">Paalala para sa co-op (hindi kailangan)</string>
     <string name="checkout_summary">Buod</string>
-    <string name="checkout_each_farm_gets_its_own_order_prices_are_">Isang order mula sa asosasyon ang lahat ng nasa cart mo. Susuriin ulit ang presyo at stock pag-order mo.</string>
+    <string name="checkout_each_farm_gets_its_own_order_prices_are_">Isang order mula sa co-op ang lahat ng nasa cart mo. Susuriin ulit ang presyo at stock pag-order mo.</string>
     <string name="checkout_place_order">Ilagay ang order</string>
     <string name="checkout_bulk_tag"> (pakyawang presyo)</string>
     <string name="checkout_cash_delivery">Cash, ibabayad sa naghatid</string>
@@ -354,7 +354,7 @@
     <string name="checkout_empty">Walang laman ang cart mo.</string>
     <string name="checkout_fix_cart">Ayusin muna ang cart mo</string>
     <string name="checkout_placed_title">Nailagay na ang order</string>
-    <string name="checkout_placed_total">Resibo %1$s · Kabuuan %2$s. May %3$d oras ang asosasyon para tanggapin ito.</string>
+    <string name="checkout_placed_total">Resibo %1$s · Kabuuan %2$s. May %3$d oras ang co-op para kumpirmahin ito.</string>
     <string name="checkout_title">Checkout</string>
     <string name="checkout_total">Kabuuang babayaran</string>
     <string name="checkout_view_order">Buksan ang order</string>
@@ -365,7 +365,7 @@
     <string name="checkout_pickup_info">Kunin sa %1$s%2$s. Libre.</string>
     <string name="checkout_delivery_info">Nakapirming bayad na %1$s bawat order%2$s.</string>
     <string name="checkout_delivery_off">Walang delivery sa ngayon.</string>
-    <string name="checkout_not_ready">Makakapag-order na kapag natapos ng asosasyon ang pag-set up. Subukan ulit mamaya.</string>
+    <string name="checkout_not_ready">Makakapag-order na kapag natapos ng co-op ang pag-set up. Subukan ulit mamaya.</string>
     <string name="checkout_lines">%1$d produkto · hanggang %2$d bawat order</string>
     <string name="checkout_your_details">Ang detalye mo</string>
     <string name="checkout_edit_details">I-edit</string>
@@ -409,20 +409,20 @@
     <string name="order_action_cancel">Kanselahin ang order</string>
     <string name="order_detail_buyer_note">Paalala ng mamimili: %1$s</string>
     <string name="order_detail_by_buyer">ng mamimili</string>
-    <string name="order_detail_by_system">kusang kinansela (hindi natanggap sa takdang oras)</string>
-    <string name="order_detail_by_coop">ng asosasyon</string>
+    <string name="order_detail_by_system">kusang kinansela (hindi nakumpirma sa takdang oras)</string>
+    <string name="order_detail_by_coop">ng co-op</string>
     <string name="order_detail_cancel_reason">Kinansela: %1$s</string>
     <string name="order_detail_delivery">Delivery</string>
     <string name="order_detail_farm">Mula sa %1$s</string>
-    <string name="order_detail_pickup">Kukunin sa asosasyon</string>
+    <string name="order_detail_pickup">Kukunin sa co-op</string>
     <string name="order_detail_placed">Inorder noong %1$s</string>
     <string name="order_detail_reject_reason">Tinanggihan: %1$s</string>
     <string name="order_detail_title">Detalye ng order</string>
     <string name="order_detail_receipt">Resibo %1$s</string>
     <string name="order_detail_pickup_at">Kunin sa %1$s</string>
-    <string name="order_hint_pickup">Handa nang kunin sa asosasyon ang order mo. Mamarkahan ito ng staff na nakuha na pagkaabot sa iyo.</string>
-    <string name="order_hint_waiting">Hinihintay pang tanggapin ng asosasyon. Kinakansela ang mga order na hindi natanggap sa loob ng %1$d oras.</string>
-    <string name="order_hint_accepted">Tinanggap ng asosasyon ang order mo at inihahanda na ito. Puwede mo pa itong kanselahin hangga\'t hindi pa handa.</string>
+    <string name="order_hint_pickup">Handa nang kunin sa co-op ang order mo. Mamarkahan ito ng staff na nakuha na pagkaabot sa iyo.</string>
+    <string name="order_hint_waiting">Hinihintay pang kumpirmahin ng co-op. Kinakansela ang mga order na hindi nakumpirma sa loob ng %1$d oras.</string>
+    <string name="order_hint_accepted">Kinumpirma ng co-op ang order mo at inihahanda na ito. Puwede mo pa itong kanselahin hangga\'t hindi pa handa.</string>
     <string name="order_hint_on_the_way">Papunta na ang order mo. Bayaran ang naghatid kung cash ang pinili mo.</string>
     <string name="order_hint_staff_online">Bayad online. Puwedeng markahang nakuha kapag nakumpirma na ang bayad.</string>
     <string name="order_reason_cancel_buyer">Bakit mo kinakansela?</string>
@@ -452,7 +452,7 @@
     <string name="order_action_cash_received">Natanggap ang cash (%1$s)</string>
     <string name="order_action_collected">Nakuha na ng mamimili</string>
     <string name="order_confirm_cash">Natanggap ang %1$s na cash para sa %2$s? Maglalabas ng resibo ng bayad.</string>
-    <string name="order_confirm_collected">Iabot ang %1$s at markahang nakuha na?</string>
+    <string name="order_confirm_collected">Ibigay ang %1$s sa customer at markahang nakuha na?</string>
     <string name="order_courier">Courier: %1$s</string>
     <string name="order_donate_hint">Nagustuhan mo ang order mo? Malaking tulong sa mga magsasaka ang kahit maliit na regalo.</string>
 
@@ -478,7 +478,7 @@
     <string name="profile_hint_transactions">Ang mga bayad at resibo mo</string>
     <string name="profile_section_shopping">Pamimili</string>
     <string name="profile_section_deliveries">Deliveries</string>
-    <string name="profile_hint_deliveries">Mga order na ibinigay sa iyo ng co-op</string>
+    <string name="profile_hint_deliveries">Mga order na itinalaga sa iyo ng co-op</string>
     <string name="profile_hint_donate">Mag-donate at tingnan ang mga donasyon mo</string>
 
     <!-- Transaction records -->
@@ -496,9 +496,9 @@
 
     <!-- Pickup counter (staff) -->
     <string name="pickup_title">Pagkuha</string>
-    <string name="pickup_hint">Mga order na handa nang kunin sa asosasyon. Pindutin ang isa para tanggapin ang cash o iabot ito.</string>
+    <string name="pickup_hint">Mga order na handa nang kunin sa co-op. Pindutin ang isa para tanggapin ang cash o ibigay ang order.</string>
     <string name="pickup_search">Numero ng order o pangalan ng mamimili</string>
-    <string name="pickup_signed_in">Naka-sign in bilang %1$s (%2$s). Nasa website ng asosasyon ang lahat ng iba pa.</string>
+    <string name="pickup_signed_in">Naka-sign in bilang %1$s (%2$s). Nasa staff website ang lahat ng iba pa.</string>
 
     <!-- Donate -->
     <string name="donate_title">Suportahan ang ating mga magsasaka</string>
@@ -561,7 +561,7 @@
 
     <!-- Courier -->
     <string name="courier_title">Aking mga delivery</string>
-    <string name="courier_hint">Mga order na ibinigay sa iyo ng co-op. Tawagan ang mamimili kung kailangan mo ng direksyon, tapos markahan ang bawat hakbang.</string>
+    <string name="courier_hint">Mga order na itinalaga sa iyo ng co-op. Tawagan ang mamimili kung kailangan mo ng direksyon, tapos markahan ang bawat hakbang.</string>
     <string name="courier_signed_in">Naka-sign in bilang %1$s (courier)</string>
     <string name="courier_none">Wala pang delivery. Ibibigay ito sa iyo ng co-op.</string>
     <string name="courier_map">Mapa</string>
@@ -569,8 +569,8 @@
     <string name="courier_no_phone">Walang numero</string>
     <string name="courier_picked_up">Nakuha ko na</string>
     <string name="courier_delivered">Naihatid na</string>
-    <string name="courier_failed">Hindi naihatid</string>
-    <string name="courier_failed_title">Hindi naihatid ang %1$s</string>
+    <string name="courier_failed">Bigo ang delivery</string>
+    <string name="courier_failed_title">Bigo ang delivery: %1$s</string>
     <string name="courier_failed_hint">Ano ang nangyari? Makikita ito ng co-op.</string>
     <string name="courier_delivered_question">Markahang naihatid ang %1$s kay %2$s?</string>
     <string name="courier_collect">Maningil ng %1$s na cash</string>
@@ -581,17 +581,17 @@
     <string name="courier_try_again_question">I-reschedule ang delivery ng %1$s kay %2$s? Makikitang papunta ulit, ika-%3$d na subok.</string>
     <string name="courier_status_retry">Papunta ulit, ika-%1$d</string>
     <string name="courier_last_try">Huling subok: %1$s</string>
-    <string name="courier_cash_remitted">Naibigay na sa co-op ang cash</string>
+    <string name="courier_cash_remitted">Nai-remit na sa co-op ang cash</string>
     <string name="courier_on_the_way_saved">Papunta na. Nasabihan na ang mamimili at ang co-op.</string>
     <string name="courier_receipt">Resibo %1$s</string>
     <string name="courier_cash_received">Natanggap ang bayad</string>
-    <string name="courier_cash_question">Naiabot mo ba ang %1$s kay %2$s at natanggap ang %3$s na cash? Makakatanggap ng numero ng resibo ang mamimili.</string>
-    <string name="courier_cash_question_after">Natanggap mo ba ang %1$s na cash para sa %2$s? Makakatanggap ng numero ng resibo ang mamimili.</string>
+    <string name="courier_cash_question">Naibigay mo ba ang %1$s kay %2$s at nasingil ang %3$s na cash on delivery? Makakatanggap ng numero ng resibo ang mamimili.</string>
+    <string name="courier_cash_question_after">Nasingil mo ba ang %1$s na cash on delivery para sa %2$s? Makakatanggap ng numero ng resibo ang mamimili.</string>
     <string name="courier_cash_saved">Na-save. Resibo %1$s.</string>
-    <string name="courier_status_assigned">Kukunin pa</string>
+    <string name="courier_status_assigned">Itinalaga</string>
     <string name="courier_status_picked_up">Papunta na</string>
     <string name="courier_status_delivered">Naihatid na</string>
-    <string name="courier_status_failed">Hindi naihatid</string>
+    <string name="courier_status_failed">Bigo ang delivery</string>
     <string name="courier_status_closed">Sarado na</string>
     <string name="courier_updated">Na-save. Makikita ito ng co-op.</string>
     <string name="courier_finished">Tapos na</string>
@@ -608,9 +608,9 @@
     <string name="tour_courier_1_title">Ang mga delivery mo</string>
     <string name="tour_courier_1_body">Ang co-op ang nagbibigay ng mga order sa iyo. Makikita sa bawat isa ang mamimili, numero niya, address at anumang paalala.</string>
     <string name="tour_courier_2_title">Singilin ang tamang halaga</string>
-    <string name="tour_courier_2_body">Sa mga order na cash, makikita sa delivery ang halagang sisingilin. Pagkabayad ng mamimili, pindutin ang Naihatid at bayad na, tapos ibigay ang cash sa co-op. Bayad na ang mga order na online.</string>
+    <string name="tour_courier_2_body">Sa mga order na cash on delivery (COD), makikita sa delivery ang halagang sisingilin. Pagkabayad ng mamimili, pindutin ang Naihatid at bayad na, tapos i-remit ang cash sa co-op. Bayad na ang mga order na online.</string>
     <string name="tour_courier_3_title">Markahan ang bawat hakbang</string>
-    <string name="tour_courier_3_body">Pindutin ang Nakuha ko na pag-alis mo sa co-op: sasabihan ang mamimili na papunta na ang order. Pagdating sa pinto, pindutin ang Naihatid na (o Naihatid at bayad na). Kung walang tao, pindutin ang Hindi naihatid, tapos I-reschedule ang delivery pagbalik mo. Makikita ulit ang gabay na ito sa Profile.</string>
+    <string name="tour_courier_3_body">Pindutin ang Nakuha ko na pag-alis mo sa co-op: sasabihan ang mamimili na papunta na ang order. Pagdating sa pinto, pindutin ang Naihatid na (o Naihatid at bayad na). Kung walang tao, pindutin ang Bigo ang delivery, tapos I-reschedule ang delivery pagbalik mo. Makikita ulit ang gabay na ito sa Profile.</string>
 
     <!-- Labels from code (Ui, Browse, Pickup, Payouts) -->
     <string name="unit_pack">Pakete</string>
@@ -622,14 +622,14 @@
     <string name="unit_crate">Kahon</string>
     <string name="unit_dozen">Dosena</string>
     <string name="status_pending">Naghihintay</string>
-    <string name="status_accepted">Tinanggap</string>
+    <string name="status_accepted">Kumpirmado</string>
     <string name="status_rejected">Tinanggihan</string>
     <string name="status_cancelled">Kinansela</string>
     <string name="status_out_for_delivery">Papunta na</string>
     <string name="status_ready_for_pickup">Handa nang kunin</string>
     <string name="status_completed">Tapos na</string>
     <string name="pay_status_unpaid">Hindi pa bayad</string>
-    <string name="pay_status_verification">Hinihintay pang suriin ng asosasyon ang lumang bayad sa GCash</string>
+    <string name="pay_status_verification">Hinihintay pang suriin ng co-op ang lumang bayad sa GCash</string>
     <string name="pay_status_paid">Bayad na</string>
     <string name="pay_status_refund_pending">May ibabalik na bayad sa mamimili</string>
     <string name="pay_status_refunded">Naibalik na ang bayad</string>

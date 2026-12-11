@@ -182,11 +182,11 @@ public class OrderRepository {
                 throw AppException.forbidden("Your account changed; sign in again");
             }
             if (Boolean.FALSE.equals(profile.getActive())) {
-                throw AppException.forbidden("This account is turned off. Contact the association.");
+                throw AppException.forbidden("This account is turned off. Contact the co-op.");
             }
             Settings settings = Settings.from(tx.get(settingsRef()));
             if (!settings.saved()) {
-                throw AppException.invalid("Ordering opens once the association finishes its setup. Try again later.");
+                throw AppException.invalid("Ordering opens once the co-op finishes its setup. Try again later.");
             }
             if (cmd.fulfillment() == FulfillmentMethod.DELIVERY && !settings.deliveryEnabled()) {
                 throw AppException.invalid("Delivery is not offered right now. Choose pickup.");
@@ -304,7 +304,7 @@ public class OrderRepository {
                     continue;
                 }
                 try {
-                    Fs.await(buyerCancel(u, d.getId(), "Not accepted within " + settings.pendingLimitHours() + " hours",
+                    Fs.await(buyerCancel(u, d.getId(), "Not confirmed within " + settings.pendingLimitHours() + " hours",
                             limit));
                     cancelled++;
                 } catch (AppException e) {
@@ -338,7 +338,7 @@ public class OrderRepository {
             if (!OrderTransitions.buyerCanCancel(from)) {
                 throw new AppException(ErrorCode.INVALID_TRANSITION, from == OrderStatus.OUT_FOR_DELIVERY
                         || from == OrderStatus.READY_FOR_PICKUP
-                        ? "This order is already on its way or ready for pickup. Contact the association to cancel it."
+                        ? "This order is already on its way or ready for pickup. Contact the co-op to cancel it."
                         : "This order is already closed");
             }
             OrderTransitions.check(from, OrderStatus.CANCELLED, overdueLimit == null ? Actor.BUYER : Actor.SYSTEM,
@@ -363,7 +363,7 @@ public class OrderRepository {
                         : p.getReservedHundredths();
                 if (reserved < 0) {
                     throw new AppException(ErrorCode.STOCK_INCONSISTENT, "The stock of " + p.getName()
-                            + " doesn't match this order. Contact the association.");
+                            + " doesn't match this order. Contact the co-op.");
                 }
                 tx.update(product(productId), Records.stockFields(available, reserved,
                         p.getStatus() == ProductStatus.ACTIVE && available > 0, orderId, buyer.uid()));

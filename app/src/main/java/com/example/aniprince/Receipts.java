@@ -17,7 +17,7 @@ final class Receipts {
     static String text(Order o) {
         StringBuilder b = new StringBuilder();
         b.append("ORDER RECEIPT ").append(o.getOrderReceiptNo()).append('\n')
-                .append("AniPrince association\n")
+                .append("AniPrince Cooperative\n")
                 .append(o.getOrderNo()).append(" · ").append(Ui.date(o.getPlacedAt())).append('\n')
                 .append(o.getBuyerName() == null ? "" : o.getBuyerName() + '\n')
                 .append(RULE).append('\n');

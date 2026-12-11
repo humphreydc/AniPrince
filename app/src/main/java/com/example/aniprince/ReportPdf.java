@@ -60,12 +60,12 @@ final class ReportPdf {
         text("AniPrince sales report", 20, true, GREEN);
         text("Reporting period: " + Ui.day(r.from) + " to " + Ui.day(r.to), 11, false, Color.BLACK);
         text("Date generated: " + Ui.format("MMM d, yyyy h:mm a", r.generatedAt), 11, false, MUTED);
-        text("Sales totals per product, as recorded by the co-op. Buyer details are not included.", 9, false, MUTED);
+        text("Sales totals per product, as recorded by the co-op. Customer details are not included.", 9, false, MUTED);
         gap(12);
 
         heading("Summary");
         row("Your earnings", Money.format(r.earningCentavos));
-        row("Sales value at co-op prices", Money.format(r.saleCentavos));
+        row("Gross sales at co-op prices", Money.format(r.saleCentavos));
         row("Total quantity sold", SalesReport.quantities(r.quantitySold));
         gap(8);
 

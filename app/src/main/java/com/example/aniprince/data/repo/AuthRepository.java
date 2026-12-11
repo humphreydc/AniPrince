@@ -357,7 +357,7 @@ public class AuthRepository {
         UserProfile p = Fs.await(users().document(fu.getUid()).get()).toObject(UserProfile.class);
         if (p != null && Boolean.FALSE.equals(p.getActive())) {
             auth.signOut();
-            throw AppException.forbidden("This account is turned off. Contact the association.");
+            throw AppException.forbidden("This account is turned off. Contact the co-op.");
         }
         return new AuthUser(fu.getUid(), p == null ? null : p.getRole(), fu.getEmail(),
                 p == null ? fu.getDisplayName() : p.getFullName());

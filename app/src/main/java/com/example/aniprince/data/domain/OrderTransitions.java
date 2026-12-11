@@ -41,7 +41,7 @@ public final class OrderTransitions {
         if (!allowed) {
             throw new AppException(ErrorCode.INVALID_TRANSITION, from == OrderStatus.PENDING || from == OrderStatus.ACCEPTED
                     ? "This order can't be changed that way"
-                    : "This order can no longer be cancelled here. Contact the association.");
+                    : "This order can no longer be cancelled here. Contact the co-op.");
         }
     }
 

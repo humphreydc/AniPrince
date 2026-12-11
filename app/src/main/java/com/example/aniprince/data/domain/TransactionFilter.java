@@ -54,8 +54,8 @@ public final class TransactionFilter {
         }
         return switch (t) {
             case ORDER_PLACED -> "Order placed";
-            case ORDER_ACCEPTED -> "Order accepted";
-            case ORDER_REJECTED -> "Order rejected";
+            case ORDER_ACCEPTED -> "Order confirmed";
+            case ORDER_REJECTED -> "Order declined";
             case ORDER_CANCELLED -> "Order cancelled";
             case ORDER_OUT_FOR_DELIVERY -> "Out for delivery";
             case ORDER_READY_FOR_PICKUP -> "Ready for pickup";
