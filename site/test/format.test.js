@@ -81,3 +81,17 @@ test('farmers from listings', () => {
   assert.equal(fs[0].id, 'f1');
   assert.deepEqual([...fs[0].categories].sort(), ['FRUITS', 'VEGETABLES']);
 });
+
+test('farmer filter: one farmer\'s in-stock listing, farmers A to Z', () => {
+  const list = [
+    { ...tomato, id: 'a', name: 'Tomato', farmerId: 'f2', farmerName: 'pedro', farmName: 'Cruz Farm' },
+    { ...tomato, id: 'b', name: 'Mango', farmerId: 'f1', farmerName: 'Ana', farmName: 'Bukid ni Ana' },
+    { ...tomato, id: 'c', name: 'Rice', farmerId: 'f1', farmerName: 'Ana', inStock: false },
+    { ...tomato, id: 'd', name: 'Pechay', farmerId: 'f2', farmerName: 'pedro' },
+    { ...tomato, id: 'e', name: 'Okra', farmerId: 'f3', farmerName: '', farmName: 'Zeny Farm' },
+  ];
+  const farmers = f.shopFarmers(list);
+  assert.deepEqual(farmers.map((x) => [f.farmerName(x), x.products]), [['Ana', 1], ['pedro', 2], ['Zeny Farm', 1]]);
+  assert.deepEqual(f.filterProducts(list, { farmer: 'f2', sort: 'NAME' }).map((p) => p.id), ['d', 'a']);
+  assert.equal(f.filterProducts(list, {}).length, 4);
+});

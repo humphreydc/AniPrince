@@ -293,6 +293,10 @@ main:focus { outline: none; }
 .faq details p { padding: 0 0 18px; color: var(--muted); max-width: 70ch; }
 
 /* ------------------------------------------------------------------ products */
+.farmer-head { display: flex; align-items: center; gap: 16px; padding: 18px 20px; margin-bottom: 18px; flex-wrap: wrap; }
+.farmer-head h2 { margin: 0; font-size: 22px; }
+.more-from { display: inline-flex; align-items: center; gap: 2px; margin-top: 14px; text-decoration: none; }
+.more-from svg { width: 18px; height: 18px; }
 .toolbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
 .search { position: relative; flex: 1; min-width: 220px; }
 .search .ic { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); }

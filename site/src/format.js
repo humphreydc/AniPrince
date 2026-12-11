@@ -196,10 +196,11 @@ export function norm(s) {
 }
 
 /** Products shown in the shop: search, category and sort, on the page (no composite indexes). */
-export function filterProducts(list, { q = '', category = 'ALL', sort = 'NEWEST' } = {}) {
+export function filterProducts(list, { q = '', category = 'ALL', sort = 'NEWEST', farmer = '' } = {}) {
   const words = norm(q).split(/\s+/).filter(Boolean);
   let out = list.filter((p) => isBuyable(p)
     && (category === 'ALL' || p.category === category)
+    && (!farmer || p.farmerId === farmer)
     && words.every((w) => norm(`${p.name} ${p.farmName} ${p.farmerName} ${p.description ?? ''} ${p.farmMunicipality ?? ''}`).includes(w)));
   const by = {
     NEWEST: (a, b) => (toDate(b.createdAt)?.getTime() ?? 0) - (toDate(a.createdAt)?.getTime() ?? 0),
@@ -223,6 +224,26 @@ export function farmersFrom(products) {
     m.set(p.farmerId, f);
   }
   return [...m.values()].sort((a, b) => b.products - a.products || String(a.farm).localeCompare(String(b.farm)));
+}
+
+/** Display name for a farmer: their own name, else their farm's name. */
+export const farmerName = (f) => String(f?.name || f?.farm || '').trim();
+
+/**
+ * The farmers a customer can pick in the shop's farmer filter: everyone with something in stock,
+ * A to Z, each with how many in-stock products they have (same as the app's Browse filter).
+ */
+export function shopFarmers(products) {
+  const m = new Map();
+  for (const p of products) {
+    if (!p.farmerId || !isBuyable(p)) continue;
+    const f = m.get(p.farmerId) ?? { id: p.farmerId, name: p.farmerName, farm: p.farmName, town: p.farmMunicipality,
+      province: p.farmProvince, products: 0 };
+    f.products += 1;
+    m.set(p.farmerId, f);
+  }
+  return [...m.values()].sort((a, b) => farmerName(a).localeCompare(farmerName(b), undefined, { sensitivity: 'base' })
+    || String(a.id).localeCompare(String(b.id)));
 }
 
 /** Where an order is, for the four-step progress track: 0 placed, 1 accepted, 2 on the way/ready, 3 done. */

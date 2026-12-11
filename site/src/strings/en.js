@@ -664,4 +664,12 @@ export const EN = {
   errServerDown: "The payment service didn't answer. Try again in a moment.",
   notFoundTitle: 'Page not found',
   notFoundBody: "We couldn't find that page. It may have moved.",
+  // farmer filter in the shop (same as the app's Browse)
+  farmerFilter: 'Farmer',
+  allFarmers: 'All farmers',
+  farmerOption: '{0} ({1})',
+  farmerUnknown: 'This farmer',
+  farmerNothingTitle: 'Nothing on sale from this farmer right now',
+  farmerNothingBody: 'Check back after their next harvest, or look at what other farmers have.',
+  seeFarmerProducts: 'See all products from {0}',
 };
