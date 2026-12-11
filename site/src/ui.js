@@ -1,7 +1,7 @@
 // Shared pieces of the pages: product cards and tiles, status pills, stars, quantity steppers.
 import { h, icon } from './dom.js';
 import { t } from './i18n.js';
-import { peso, badgeFor, isBuyable, isLowStock, units } from './format.js';
+import { peso, badgeFor, isBuyable, isLowStock, units, initials } from './format.js';
 import { productPhoto } from './api/shop.js';
 
 export const CAT_ICON = { VEGETABLES: 'cat_vegetables', FRUITS: 'cat_fruits', GRAINS: 'cat_grains', ROOT_CROPS: 'cat_root_crops' };
@@ -109,6 +109,26 @@ export function stepper(value, { min = 1, max = 9999, small = false, label, onCh
   input.addEventListener('change', () => set(input.value));
   set(value, false);
   return { el: h('div', { class: `stepper${small ? ' sm' : ''}` }, less, input, more), get: () => n, set, setMax: (m) => { max = m; set(n, false); } };
+}
+
+/**
+ * Farmer profile photos chosen by the co-op (user, 2026-12-11), kept in public/img/farmers/<uid>.jpg
+ * (400x400). Farmers without one get their initials. To add one, drop the photo there and add the uid.
+ */
+const FARMER_PHOTOS = new Set([
+  'kAmZCTSRz3NYUh3q93BIA0X1ns13', // prince
+  'NjsPsfxqgac5y8sOmfo98kUXlrz1', // Raziel
+  'KB12RqCRwnQ9jVHP2pTu6gd2vw52', // Louise
+  '0b3GdrCpy9PdGpilrP7ArX9KM5v2', // Emman (Washee washee)
+  'rTpuSFdDxRVaF8i43xmyLmNxJKt2', // Hezran (HERANTYFARM)
+]);
+
+/** A farmer's round avatar: their photo when the co-op has one, else their initials. */
+export function farmerAvatar(farmerId, name, cls = 'lg') {
+  if (FARMER_PHOTOS.has(farmerId)) {
+    return h('img', { class: `avatar ${cls} photo`, src: `img/farmers/${farmerId}.jpg`, alt: name ?? '', loading: 'lazy', width: 96, height: 96 });
+  }
+  return h('span', { class: `avatar ${cls} gold`, 'aria-hidden': 'true' }, initials(name));
 }
 
 export function emptyState(ic, title, body, ...actions) {

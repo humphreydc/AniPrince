@@ -4,8 +4,8 @@
 import { h, clear, icon } from '../dom.js';
 import { t } from '../i18n.js';
 import { loadProducts } from '../store.js';
-import { farmerProfile, initials } from '../format.js';
-import { productCard, skeletons, catIcon, catLabel, emptyState, setTitle } from '../ui.js';
+import { farmerProfile } from '../format.js';
+import { productCard, skeletons, catIcon, catLabel, emptyState, setTitle, farmerAvatar } from '../ui.js';
 
 export async function render(view, { params }) {
   setTitle(t('farmerProfileTitle'));
@@ -30,7 +30,7 @@ export async function render(view, { params }) {
   clear(body,
     h('nav', { class: 'crumbs', 'aria-label': t('breadcrumb') }, h('a', { href: '#/farmers' }, t('navFarmers')), icon('chevron_right'), h('span', f.name)),
     h('section', { class: 'card fprofile' },
-      h('span', { class: 'avatar xl gold', 'aria-hidden': 'true' }, initials(f.name)),
+      farmerAvatar(f.id, f.name, 'xl'),
       h('div', { class: 'grow', style: 'min-width:0' },
         h('h1', f.name),
         h('span', { class: 'pill done' }, t('farmerMember')),

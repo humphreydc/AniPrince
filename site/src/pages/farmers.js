@@ -3,8 +3,8 @@
 import { h, clear, icon } from '../dom.js';
 import { t } from '../i18n.js';
 import { loadProducts } from '../store.js';
-import { farmersFrom, initials } from '../format.js';
-import { catIcon, catLabel, emptyState, pageHead, setTitle } from '../ui.js';
+import { farmersFrom } from '../format.js';
+import { catIcon, catLabel, emptyState, pageHead, setTitle, farmerAvatar } from '../ui.js';
 
 export async function render(view) {
   setTitle(t('navFarmers'));
@@ -18,7 +18,7 @@ export async function render(view) {
   try {
     const farmers = farmersFrom(await loadProducts());
     clear(grid, farmers.length ? farmers.map((f) => h('a', { class: 'card farmer-card', href: `#/farmer/${encodeURIComponent(f.id)}`, style: 'color:inherit;text-decoration:none' },
-      h('span', { class: 'avatar lg gold' }, initials(f.farm || f.name)),
+      farmerAvatar(f.id, f.name || f.farm),
       h('div', { class: 'grow', style: 'min-width:0' },
         h('h3', f.farm ?? f.name), h('div', { class: 'muted small' }, [f.name, [f.town, f.province].filter(Boolean).join(', ')].filter(Boolean).join(' · ')),
         h('div', { class: 'farmer-cats' }, [...f.categories].map((c) => h('span', { class: `cat-${c}`, title: catLabel(c) }, catIcon(c)))),

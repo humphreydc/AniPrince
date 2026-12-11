@@ -146,6 +146,7 @@ main:focus { outline: none; }
 .avatar-btn { border: 0; background: none; padding: 2px; cursor: pointer; border-radius: 50%; }
 .avatar { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--leaf); color: #fff; font-weight: 700; font-size: 14px; letter-spacing: .5px; }
 .avatar.lg { width: 64px; height: 64px; font-size: 22px; }
+.avatar.photo { border-radius: 50% !important; object-fit: cover; background: var(--gold-tint, #FCF4E3); border: 3px solid var(--gold); box-sizing: border-box; flex: none; }
 .avatar.gold { background: var(--gold); color: #2b1c02; }
 .avatar.clay { background: var(--clay); }
 .menu {
