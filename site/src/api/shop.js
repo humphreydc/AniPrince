@@ -311,6 +311,15 @@ export async function productPhoto(productId) {
   return pr;
 }
 
+const farmerPhotoCache = new Map();
+/** A farmer's profile photo set by staff on the admin website (farmerPhotos/{uid}), or null. Cached per visit. */
+export async function farmerPhoto(farmerId) {
+  if (farmerPhotoCache.has(farmerId)) return farmerPhotoCache.get(farmerId);
+  const pr = F.getDoc(doc(db, 'farmerPhotos', farmerId)).then((s) => (s.exists() ? s.data().dataUrl : null)).catch(() => null);
+  farmerPhotoCache.set(farmerId, pr);
+  return pr;
+}
+
 // ------------------------------------------------------------------ addresses and profile
 
 export async function addresses() {

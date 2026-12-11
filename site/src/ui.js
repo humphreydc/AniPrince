@@ -2,7 +2,7 @@
 import { h, icon } from './dom.js';
 import { t } from './i18n.js';
 import { peso, badgeFor, isBuyable, isLowStock, units, initials } from './format.js';
-import { productPhoto } from './api/shop.js';
+import { productPhoto, farmerPhoto } from './api/shop.js';
 
 export const CAT_ICON = { VEGETABLES: 'cat_vegetables', FRUITS: 'cat_fruits', GRAINS: 'cat_grains', ROOT_CROPS: 'cat_root_crops' };
 export const catIcon = (c) => icon(CAT_ICON[c] ?? 'cat_basket');
@@ -112,8 +112,9 @@ export function stepper(value, { min = 1, max = 9999, small = false, label, onCh
 }
 
 /**
- * Farmer profile photos chosen by the co-op (user, 2026-12-11), kept in public/img/farmers/<uid>.jpg
- * (400x400). Farmers without one get their initials. To add one, drop the photo there and add the uid.
+ * Farmer profile photos. Staff set them on the admin website (farmerPhotos/{uid}, also read by the
+ * app). These five, chosen by the user before that existed, are bundled in public/img/farmers/<uid>.jpg
+ * and show until staff upload one; a photo from the admin website always wins.
  */
 const FARMER_PHOTOS = new Set([
   'kAmZCTSRz3NYUh3q93BIA0X1ns13', // prince
@@ -123,12 +124,19 @@ const FARMER_PHOTOS = new Set([
   'rTpuSFdDxRVaF8i43xmyLmNxJKt2', // Hezran (HERANTYFARM)
 ]);
 
-/** A farmer's round avatar: their photo when the co-op has one, else their initials. */
+/** A farmer's round avatar: their photo from the admin website, else a bundled one, else their initials. */
 export function farmerAvatar(farmerId, name, cls = 'lg') {
-  if (FARMER_PHOTOS.has(farmerId)) {
-    return h('img', { class: `avatar ${cls} photo`, src: `img/farmers/${farmerId}.jpg`, alt: name ?? '', loading: 'lazy', width: 96, height: 96 });
+  const photo = (src) => h('img', { class: `avatar ${cls} photo`, src, alt: name ?? '', loading: 'lazy', width: 96, height: 96 });
+  const el = FARMER_PHOTOS.has(farmerId) ? photo(`img/farmers/${farmerId}.jpg`)
+    : h('span', { class: `avatar ${cls} gold`, 'aria-hidden': 'true' }, initials(name));
+  if (farmerId) {
+    farmerPhoto(farmerId).then((url) => {
+      if (!url) return;
+      if (el.tagName === 'IMG') el.src = url;
+      else el.replaceWith(photo(url));
+    });
   }
-  return h('span', { class: `avatar ${cls} gold`, 'aria-hidden': 'true' }, initials(name));
+  return el;
 }
 
 export function emptyState(ic, title, body, ...actions) {
